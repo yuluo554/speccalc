@@ -46,6 +46,42 @@ speccalc :: excavation-monitor 0.1.0 :: zhdq.json
 | `pavement-mqi` | 迁自 target-map ③ 行 | 已迁入 · PCI / 等级 / 对策 / MQI · [`docs`](docs/pavement-mqi.md) |
 | `steel-member` | 迁自 target-map ③ 行 | 已迁入 · 焊缝 / 螺栓 / 轴压稳定（真条号）· [`docs`](docs/steel-member.md) |
 
+## R2 主体：可逐行重算的计算书（**目标契约，`book` 命令尚未实现**）
+
+R2 的主体不是「更多器官」，而是**把参数卡和规范编译成可逐行重算的工程计算书**：
+公式、单位、代入值、中间量、条款 `code+clause+version`、控制工况、逐行重算差异，
+都由同一份册子模型派生。当前仓里只有 `list` / `check` 两个子命令；
+`case init` / `book build` / `book verify` **尚未实现**，下列文件是 R2.1 的施工图。
+
+| 目标对象 | 回答什么 | 契约 | Schema |
+|---|---|---|---|
+| `calculation-case` | 算什么：参数、单位、规范版本集合、章节、工况 | [`docs/r2-calculation-book-contract.md`](docs/r2-calculation-book-contract.md) §2 | [`calculation-case`](docs/schemas/calculation-case.schema.json) |
+| `calculation-book` | 算出了什么：逐行公式 IR、代入、中间值、依据、结论 | 同上 §3 | [`calculation-book`](docs/schemas/calculation-book.schema.json) |
+| `book-verify` | 能不能被第三个人重算：逐行重算 + 完整性 + 四门 | 同上 §4 | [`book-verify`](docs/schemas/book-verify.schema.json) |
+
+三条设计红线（写进 schema，不只是口号）：
+
+1. **完整性哈希 ≠ 数值正确性**：`integrity.scope` 只能是 `tamper_detection_only`；
+   数值只能由 `recompute`（独立求值器，`trusted_book_numbers: false`）证明。
+2. **说明行 ≠ 计算行**：行必须声明 `kind`，`narrative` 不得带 `result`，不进数值分母。
+3. **没有 accepted/final 状态**：册子状态只有 `computed/verified/failed/refused`，
+   失败不落半成品；`case_content_hash` 不等即 `stale`，不许复用上次旧输出。
+
+聚合退出码沿用 `0/1/2/3`（0 完成且无阻断、1 交付不通过、2 输入不合法、3 契约违约，
+优先级 3 > 2 > 1 > 0），**不改变既有单器官 `check` 的语义**（实测见契约文档 §5.3）。
+
+配套文档：
+
+- [`docs/r2-case-gate.md`](docs/r2-case-gate.md)：R2.0 算例门——选定
+  `samples/formwork-scaffold/calc-example.json`（`EX-lizhigan-nw-001`），实跑 `rc=0`、
+  `ratio=0.2813756557812933` 与仓内真值 `0.2814` 逐值对账一致；`steel-member` 样例因
+  强度设计值来自合成夹具 `FIXTURE:kb-1` 而排除。
+- [`docs/r2-module-boundaries.md`](docs/r2-module-boundaries.md)：核心 4（formwork /
+  member-strengthening / pavement-mqi / steel-member）+ 扩展 2（excavation-monitor /
+  hazard-scheme-check），一本册只服务一个专业。
+- [`samples/r2-contract/calculation-case.example.json`](samples/r2-contract/calculation-case.example.json)：
+  **合成契约示例**（`provenance.synthetic=true`），不是真实工程文件。
+
 ## 为什么做这个
 
 施工图在 CAD/PDF 世界，施工方案在 Word 世界，"两张皮"导致：

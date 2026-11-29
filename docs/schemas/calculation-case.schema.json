@@ -1,0 +1,412 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/yuluo554/speccalc/docs/schemas/calculation-case.schema.json",
+  "title": "speccalc R2 calculation case",
+  "description": "R2.0 目标契约（speccalc.r2.case/1）：一个算例 = 一个专业 = 一个模块。本 schema 只描述输入对象；book 命令尚未实现。文档：docs/r2-calculation-book-contract.md",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "discipline",
+    "module",
+    "standard_versions",
+    "units",
+    "precision",
+    "params",
+    "sections",
+    "scenarios"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "speccalc.r2.case/1"
+    },
+    "case_id": {
+      "description": "稳定算例 ID：发布后不得改写（改名 = 新算例）；book_id 由它派生。",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,63}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["synthetic", "notice"],
+      "description": "synthetic=true 只能用于契约示例，不得作为真实工程交付；synthetic=false 必须给 source_refs。",
+      "properties": {
+        "synthetic": {
+          "type": "boolean"
+        },
+        "notice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "derived_from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "synthetic": {
+            "const": false
+          }
+        },
+        "required": ["synthetic"]
+      },
+      "then": {
+        "required": ["source_refs"]
+      }
+    },
+    "discipline": {
+      "description": "一本册子只服务一个专业；不得把不同专业拼成一个项目。",
+      "enum": [
+        "formwork-scaffold",
+        "member-strengthening",
+        "pavement-mqi",
+        "steel-member",
+        "excavation-monitor",
+        "hazard-scheme-check"
+      ]
+    },
+    "module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slug", "version"],
+      "properties": {
+        "slug": {
+          "enum": [
+            "formwork-scaffold",
+            "member-strengthening",
+            "pavement-mqi",
+            "steel-member",
+            "excavation-monitor",
+            "hazard-scheme-check"
+          ]
+        },
+        "version": {
+          "description": "钉死器官版本（semver）；与已安装版本不符即契约违约（rc 3）。",
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        }
+      }
+    },
+    "standard_versions": {
+      "description": "本算例允许引用的全部规范版本集合；book 任一 basis 超出即契约违约（rc 3）。",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "version"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "edition_date": {
+            "type": "string",
+            "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$"
+          },
+          "source_ref": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["system", "dimension_units", "compare_epsilon"],
+      "properties": {
+        "system": {
+          "const": "SI-mm-kN"
+        },
+        "dimension_units": {
+          "description": "case 内一切量按此表存储；原始卡里的 m 必须先换算成 mm 再入 case。",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "length",
+            "area",
+            "force",
+            "stress",
+            "moment",
+            "line_load",
+            "surface_load",
+            "ratio",
+            "count"
+          ],
+          "properties": {
+            "length": {
+              "const": "mm"
+            },
+            "area": {
+              "const": "mm2"
+            },
+            "force": {
+              "const": "kN"
+            },
+            "stress": {
+              "const": "N/mm2"
+            },
+            "moment": {
+              "const": "kN.m"
+            },
+            "line_load": {
+              "const": "kN/m"
+            },
+            "surface_load": {
+              "const": "kN/m2"
+            },
+            "ratio": {
+              "const": "-"
+            },
+            "count": {
+              "const": "-"
+            }
+          }
+        },
+        "compare_epsilon": {
+          "description": "等号与离散档匹配容差；过大（>1e-3）会把轻微越限抹成合格。",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 0.001
+        }
+      }
+    },
+    "precision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rounding", "dimension_decimals", "display_only"],
+      "properties": {
+        "rounding": {
+          "const": "half_up"
+        },
+        "dimension_decimals": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "enum": [
+              "length",
+              "area",
+              "force",
+              "stress",
+              "moment",
+              "line_load",
+              "surface_load",
+              "ratio",
+              "count"
+            ]
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8
+          }
+        },
+        "display_only": {
+          "description": "精度只作用于显示；计算恒为 float64，唯一例外是规范明文的离散查表档位。",
+          "const": true
+        }
+      }
+    },
+    "params": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type", "symbol", "value", "source"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "type": {
+            "enum": ["quantity", "selector"]
+          },
+          "symbol": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          },
+          "value": {
+            "type": ["number", "string"]
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16
+          },
+          "dimension": {
+            "enum": [
+              "length",
+              "area",
+              "force",
+              "stress",
+              "moment",
+              "line_load",
+              "surface_load",
+              "ratio",
+              "count"
+            ]
+          },
+          "allowed_values": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind"],
+            "properties": {
+              "kind": {
+                "enum": ["input", "derived", "table", "code_default"]
+              },
+              "ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "table"
+                }
+              },
+              "required": ["kind"]
+            },
+            "then": {
+              "required": ["ref"]
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "quantity"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "required": ["unit", "dimension"],
+              "properties": {
+                "value": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "selector"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "required": ["allowed_values"],
+              "properties": {
+                "value": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["section_id", "title", "kind"],
+        "properties": {
+          "section_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]{0,15}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "kind": {
+            "enum": ["numeric", "check", "narrative"]
+          }
+        }
+      }
+    },
+    "scenarios": {
+      "description": "控制工况候选集；active=true 的工况必须全部被计算，控制工况由产品层按最大越限比选出。",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["scenario_id", "label", "active"],
+        "properties": {
+          "scenario_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]{0,15}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "overrides": {
+            "description": "只允许覆盖 case 内已声明参数；禁止在工况里引入新参数。",
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "pattern": "^[a-z][a-z0-9_]{1,63}$"
+            },
+            "additionalProperties": {
+              "type": ["number", "string"]
+            }
+          }
+        }
+      }
+    }
+  }
+}

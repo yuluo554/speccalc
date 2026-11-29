@@ -1,0 +1,214 @@
+{
+  "schema_version": "speccalc.r2.case/1",
+  "case_id": "SYN-R2-CONTRACT-001",
+  "title": "契约示例：落地双排扣件式钢管脚手架立杆稳定性（合成）",
+  "provenance": {
+    "synthetic": true,
+    "notice": "合成契约示例，不是真实工程文件，不得作为真实工程交付或送审依据。参数取自仓库内已实跑的 samples/formwork-scaffold/calc-example.json（EX-lizhigan-nw-001），用于演示 case 对象的字段与单位口径。",
+    "derived_from": "samples/formwork-scaffold/calc-example.json（EX-lizhigan-nw-001，实跑 rc=0，见 docs/r2-case-gate.md）"
+  },
+  "discipline": "formwork-scaffold",
+  "module": {
+    "slug": "formwork-scaffold",
+    "version": "0.1.0"
+  },
+  "standard_versions": [
+    {
+      "code": "JGJ 130-2011",
+      "version": "2011",
+      "edition_date": "2011"
+    }
+  ],
+  "units": {
+    "system": "SI-mm-kN",
+    "dimension_units": {
+      "length": "mm",
+      "area": "mm2",
+      "force": "kN",
+      "stress": "N/mm2",
+      "moment": "kN.m",
+      "line_load": "kN/m",
+      "surface_load": "kN/m2",
+      "ratio": "-",
+      "count": "-"
+    },
+    "compare_epsilon": 1e-9
+  },
+  "precision": {
+    "rounding": "half_up",
+    "dimension_decimals": {
+      "length": 1,
+      "area": 1,
+      "force": 4,
+      "stress": 3,
+      "moment": 2,
+      "line_load": 4,
+      "surface_load": 4,
+      "ratio": 4,
+      "count": 0
+    },
+    "display_only": true
+  },
+  "params": [
+    {
+      "id": "build_height",
+      "type": "quantity",
+      "symbol": "H",
+      "value": 12000,
+      "unit": "mm",
+      "dimension": "length",
+      "source": {
+        "kind": "input",
+        "note": "原卡 build_height_m=12.0，按 SI-mm-kN 存为 mm"
+      }
+    },
+    {
+      "id": "step",
+      "type": "quantity",
+      "symbol": "h",
+      "value": 1800,
+      "unit": "mm",
+      "dimension": "length",
+      "source": {
+        "kind": "input",
+        "note": "原卡 step_m=1.8"
+      }
+    },
+    {
+      "id": "long_spacing",
+      "type": "quantity",
+      "symbol": "la",
+      "value": 1500,
+      "unit": "mm",
+      "dimension": "length",
+      "source": {
+        "kind": "input",
+        "note": "原卡 long_spacing_m=1.5"
+      }
+    },
+    {
+      "id": "cross_spacing",
+      "type": "quantity",
+      "symbol": "lb",
+      "value": 1050,
+      "unit": "mm",
+      "dimension": "length",
+      "source": {
+        "kind": "input",
+        "note": "原卡 cross_spacing_m=1.05"
+      }
+    },
+    {
+      "id": "rows",
+      "type": "selector",
+      "symbol": "排数",
+      "value": "double",
+      "allowed_values": ["single", "double"],
+      "source": {
+        "kind": "input"
+      }
+    },
+    {
+      "id": "wall_tie",
+      "type": "selector",
+      "symbol": "连墙件布置",
+      "value": "two_step_three_span",
+      "allowed_values": ["two_step_three_span", "three_step_three_span"],
+      "source": {
+        "kind": "input"
+      }
+    },
+    {
+      "id": "pipe_spec",
+      "type": "selector",
+      "symbol": "钢管规格",
+      "value": "48.3x3.6",
+      "allowed_values": ["48.3x3.6"],
+      "source": {
+        "kind": "input"
+      }
+    },
+    {
+      "id": "gk_struct",
+      "type": "quantity",
+      "symbol": "gk",
+      "value": 0.1295,
+      "unit": "kN/m",
+      "dimension": "line_load",
+      "source": {
+        "kind": "table",
+        "ref": "JGJ130-A.0.1",
+        "note": "立杆每米结构自重标准值（表A.0.1，按 48.3×3.6 取用）"
+      }
+    },
+    {
+      "id": "board_load",
+      "type": "quantity",
+      "symbol": "g2k1",
+      "value": 0.3,
+      "unit": "kN/m2",
+      "dimension": "surface_load",
+      "source": {
+        "kind": "code_default"
+      }
+    },
+    {
+      "id": "board_layers",
+      "type": "quantity",
+      "symbol": "n_board",
+      "value": 2,
+      "unit": "-",
+      "dimension": "count",
+      "source": {
+        "kind": "input"
+      }
+    },
+    {
+      "id": "rail_load",
+      "type": "quantity",
+      "symbol": "g2k2",
+      "value": 0.16,
+      "unit": "kN/m",
+      "dimension": "line_load",
+      "source": {
+        "kind": "code_default"
+      }
+    },
+    {
+      "id": "safety_net_load",
+      "type": "quantity",
+      "symbol": "g2k3",
+      "value": 0.01,
+      "unit": "kN/m2",
+      "dimension": "surface_load",
+      "source": {
+        "kind": "code_default"
+      }
+    },
+    {
+      "id": "live_load",
+      "type": "quantity",
+      "symbol": "qk",
+      "value": 2.0,
+      "unit": "kN/m2",
+      "dimension": "surface_load",
+      "source": {
+        "kind": "input"
+      }
+    }
+  ],
+  "sections": [
+    {
+      "section_id": "M-1",
+      "title": "立杆稳定性（不组合风）",
+      "kind": "check"
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario_id": "C1",
+      "label": "不组合风：永久荷载 + 施工活荷载",
+      "active": true
+    }
+  ]
+}

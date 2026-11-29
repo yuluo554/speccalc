@@ -1,0 +1,542 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/yuluo554/speccalc/docs/schemas/book-verify.schema.json",
+  "title": "speccalc R2 book verification",
+  "description": "R2.0 目标契约（speccalc.r2.verify/1）：integrity（字节未被改动）与 recompute（独立公式重算）是两个独立对象，任一 status=match 都不能代表另一个通过。文档：docs/r2-calculation-book-contract.md",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "verify_id",
+    "book_ref",
+    "case_ref",
+    "verifier",
+    "integrity",
+    "recompute",
+    "clauses",
+    "units",
+    "coverage",
+    "scenarios",
+    "summary",
+    "verdict",
+    "exit_code",
+    "reasons",
+    "not_checks"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "speccalc.r2.verify/1"
+    },
+    "verify_id": {
+      "description": "内容寻址：同一本书重跑得到同一个 verify_id。",
+      "type": "string",
+      "pattern": "^verify:[A-Za-z0-9][A-Za-z0-9._-]{2,63}@sha256:[0-9a-f]{12}$"
+    },
+    "book_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["book_id", "book_hash", "status_at_verify"],
+      "properties": {
+        "book_id": {
+          "type": "string",
+          "pattern": "^book:[A-Za-z0-9][A-Za-z0-9._-]{2,63}$"
+        },
+        "book_hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "status_at_verify": {
+          "enum": ["computed", "verified", "failed", "refused"]
+        }
+      }
+    },
+    "case_ref": {
+      "description": "两个哈希并列：book 记录的 case 哈希 vs 验证时从 case 文件重算的哈希；不等即 stale。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["case_id", "case_content_hash", "current_case_hash"],
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,63}$"
+        },
+        "case_content_hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "current_case_hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "verifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "method", "tolerance", "trusted_book_numbers"],
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "method": {
+          "const": "independent_evaluator"
+        },
+        "tolerance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["abs", "rel"],
+          "properties": {
+            "abs": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "rel": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "trusted_book_numbers": {
+          "description": "可机器校验的自我约束：独立求值器不得把 book 的数值当作输入。",
+          "const": false
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "book_hash_expected",
+        "book_hash_actual",
+        "lines_checked",
+        "mismatched_line_keys",
+        "scope"
+      ],
+      "properties": {
+        "status": {
+          "enum": ["match", "mismatch"]
+        },
+        "book_hash_expected": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "book_hash_actual": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "lines_checked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mismatched_line_keys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\S(?:[^@]*\\S)?@\\S(?:[^@]*\\S)?:\\S(?:[^@]*\\S)?$"
+          }
+        },
+        "scope": {
+          "const": "tamper_detection_only"
+        }
+      }
+    },
+    "recompute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "lines_checked",
+        "tolerance",
+        "rows",
+        "mismatched_line_keys"
+      ],
+      "properties": {
+        "status": {
+          "enum": ["match", "mismatch", "not_run"]
+        },
+        "lines_checked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tolerance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["abs", "rel"],
+          "properties": {
+            "abs": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "rel": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "line_key",
+              "book_value",
+              "recomputed_value",
+              "abs_diff",
+              "rel_diff",
+              "within_tolerance",
+              "intermediates_checked"
+            ],
+            "properties": {
+              "line_key": {
+                "type": "string",
+                "pattern": "^\\S(?:[^@]*\\S)?@\\S(?:[^@]*\\S)?:\\S(?:[^@]*\\S)?$"
+              },
+              "book_value": {
+                "type": ["number", "null"]
+              },
+              "recomputed_value": {
+                "type": ["number", "null"]
+              },
+              "abs_diff": {
+                "type": ["number", "null"]
+              },
+              "rel_diff": {
+                "type": ["number", "null"]
+              },
+              "within_tolerance": {
+                "type": "boolean"
+              },
+              "intermediates_checked": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+                }
+              }
+            }
+          }
+        },
+        "mismatched_line_keys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\S(?:[^@]*\\S)?@\\S(?:[^@]*\\S)?:\\S(?:[^@]*\\S)?$"
+          }
+        }
+      }
+    },
+    "clauses": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "lines_checked",
+        "missing",
+        "version_mismatch",
+        "unverified_numeric_ok"
+      ],
+      "properties": {
+        "status": {
+          "enum": ["pass", "fail", "not_run"]
+        },
+        "lines_checked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["line_key", "code", "clause"],
+            "properties": {
+              "line_key": {
+                "type": "string",
+                "pattern": "^\\S(?:[^@]*\\S)?@\\S(?:[^@]*\\S)?:\\S(?:[^@]*\\S)?$"
+              },
+              "code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "clause": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "version_mismatch": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["line_key", "code", "clause", "declared_version", "found_version"],
+            "properties": {
+              "line_key": {
+                "type": "string",
+                "pattern": "^\\S(?:[^@]*\\S)?@\\S(?:[^@]*\\S)?:\\S(?:[^@]*\\S)?$"
+              },
+              "code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "clause": {
+                "type": "string",
+                "minLength": 1
+              },
+              "declared_version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "found_version": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "unverified_numeric_ok": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\S(?:[^@]*\\S)?@\\S(?:[^@]*\\S)?:\\S(?:[^@]*\\S)?$"
+          }
+        }
+      }
+    },
+    "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "lines_checked", "violations"],
+      "properties": {
+        "status": {
+          "enum": ["pass", "fail", "not_run"]
+        },
+        "lines_checked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "violations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["line_key", "node_path", "expected_dimension", "found_dimension"],
+            "properties": {
+              "line_key": {
+                "type": "string",
+                "pattern": "^\\S(?:[^@]*\\S)?@\\S(?:[^@]*\\S)?:\\S(?:[^@]*\\S)?$"
+              },
+              "node_path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expected_dimension": {
+                "type": "string",
+                "minLength": 1
+              },
+              "found_dimension": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "requested_sections", "produced_sections", "missing_sections"],
+      "properties": {
+        "status": {
+          "enum": ["pass", "fail", "not_run"]
+        },
+        "requested_sections": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]{0,15}$"
+          }
+        },
+        "produced_sections": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]{0,15}$"
+          }
+        },
+        "missing_sections": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]{0,15}$"
+          }
+        }
+      }
+    },
+    "scenarios": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "governing_expected", "governing_observed", "mismatches"],
+      "properties": {
+        "status": {
+          "enum": ["pass", "fail", "not_run"]
+        },
+        "governing_expected": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]{0,15}$"
+          }
+        },
+        "governing_observed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]{0,15}$"
+          }
+        },
+        "mismatches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["scenario_id", "expected", "observed"],
+            "properties": {
+              "scenario_id": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9-]{0,15}$"
+              },
+              "expected": {
+                "type": "string",
+                "minLength": 1
+              },
+              "observed": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lines_total",
+        "numeric",
+        "check",
+        "narrative",
+        "ok",
+        "rejected",
+        "blocked"
+      ],
+      "properties": {
+        "lines_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "numeric": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "check": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "narrative": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ok": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rejected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocked": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "verdict": {
+      "enum": ["passed", "failed", "refused", "not_run"]
+    },
+    "exit_code": {
+      "description": "聚合退出码 0/1/2/3；优先级 3 > 2 > 1 > 0。",
+      "enum": [0, 1, 2, 3]
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "where", "message"],
+        "properties": {
+          "code": {
+            "enum": [
+              "input_invalid",
+              "contract_violation",
+              "stale_case",
+              "integrity_mismatch",
+              "recompute_mismatch",
+              "line_rejected",
+              "line_blocked",
+              "clause_missing",
+              "clause_version_mismatch",
+              "unverified_basis",
+              "unit_dimension_mismatch",
+              "section_missing",
+              "line_orphan",
+              "scenario_not_computed",
+              "governing_mismatch",
+              "not_run"
+            ]
+          },
+          "where": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "not_checks": {
+      "description": "明确未检查项；结构安全与条款原文真伪不在本产品证明范围。",
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "allOf": [
+        {
+          "contains": {
+            "const": "structural_safety"
+          }
+        },
+        {
+          "contains": {
+            "const": "code_text_authenticity"
+          }
+        },
+        {
+          "contains": {
+            "const": "engineering_judgement"
+          }
+        }
+      ]
+    }
+  }
+}
