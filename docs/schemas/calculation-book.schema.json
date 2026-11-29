@@ -25,9 +25,9 @@
       "const": "speccalc.r2.book/1"
     },
     "book_id": {
-      "description": "一书一算例；器官版本不进 ID（改版本不改定位）。",
+      "description": "逻辑 ID（不入文件名）：一书一算例；器官版本不进 ID（改版本不改定位）。落盘名见契约 §6.1；case 部分同样拒绝 Windows 保留设备名。",
       "type": "string",
-      "pattern": "^book:[A-Za-z0-9][A-Za-z0-9._-]{2,63}$"
+      "pattern": "^book:(?![Cc][Oo][Nn](?:$|[.@]))(?![Pp][Rr][Nn](?:$|[.@]))(?![Aa][Uu][Xx](?:$|[.@]))(?![Nn][Uu][Ll](?:$|[.@]))(?![Cc][Oo][Mm][1-9](?:$|[.@]))(?![Ll][Pp][Tt][1-9](?:$|[.@]))[A-Za-z0-9][A-Za-z0-9._-]{2,63}$"
     },
     "case_ref": {
       "type": "object",
@@ -35,8 +35,9 @@
       "required": ["case_id", "case_content_hash"],
       "properties": {
         "case_id": {
+          "description": "必须与 case 根 case_id 一致；同时是文件名基名，拒绝 Windows 保留设备名。",
           "type": "string",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,63}$"
+          "pattern": "^(?![Cc][Oo][Nn](?:$|[.@]))(?![Pp][Rr][Nn](?:$|[.@]))(?![Aa][Uu][Xx](?:$|[.@]))(?![Nn][Uu][Ll](?:$|[.@]))(?![Cc][Oo][Mm][1-9](?:$|[.@]))(?![Ll][Pp][Tt][1-9](?:$|[.@]))[A-Za-z0-9][A-Za-z0-9._-]{2,63}$"
         },
         "case_content_hash": {
           "type": "string",

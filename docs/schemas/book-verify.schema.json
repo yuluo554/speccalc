@@ -28,9 +28,9 @@
       "const": "speccalc.r2.verify/1"
     },
     "verify_id": {
-      "description": "内容寻址：同一本书重跑得到同一个 verify_id。",
+      "description": "逻辑 ID（不入文件名，落盘名见契约 §6.1）：内容寻址，同一本书重跑得到同一个 verify_id；case 部分同样拒绝 Windows 保留设备名。",
       "type": "string",
-      "pattern": "^verify:[A-Za-z0-9][A-Za-z0-9._-]{2,63}@sha256:[0-9a-f]{12}$"
+      "pattern": "^verify:(?![Cc][Oo][Nn](?:$|[.@]))(?![Pp][Rr][Nn](?:$|[.@]))(?![Aa][Uu][Xx](?:$|[.@]))(?![Nn][Uu][Ll](?:$|[.@]))(?![Cc][Oo][Mm][1-9](?:$|[.@]))(?![Ll][Pp][Tt][1-9](?:$|[.@]))[A-Za-z0-9][A-Za-z0-9._-]{2,63}@sha256:[0-9a-f]{12}$"
     },
     "book_ref": {
       "type": "object",
@@ -39,7 +39,7 @@
       "properties": {
         "book_id": {
           "type": "string",
-          "pattern": "^book:[A-Za-z0-9][A-Za-z0-9._-]{2,63}$"
+          "pattern": "^book:(?![Cc][Oo][Nn](?:$|[.@]))(?![Pp][Rr][Nn](?:$|[.@]))(?![Aa][Uu][Xx](?:$|[.@]))(?![Nn][Uu][Ll](?:$|[.@]))(?![Cc][Oo][Mm][1-9](?:$|[.@]))(?![Ll][Pp][Tt][1-9](?:$|[.@]))[A-Za-z0-9][A-Za-z0-9._-]{2,63}$"
         },
         "book_hash": {
           "type": "string",
@@ -57,8 +57,9 @@
       "required": ["case_id", "case_content_hash", "current_case_hash"],
       "properties": {
         "case_id": {
+          "description": "必须与 case 根 case_id 一致；同时是文件名基名，拒绝 Windows 保留设备名。",
           "type": "string",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,63}$"
+          "pattern": "^(?![Cc][Oo][Nn](?:$|[.@]))(?![Pp][Rr][Nn](?:$|[.@]))(?![Aa][Uu][Xx](?:$|[.@]))(?![Nn][Uu][Ll](?:$|[.@]))(?![Cc][Oo][Mm][1-9](?:$|[.@]))(?![Ll][Pp][Tt][1-9](?:$|[.@]))[A-Za-z0-9][A-Za-z0-9._-]{2,63}$"
         },
         "case_content_hash": {
           "type": "string",

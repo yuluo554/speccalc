@@ -55,7 +55,7 @@ Schema：`docs/schemas/calculation-case.schema.json`（`speccalc.r2.case/1`）�
 | 字段 | 必填 | 类型 | 约束与语义 |
 |---|---|---|---|
 | `schema_version` | 是 | string | 常量 `speccalc.r2.case/1` |
-| `case_id` | 是 | string | `^[A-Za-z0-9][A-Za-z0-9._-]{2,63}$`；**稳定 ID**，发布后不得改写（改名 = 新算例） |
+| `case_id` | 是 | string | `^[A-Za-z0-9][A-Za-z0-9._-]{2,63}$` + 拒绝 Windows 保留设备名（`CON/PRN/AUX/NUL/COM1-9/LPT1-9`，含大小写与 `CON.txt` 形态）；**稳定 ID**，发布后不得改写（改名 = 新算例）；同时是落盘文件名基名（§6.1） |
 | `title` | 否 | string | 1–200 字符，人读标题 |
 | `provenance` | 否 | object | `synthetic`(bool, 必填) / `notice`(string, 必填) / `derived_from` / `source_refs[]` |
 | `discipline` | 是 | enum | 六个模块之一（§2.3） |
@@ -137,7 +137,7 @@ Schema：`docs/schemas/calculation-book.schema.json`（`speccalc.r2.book/1`）�
 | 字段 | 必填 | 类型 | 说明 |
 |---|---|---|---|
 | `schema_version` | 是 | string | 常量 `speccalc.r2.book/1` |
-| `book_id` | 是 | string | `^book:<case_id>$`——一书一算例；器官版本不进 ID（改版本不改定位） |
+| `book_id` | 是 | string | `^book:<case_id>$`——**逻辑 ID，不进文件名**（落盘见 §6.1）；一书一算例；器官版本不进 ID（改版本不改定位） |
 | `case_ref` | 是 | object | `{case_id, case_content_hash}`，后者 `^sha256:[0-9a-f]{64}$` |
 | `module` | 是 | object | `{slug, version}`，必须与 case 的钉死版本一致（不一致 = 契约违约 3） |
 | `standard_versions` | 是 | array≥1 | `{code, version, clause_count, verified_clause_count}`，**实际用到**的版本台账 |
@@ -285,7 +285,7 @@ Schema：`docs/schemas/book-verify.schema.json`（`speccalc.r2.verify/1`）。
 | 字段 | 必填 | 类型 | 说明 |
 |---|---|---|---|
 | `schema_version` | 是 | string | 常量 `speccalc.r2.verify/1` |
-| `verify_id` | 是 | string | `^verify:<case_id>@sha256:[0-9a-f]{12}$`（内容寻址，重跑同书同 ID） |
+| `verify_id` | 是 | string | `^verify:<case_id>@sha256:[0-9a-f]{12}$`（内容寻址，重跑同书同 ID；**逻辑 ID，不进文件名**，落盘见 §6.1） |
 | `book_ref` | 是 | object | `{book_id, book_hash, status_at_verify}` |
 | `case_ref` | 是 | object | `{case_id, case_content_hash, current_case_hash}`——两个哈希并列，**stale 可见** |
 | `verifier` | 是 | object | `{version, method:"independent_evaluator", tolerance:{abs,rel}, trusted_book_numbers:false}` |
@@ -380,14 +380,33 @@ Schema：`docs/schemas/book-verify.schema.json`（`speccalc.r2.verify/1`）。
 
 ## 6. 失败、暂存与恢复
 
-### 6.1 不落半成品
+### 6.1 逻辑 ID 与文件名分离（Windows 可实施）
 
-- `book build` 只写**暂存区**（`<out>/.staging/<book_id>.json`），
-  只有 `book verify` 通过才原子改名到 `<out>/<book_id>.json`。
-- 失败时：暂存文件保留供诊断，**不得**改名为正式名；同时另写
-  `<book_id>.verify.json`（`verdict=failed`，带 `reasons[]`）。
-- 因此目录里不会出现「名字像终稿、内容其实没过门」的文件。`status`
-  枚举里也没有 `accepted/final` 可写。
+`book_id` / `verify_id` 是**逻辑 ID**，只出现在 JSON 与报告里，**不进文件名**；
+落盘一律以 `case_id` 为基名：
+
+| 对象 | 逻辑 ID | 落盘文件名（正式） | 落盘文件名（暂存） |
+|---|---|---|---|
+| 计算册 | `book:<case_id>` | `<out>/<case_id>.book.json` | `<out>/.staging/<case_id>.book.json` |
+| 验证书 | `verify:<case_id>@sha256:<12hex>` | `<out>/<case_id>.verify.json` | `<out>/.staging/<case_id>.verify.json` |
+
+规则：
+
+1. **基名只能是 `case_id`**：`case_id` 同时是文件名主干，因此必须是合法 Windows 文件名，
+   且**不得**为保留设备名——`CON` / `PRN` / `AUX` / `NUL` / `COM1`–`COM9` / `LPT1`–`LPT9`
+   （含任意大小写变体，以及 `CON.txt` 这类「保留名 + 扩展名」形态）。
+   这条由 schema 对 `case_id`、`book_id`、`verify_id` 及嵌套 `case_ref.case_id` /
+   `book_ref.book_id` 统一强制（负向 lookahead），不只是文档约定。
+2. **一一对应**：同一算例的书与验证书**同基名、不同后缀**（`.book.json` / `.verify.json`），
+   暂存区同名只换目录。禁止用时间戳、序号或哈希做文件名——否则重跑会产出第二份，
+   破坏「一案一书一验证」。
+3. **发布顺序**：`build` 只写暂存 book；`verify` 通过后同目录改名到正式 book，
+   并写正式 verify；`verify` 失败则正式位置不留新书，只写 `verdict=failed` 的 verify。
+4. **失败不落半成品**：暂存文件保留供诊断，**不得**改名为正式名；
+   因此目录里不会出现「名字像终稿、内容其实没过门」的文件，`status`
+   枚举里也没有 `accepted/final` 可写。
+5. **目录白名单**：`<out>` 下只允许 `*.book.json` 与 `*.verify.json` 两种名字（外加 `.staging/`
+   内的同名副本）；出现第三种名字 = 实现违约，审计直接判失败。
 
 ### 6.2 重试语义
 
@@ -429,6 +448,13 @@ Schema：`docs/schemas/book-verify.schema.json`（`speccalc.r2.verify/1`）。
 | 8 | `verify.verifier.trusted_book_numbers=true` | verify `const: false` |
 | 9 | `verify.exit_code=5` | verify `exit_code` enum |
 | 10 | `case_ref.case_content_hash="md5:…"` | verify `pattern` |
+| 11 | `case_id` = `CON` / `con` / `NUL` / `PRN` / `AUX` / `COM1` / `COM9` / `LPT9` | case `case_id` 负向 lookahead（Windows 保留设备名） |
+| 12 | `book_id` = `book:CON` / `book:nul` / `book:COM1`；`case_ref.case_id`=`LPT9` | book `book_id` / `case_ref.case_id` 负向 lookahead |
+| 13 | `verify_id` = `verify:CON@sha256:…` / `verify:nul@…` / `verify:LPT9@…`；`case_ref.case_id`=`CON` | verify `verify_id` / `case_ref.case_id` 负向 lookahead |
+
+R2.0-fix1 实测：原 10 条 + 上表第 11–13 条展开的 **17 条**保留名负例 = **27/27 REJECTED**；
+另有 3 条正向路径断言：`book:SYN-R2-CONTRACT-001` → `SYN-R2-CONTRACT-001.book.json`
+（不含冒号）、`…verify.json` 同基名、暂存区同名副本一一对应。
 
 ## 8. 与现有内核的关系（R2.1 实施清单，本阶段未做）
 

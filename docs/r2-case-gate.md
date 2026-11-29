@@ -11,7 +11,7 @@
 | 选定算例 | `samples/formwork-scaffold/calc-example.json`（`case_id=EX-lizhigan-nw-001`） |
 | 期望值来源 | `samples/formwork-scaffold/examples/EX-lizhigan-nw-001.json`（仓内真值文件，`expect.checks[].ratio=0.2814`，`tolerance=0.01`，9 个中间量） |
 | 实跑 | `rc=0`，1 条 `ok`，`ratio=0.2813756557812933` |
-| 逐值对账 | 13 项全部一致（§4） |
+| 逐值对账 | **13 个关键量 + 1 个派生面积（共 14 行）**全部一致（§4） |
 | 条款 | `JGJ 130-2011 5.2.6`（2011）；表值 `A.0.6` / `B.0.1` / `5.1.6` 在器官数据里 `status=已核对`（§5） |
 | 确定性 | 两次 `--json` 输出字节相同（§6） |
 | 负例 | `calc-fail-example.json` → `rc=1`，`ratio=1.0133` 复现（§7） |
@@ -68,7 +68,11 @@ speccalc :: formwork-scaffold 0.1.0 :: calc-example.json
 | 输入非法 | `--basis` 指向不存在文件 | **2** | `输入不合法：[Errno 2] No such file or directory: '…/nope.json'` |
 | 契约违约 | `--basis empty.json`（`clauses: []`） | **3** | `ClauseMissing: 条文库 v0 无此条款：JGJ 130-2011 5.2.6` |
 
-## 4. 逐值对账
+## 4. 逐值对账（13 个关键量 + 1 个派生面积 = 14 行）
+
+> 口径：`area`（脚手板负担面积 0.7875 m²）是**派生面积**，其余 13 个是分辨率更高的关键量
+> （`NG1k` / `NG2k` / `NQk` / `N_design` / `mu` / `l0` / `lambda` / `ceil(lambda)` / `phi` /
+> `A` / `f` / `sigma` / `ratio`）。14 行全部逐值一致，无「部分一致」。
 
 三个来源并列：**期望**（`examples/EX-lizhigan-nw-001.json` 的 `expect.intermediate`）、
 **实跑**（`check --json` 的 `evidence.detail`）、**独立重算**（不 import 器官，

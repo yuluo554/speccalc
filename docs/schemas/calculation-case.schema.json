@@ -22,9 +22,9 @@
       "const": "speccalc.r2.case/1"
     },
     "case_id": {
-      "description": "稳定算例 ID：发布后不得改写（改名 = 新算例）；book_id 由它派生。",
+      "description": "稳定算例 ID：发布后不得改写（改名 = 新算例）；book_id 由它派生，同时是落盘文件名基名（契约 §6.1），因此拒绝 Windows 保留设备名 CON/PRN/AUX/NUL/COM1-9/LPT1-9（含大小写变体与「保留名 + 扩展名」形态）。",
       "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,63}$"
+      "pattern": "^(?![Cc][Oo][Nn](?:$|[.@]))(?![Pp][Rr][Nn](?:$|[.@]))(?![Aa][Uu][Xx](?:$|[.@]))(?![Nn][Uu][Ll](?:$|[.@]))(?![Cc][Oo][Mm][1-9](?:$|[.@]))(?![Ll][Pp][Tt][1-9](?:$|[.@]))[A-Za-z0-9][A-Za-z0-9._-]{2,63}$"
     },
     "title": {
       "type": "string",
