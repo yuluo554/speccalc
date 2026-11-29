@@ -18,6 +18,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
+import jsonschema
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,6 +42,8 @@ load_builtin()
 
 SAMPLE_CASE_REL = "samples/r2-book/EX-lizhigan-nw-001.case.json"
 FAIL_CARD_REL = "samples/formwork-scaffold/calc-fail-example.json"
+BOOK_SCHEMA_REL = "docs/schemas/calculation-book.schema.json"
+DATA_REL = "src/speccalc/data/formwork-scaffold.json"
 IR_KINDS = {
     "num", "param", "intermediate", "line", "table",
     "const", "op", "convert", "compare",
@@ -230,7 +233,9 @@ def test_book_build_review_fields_from_organ_data(tmp_path):
     basis = line["basis"]
     assert basis["review_status"] == "verified"
     assert "JGJ130-5.2.6" in basis["review_ref"]
-    assert basis["reviewed_on"] == "2026-10-06"
+    assert "reviewed_on=2026-10-19" in basis["review_ref"]
+    assert "fetched=2026-10-06" in basis["review_ref"]
+    assert basis["reviewed_on"] == "2026-10-19"
     assert len(line["clause_refs"]) == 6
     assert book["standard_versions"] == [{
         "code": "JGJ 130-2011",
@@ -238,6 +243,21 @@ def test_book_build_review_fields_from_organ_data(tmp_path):
         "clause_count": 6,
         "verified_clause_count": 6,
     }]
+
+
+def test_book_build_reviewed_on_and_fetched_are_distinct(tmp_path):
+    book = _staged(tmp_path, _build(tmp_path))
+    assert _line(book)["basis"]["reviewed_on"] == "2026-10-19"
+    data = _read_repo(DATA_REL)
+    keys = ("m1.stability", "m1.axial", "m1.slenderness",
+            "m1.phi", "m1.steel", "m1.section")
+    for key in keys:
+        entry = data["clauses"][key]
+        assert entry["reviewed_on"] == "2026-10-19"
+        assert entry["review_source"]["reviewed_on"] == "2026-10-19"
+        assert entry["review_source"]["fetched"] == "2026-10-06"
+        assert "reviewed_on=2026-10-19" in entry["review_ref"]
+        assert "fetched=2026-10-06" in entry["review_ref"]
 
 
 def test_book_build_summary_and_status_computed(tmp_path):
@@ -298,12 +318,27 @@ def test_book_build_fail_case_rejected_rc1(tmp_path):
     result = _build(tmp_path, case_name="fail.case.json", name="out-fail")
     assert result.exit_code == EXIT_BLOCKED
     book = _staged(tmp_path, result)
-    assert book["status"] == "computed"
+    assert book["status"] == "failed"
     assert _line(book)["verdict"] == "rejected"
     assert book["summary"]["rejected"] == 1
     assert book["summary"]["ok"] == 0
     assert book["scenarios"][0]["verdict"] == "rejected"
     assert _line(book)["ratio"] == pytest.approx(1.013267709842714)
+
+
+def test_book_build_fail_case_status_failed_and_schema_valid(tmp_path):
+    case_path = _under(tmp_path, tmp_path / "fail-schema.case.json")
+    assert cli.main(["case", "init",
+                     "--from", str(ROOT / FAIL_CARD_REL),
+                     "--out", str(case_path)]) == EXIT_OK
+    result = _build(tmp_path, case_name="fail-schema.case.json",
+                    name="out-fail-schema")
+    assert result.exit_code == EXIT_BLOCKED
+    book = _staged(tmp_path, result)
+    assert book["status"] == "failed"
+    assert book["summary"]["rejected"] == 1
+    assert book["summary"]["blocked"] == 0
+    jsonschema.validate(book, _read_repo(BOOK_SCHEMA_REL))
 
 
 def test_book_build_missing_basis_clause_rc3_no_staging(tmp_path):
@@ -419,4 +454,5 @@ def test_book_build_cli_json_exit_codes(tmp_path, capsys):
                      "--json"]) == EXIT_BLOCKED
     fail_payload = json.loads(capsys.readouterr().out)
     assert fail_payload["exit_code"] == EXIT_BLOCKED
+    assert fail_payload["status"] == "failed"
     assert fail_payload["summary"]["rejected"] == 1

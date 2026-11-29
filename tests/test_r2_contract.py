@@ -4,7 +4,8 @@
 1. 三份 R2 schema 本身是合法 draft-07（check_schema 3/3）；
 2. case / book / verify 三个正例 VALID（书与验证书用最小合成夹具）；
 3. R2.0 的 27 条负例（10 条字段 + 17 条 Windows 保留名）全部 REJECTED，
-   计数在本文件与执行记录中锁定为 27。
+   R2.1a-fix1 新增 1 条（computed + rejected）→ 28 条；计数在本文件与执行记录
+   中锁定为 28。
 
 本文件不实现 ``book verify``；verify 夹具只用于 schema 回归。
 """
@@ -99,6 +100,13 @@ def _book_negatives():
     accepted = _base_book()
     accepted["status"] = "accepted"
     variants.append(("book status=accepted", BOOK_SCHEMA, accepted))
+
+    computed_rejected = _base_book()
+    computed_rejected["status"] = "computed"
+    computed_rejected["summary"]["rejected"] = 1
+    computed_rejected["summary"]["ok"] = 0
+    variants.append(("book computed + rejected=1", BOOK_SCHEMA,
+                     computed_rejected))
     return variants
 
 
@@ -183,7 +191,7 @@ def test_negative_book_variants_are_rejected():
     variants = _book_negatives()
     for label, schema, instance in variants:
         _assert_rejected(schema, instance, label)
-    assert len(variants) == 3
+    assert len(variants) == 4
 
 
 def test_negative_verify_variants_are_rejected():
@@ -200,10 +208,10 @@ def test_negative_reserved_device_name_variants_are_rejected():
     assert len(variants) == 17
 
 
-def test_migrated_negative_variants_total_is_27():
+def test_migrated_negative_variants_total_is_28():
     total = (len(_case_negatives()) + len(_book_negatives())
              + len(_verify_negatives()) + len(_reserved_negatives()))
-    assert total == 27
+    assert total == 28
 
 
 def test_reserved_name_guard_allows_non_reserved_names():

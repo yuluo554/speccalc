@@ -737,6 +737,7 @@ def _assemble_book(case: Mapping, line: dict, clause_reviews: Sequence[Mapping])
         "kind": case["sections"][0]["kind"],
         "line_keys": [line["line_key"]],
     }]
+    status = "failed" if (summary["rejected"] or summary["blocked"]) else "computed"
     book = {
         "schema_version": BOOK_SCHEMA_VERSION,
         "book_id": "book:%s" % case["case_id"],
@@ -765,7 +766,7 @@ def _assemble_book(case: Mapping, line: dict, clause_reviews: Sequence[Mapping])
             ],
             "scope": "tamper_detection_only",
         },
-        "status": "computed",
+        "status": status,
         "refusals": [],
     }
     book["integrity"]["book_hash"] = book_hash(book)
@@ -846,8 +847,8 @@ def build_book(case_path: str, out_dir: str,
     staged = _staging_path(out_dir, case["case_id"])
     _write_json_atomic(staged, book)
     code = EXIT_BLOCKED if book["summary"]["rejected"] else EXIT_OK
-    message = ("M-1 计算行 %s；book status=computed；仅暂存，未发布"
-               % line["verdict"])
+    message = ("M-1 计算行 %s；book status=%s；仅暂存，未发布"
+               % (line["verdict"], book["status"]))
     return BuildResult(code, book, staged, message)
 
 

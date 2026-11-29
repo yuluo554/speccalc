@@ -370,6 +370,32 @@
       }
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": ["computed", "verified"]
+          }
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "summary": {
+            "properties": {
+              "rejected": {
+                "const": 0
+              },
+              "blocked": {
+                "const": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "definitions": {
     "line_key": {
       "description": "稳定行 ID：<section_id>.<item_id>@<code>:<clause>；版本不进 ID。",

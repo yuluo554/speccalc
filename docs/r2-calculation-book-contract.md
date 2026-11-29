@@ -26,11 +26,12 @@
 2. `case init` 的 case 内容哈希、`book build` 的 `book_hash` / `line_hashes`
    使用 §2.7 / §3.3 的 canonical JSON；同输入双跑字节一致。
 3. M-1 的 `basis.review_status` 只能来自器官 `data/formwork-scaffold.json`
-   条款元数据（固化自源仓 `jgj130_clauses.json` 的 `status=已核对`，
-   `fetched=2026-10-06`）；代码里不写「已核对」常量。
+   条款元数据（固化自源仓 `jgj130_clauses.json` 的 `status=已核对`）；
+   `reviewed_on=2026-10-19`（源复核日期）与 `fetched=2026-10-06`（源采集日期）
+   两个字段并存、语义分开；代码里不写「已核对」常量。
 4. 未核对依据 → `book build` rc 1 且**不产半本**；缺 basis 条款 → rc 3；
-   非法 case / 不支持模块模式 → rc 2；`rejected` → rc 1，但仍写**暂存**整册
-   （`book.status=computed`）。
+   非法 case / 不支持模块模式 → rc 2；`rejected` / `blocked` → rc 1，但仍写
+   **暂存**整册且 `book.status=failed`；只有全部行 `ok` 才是 `computed`。
 5. `code_text_authenticity` 仍是 not_checks：`basis.text` 是公式摘要，不是规范
    逐字原文；本切片不宣称「原文已核对」或「送审级」。
 6. R2.0 §8 所列缺口（公式条款无 `status`）已在器官 data 的 6 个 M-1 条款
@@ -485,8 +486,10 @@ Schema：`docs/schemas/book-verify.schema.json`（`speccalc.r2.verify/1`）。
 | 11 | `case_id` = `CON` / `con` / `NUL` / `PRN` / `AUX` / `COM1` / `COM9` / `LPT9` | case `case_id` 负向 lookahead（Windows 保留设备名） |
 | 12 | `book_id` = `book:CON` / `book:nul` / `book:COM1`；`case_ref.case_id`=`LPT9` | book `book_id` / `case_ref.case_id` 负向 lookahead |
 | 13 | `verify_id` = `verify:CON@sha256:…` / `verify:nul@…` / `verify:LPT9@…`；`case_ref.case_id`=`CON` | verify `verify_id` / `case_ref.case_id` 负向 lookahead |
+| 14 | `book.status=computed` 且 `summary.rejected=1` | book `allOf`：`computed/verified` 时 `summary.rejected=0` 且 `summary.blocked=0` |
 
-R2.0-fix1 实测：原 10 条 + 上表第 11–13 条展开的 **17 条**保留名负例 = **27/27 REJECTED**；
+R2.0-fix1 实测：原 10 条 + 上表第 11–13 条展开的 **17 条**保留名负例 = **27/27 REJECTED**。
+R2.1a-fix1 增第 14 条（`computed + rejected=1`）= **28/28 REJECTED**；
 另有 3 条正向路径断言：`book:SYN-R2-CONTRACT-001` → `SYN-R2-CONTRACT-001.book.json`
 （不含冒号）、`…verify.json` 同基名、暂存区同名副本一一对应。
 

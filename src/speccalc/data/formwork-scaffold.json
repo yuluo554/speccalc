@@ -38,12 +38,13 @@
       "version": "2011",
       "topic": "立杆稳定性（不组合风）：N/(φA) ≤ f",
       "review_status": "verified",
-      "review_ref": "jgj130_clauses.json#JGJ130-5.2.6（status=已核对，fetched=2026-10-06）",
-      "reviewed_on": "2026-10-06",
+      "review_ref": "jgj130_clauses.json#JGJ130-5.2.6（status=已核对，reviewed_on=2026-10-19，fetched=2026-10-06）",
+      "reviewed_on": "2026-10-19",
       "review_source": {
         "path": "data/knowledge/clauses/jgj130_clauses.json",
         "clause_id": "JGJ130-5.2.6",
         "status": "已核对",
+        "reviewed_on": "2026-10-19",
         "fetched": "2026-10-06",
         "channel": "品茗规范库（权威转载）+公式图视觉转录"
       }
@@ -54,12 +55,13 @@
       "version": "2011",
       "topic": "立杆段轴向力设计值 N=1.2(NG1k+NG2k)+1.4ΣNQk",
       "review_status": "verified",
-      "review_ref": "jgj130_clauses.json#JGJ130-5.2.7（status=已核对，fetched=2026-10-06）",
-      "reviewed_on": "2026-10-06",
+      "review_ref": "jgj130_clauses.json#JGJ130-5.2.7（status=已核对，reviewed_on=2026-10-19，fetched=2026-10-06）",
+      "reviewed_on": "2026-10-19",
       "review_source": {
         "path": "data/knowledge/clauses/jgj130_clauses.json",
         "clause_id": "JGJ130-5.2.7",
         "status": "已核对",
+        "reviewed_on": "2026-10-19",
         "fetched": "2026-10-06",
         "channel": "品茗规范库（权威转载）+公式图视觉转录"
       }
@@ -70,12 +72,13 @@
       "version": "2011",
       "topic": "立杆计算长度 l0=k·μ·h",
       "review_status": "verified",
-      "review_ref": "jgj130_clauses.json#JGJ130-5.2.8（status=已核对，fetched=2026-10-06）",
-      "reviewed_on": "2026-10-06",
+      "review_ref": "jgj130_clauses.json#JGJ130-5.2.8（status=已核对，reviewed_on=2026-10-19，fetched=2026-10-06）",
+      "reviewed_on": "2026-10-19",
       "review_source": {
         "path": "data/knowledge/clauses/jgj130_clauses.json",
         "clause_id": "JGJ130-5.2.8",
         "status": "已核对",
+        "reviewed_on": "2026-10-19",
         "fetched": "2026-10-06",
         "channel": "品茗规范库（权威转载）+公式/表格图视觉转录"
       }
@@ -86,12 +89,13 @@
       "version": "2011",
       "topic": "轴心受压构件稳定系数 φ（Q235 钢）",
       "review_status": "verified",
-      "review_ref": "jgj130_clauses.json#JGJ130-A.0.6（status=已核对，fetched=2026-10-06）",
-      "reviewed_on": "2026-10-06",
+      "review_ref": "jgj130_clauses.json#JGJ130-A.0.6（status=已核对，reviewed_on=2026-10-19，fetched=2026-10-06）",
+      "reviewed_on": "2026-10-19",
       "review_source": {
         "path": "data/knowledge/clauses/jgj130_clauses.json",
         "clause_id": "JGJ130-A.0.6",
         "status": "已核对",
+        "reviewed_on": "2026-10-19",
         "fetched": "2026-10-06",
         "channel": "品茗规范库（权威转载）+表格图视觉转录+GB50017 b类曲线一致性核对"
       }
@@ -102,12 +106,13 @@
       "version": "2011",
       "topic": "钢材强度设计值 f=205 N/mm²",
       "review_status": "verified",
-      "review_ref": "jgj130_clauses.json#JGJ130-5.1.6（status=已核对，fetched=2026-10-06）",
-      "reviewed_on": "2026-10-06",
+      "review_ref": "jgj130_clauses.json#JGJ130-5.1.6（status=已核对，reviewed_on=2026-10-19，fetched=2026-10-06）",
+      "reviewed_on": "2026-10-19",
       "review_source": {
         "path": "data/knowledge/clauses/jgj130_clauses.json",
         "clause_id": "JGJ130-5.1.6",
         "status": "已核对",
+        "reviewed_on": "2026-10-19",
         "fetched": "2026-10-06",
         "channel": "品茗规范库（权威转载），表值在原文 HTML 文本内"
       }
@@ -118,12 +123,13 @@
       "version": "2011",
       "topic": "φ48.3×3.6 钢管截面特性",
       "review_status": "verified",
-      "review_ref": "jgj130_clauses.json#JGJ130-B.0.1（status=已核对，fetched=2026-10-06）",
-      "reviewed_on": "2026-10-06",
+      "review_ref": "jgj130_clauses.json#JGJ130-B.0.1（status=已核对，reviewed_on=2026-10-19，fetched=2026-10-06）",
+      "reviewed_on": "2026-10-19",
       "review_source": {
         "path": "data/knowledge/clauses/jgj130_clauses.json",
         "clause_id": "JGJ130-B.0.1",
         "status": "已核对",
+        "reviewed_on": "2026-10-19",
         "fetched": "2026-10-06",
         "channel": "品茗规范库（权威转载）+表格图视觉转录+理论复算+多来源交叉确认"
       }

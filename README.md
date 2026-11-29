@@ -58,6 +58,8 @@ M-1（不组合风立杆稳定）+ `calc` 模式；其余模块/模式明确返�
 
 - `book build` 只写 `<out>/.staging/<case_id>.book.json`；
 - **不写**最终 `<out>/<case_id>.book.json`，不产生 `verified/accepted/final`；
+- 全部行 `ok` → `book.status=computed`、rc 0；任一 `rejected/blocked` →
+  `book.status=failed`、rc 1，仍只写暂存整册；
 - 本切片不宣称「送审级」，也不宣称数值正确性已被独立验证。
 
 ```console
@@ -73,7 +75,8 @@ $ speccalc book build \
 生成 SI-mm-kN 算例（m→mm、section `M-1`、scenario `C1`），支持显式
 `--case-id` / `--module-version` / `--out`。`book build` 的条文核对状态来自器官
 `data/formwork-scaffold.json` 的条款元数据（源仓 `jgj130_clauses.json`，
-`status=已核对`，`fetched=2026-10-06`）；`code_text_authenticity` 仍是 not_checks。
+`status=已核对`；`reviewed_on=2026-10-19` 是源复核日期，`fetched=2026-10-06`
+是源采集日期，两字段分开）；`code_text_authenticity` 仍是 not_checks。
 
 | 目标对象 | 回答什么 | 契约 | Schema |
 |---|---|---|---|
@@ -171,7 +174,7 @@ py -m app.cli run ../../data/施工图纸/自制样例/sample_beam_plan.dxf \
                   ../../data/施工方案/自制样例/sample_formwork_plan_13.docx \
                   -o ../../输出 --rag
 
-# 运行测试（1755 项 = 旧套件 67 + 内核契约 28 + 器官 1610（excavation 322 / formwork 272 / hazard-scheme-check 188 / pavement 412 / steel 279 / member-strengthening 137）+ 入口门 6 + R2.1a 44，零 API 依赖）
+# 运行测试（1757 项 = 旧套件 67 + 内核契约 28 + 器官 1610（excavation 322 / formwork 272 / hazard-scheme-check 188 / pavement 412 / steel 279 / member-strengthening 137）+ 入口门 6 + R2.1a 46，零 API 依赖）
 pytest -q -m "not packaging"     # 含打包实测的完整跑法见下方「安装形态」
 ```
 
@@ -221,7 +224,7 @@ py tools/build_rag_probes.py           # 重建检索探针夹具（需 API Key�
 ├── code/
 │   ├── backend/     解析器 / 参数卡 / 规则引擎 / RAG / Agent 编排 / 报告导出 / Web 服务
 │   │   ├── app/     应用代码
-│   │   ├── tests/   67 项（旧套件）+ tests/ 28 项（内核契约）+ 1610 项（器官）+ 6 项（入口门）+ 44 项（R2.1a），共 1755 项单元/集成测试
+│   │   ├── tests/   67 项（旧套件）+ tests/ 28 项（内核契约）+ 1610 项（器官）+ 6 项（入口门）+ 46 项（R2.1a），共 1757 项单元/集成测试
 │   │   ├── tools/   基准与生成器（bench_*.py / gen_sample_*.py / build_*.py）
 │   │   └── static/  Web 前端（index.html + app.js + vendor）
 │   ├── rules/       校核规则库元数据
