@@ -36,7 +36,8 @@ dependencies = [
 
 [project.optional-dependencies]
 # 测试与基准脚本所需（原 code/requirements.txt 把 pytest 混在运行依赖里，已拆出）
-dev = ["pytest>=7.4"]
+# jsonschema 只用于 R2 schema 回归测试，不是运行时依赖。
+dev = ["pytest>=7.4", "jsonschema>=4.0"]
 
 [project.scripts]
 # 唯一入口（2026-11-25 轨AD-B 退役旧入口 construction-check；旧包仍可用 `python -m app.cli` 运行）

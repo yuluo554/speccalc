@@ -1,9 +1,14 @@
 """speccalc 唯一入口：``speccalc <subcommand> ...``。
 
-子命令只有两个（器官不得自带 CLI，新增能力一律作为 module 注册）：
+子命令（R2.1a）：
 
     speccalc list [--json]
     speccalc check <slug> --input <file|-> [--basis <file>] [--json]
+    speccalc case init [--from <file>] [--case-id <id>] [--module <slug>]
+                       [--module-version <semver>] --out <file>
+    speccalc book build --case <file> [--basis <file>] --out <dir> [--json]
+
+``book verify`` 尚未实现（R2.1b 另派）；``book build`` 只写暂存区，不发布最终书。
 
 退出码见 :mod:`speccalc.core.ledger`：0 无阻断 / 1 有阻断 / 2 输入不合法 / 3 契约违约。
 """
@@ -14,14 +19,21 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 
 from speccalc import __version__
+from speccalc.core import book as book_core
 from speccalc.core.basis import Basis, ClauseMissing
 from speccalc.core.ledger import EXIT_CONTRACT, EXIT_INPUT, EXIT_OK, ContractError, Report
 from speccalc.core.registry import PackMissing, all_packs, get
 from speccalc.modules import load_builtin
 
 PRODUCT = "speccalc"
+_DEFAULT_CASE_SOURCE = Path("samples") / "formwork-scaffold" / "calc-example.json"
+
+
+def _repo_root() -> Path:
+    return Path(__file__).resolve().parents[2]
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -40,6 +52,25 @@ def build_parser() -> argparse.ArgumentParser:
     check_parser.add_argument("--input", required=True, help="输入 JSON 路径；- 表示 stdin")
     check_parser.add_argument("--basis", help="条文库 JSON 路径（缺省=空条文库）")
     check_parser.add_argument("--json", action="store_true", help="机器可读输出")
+
+    case_parser = subparsers.add_parser("case", help="R2 计算算例（calculation-case）")
+    case_sub = case_parser.add_subparsers(dest="case_command")
+    case_init = case_sub.add_parser("init", help="从 M-1 参数卡生成 calculation-case")
+    case_init.add_argument("--from", dest="source",
+                           help="输入参数卡 JSON；缺省=samples/formwork-scaffold/calc-example.json")
+    case_init.add_argument("--case-id", help="显式算例 ID（缺省取输入卡 case_id）")
+    case_init.add_argument("--module", default=book_core.SUPPORTED_SLUG,
+                           help="器官 slug（本切片只支持 formwork-scaffold）")
+    case_init.add_argument("--module-version", help="钉死器官版本（缺省取已注册版本）")
+    case_init.add_argument("--out", required=True, help="calculation-case 输出文件")
+
+    book_parser = subparsers.add_parser("book", help="R2 计算册（calculation-book）")
+    book_sub = book_parser.add_subparsers(dest="book_command")
+    book_build = book_sub.add_parser("build", help="由 case + 器官记录组装计算册（只写暂存区）")
+    book_build.add_argument("--case", required=True, help="calculation-case JSON")
+    book_build.add_argument("--basis", help="条文库 JSON；缺省=器官 data 的条款表")
+    book_build.add_argument("--out", required=True, help="输出目录（只写 .staging/）")
+    book_build.add_argument("--json", action="store_true", help="机器可读输出")
     return parser
 
 
@@ -55,6 +86,10 @@ def main(argv=None) -> int:
             return _cmd_list(args)
         if args.command == "check":
             return _cmd_check(args)
+        if args.command == "case":
+            return _cmd_case(args)
+        if args.command == "book":
+            return _cmd_book(args)
     except (ContractError, PackMissing, ClauseMissing) as exc:
         # 契约违约：无依据下结论、条文库版本缺失、条款/器官不存在
         print("%s: %s" % (type(exc).__name__, exc), file=sys.stderr)
@@ -100,6 +135,64 @@ def _cmd_check(args) -> int:
         for line in report.as_lines():
             print(line)
     return report.exit_code()
+
+
+def _cmd_case(args) -> int:
+    if args.case_command == "init":
+        return _cmd_case_init(args)
+    print("用法：speccalc case init --out <file> [--from <file>]", file=sys.stderr)
+    return EXIT_INPUT
+
+
+def _cmd_case_init(args) -> int:
+    if args.source:
+        source = Path(args.source)
+        source_label = args.source if not source.is_absolute() else source.name
+    else:
+        source = _repo_root() / _DEFAULT_CASE_SOURCE
+        source_label = _DEFAULT_CASE_SOURCE.as_posix()
+    case = book_core.case_from_card_file(
+        str(source),
+        case_id=args.case_id,
+        module=args.module,
+        module_version=args.module_version,
+        source_label=source_label,
+    )
+    path = book_core.write_case(case, args.out)
+    print("case init: %s（case_id=%s）" % (path, case["case_id"]))
+    return EXIT_OK
+
+
+def _cmd_book(args) -> int:
+    if args.book_command == "build":
+        return _cmd_book_build(args)
+    print("用法：speccalc book build --case <file> --out <dir> [--basis <file>]",
+          file=sys.stderr)
+    return EXIT_INPUT
+
+
+def _cmd_book_build(args) -> int:
+    result = book_core.build_book(args.case, args.out, args.basis)
+    staged = None
+    if result.staged_path is not None:
+        staged = result.staged_path.relative_to(Path(args.out)).as_posix()
+    if args.json:
+        payload = {
+            "book_id": result.book["book_id"] if result.book else None,
+            "status": result.book["status"] if result.book else None,
+            "staged": staged,
+            "summary": result.book["summary"] if result.book else None,
+            "exit_code": result.exit_code,
+            "message": result.message,
+        }
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        if result.book:
+            print("book build :: %s" % result.book["book_id"])
+        if staged:
+            print("暂存: %s" % staged)
+        print(result.message)
+    return result.exit_code
 
 
 def _load_subject(source: str) -> dict:

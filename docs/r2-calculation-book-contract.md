@@ -1,11 +1,45 @@
-# speccalc R2 · 计算书契约（目标契约，`book` 命令尚未实现）
+# speccalc R2 · 计算书契约（R2.0 目标契约 + R2.1a 实现状态）
 
-> 状态：**R2.0 设计交付**。本页定义 `calculation-case` / `calculation-book` / `book-verify`
+> 状态：**R2.0 设计交付 + R2.1a 最小实现**。本页 §0–§9 定义
+> `calculation-case` / `calculation-book` / `book-verify`
 > 三类核心对象、稳定 ID、单位与精度、公式 IR、依赖、规范版本集合、控制工况、逐行重算
-> 与失败传播。对应的 `speccalc case init` / `book build` / `book verify` **在本版尚未实现**，
-> 本页与 `docs/schemas/*.schema.json` 是 R2.1 的施工图，不是已交付功能。
+> 与失败传播。R2.1a 已实现 `speccalc case init` / `book build`（仅 M-1，
+> `book verify` 仍未实现），见上方「实现状态」；未实现部分仍是 R2.1b 的施工图。
 >
 > 现有 `speccalc list` / `speccalc check` 的语义**不因本页改变**（见 §5.3 实测）。
+
+## 实现状态（R2.1a，2026-11-29）
+
+本页 §0–§9 仍是 R2.0 的**目标契约**，不因实现而改写。R2.1a 只交了最小垂直切片：
+
+| 能力 | 状态 | 边界 |
+|---|---|---|
+| `case init` | **已实现** | 只从 M-1 参数卡生成 SI-mm-kN case（m→mm、section `M-1`、scenario `C1`）；`formwork-scaffold` / `0.1.0`；其余模块/模式 rc 2 |
+| `book build` | **已实现** | 只接 `formwork-scaffold` M-1 + `calc`；读 case + basis（缺省=器官 data 条款表）；只写 `<out>/.staging/<case_id>.book.json` |
+| `book verify` | **未实现**（R2.1b） | 因此不发布最终 `<case_id>.book.json`，不产生 `verified/accepted/final` |
+| `book export` | **未实现** | 本切片不出 Markdown/DOCX |
+
+实现要点（与契约的对应关系，不新增承诺）：
+
+1. 公式 readable + IR 在**器官内**构造（`formwork-scaffold` M-1 的
+   `CalculationRecord.evidence.book_line`）；产品层只搬移，不做 M-1 公式/数值计算。
+2. `case init` 的 case 内容哈希、`book build` 的 `book_hash` / `line_hashes`
+   使用 §2.7 / §3.3 的 canonical JSON；同输入双跑字节一致。
+3. M-1 的 `basis.review_status` 只能来自器官 `data/formwork-scaffold.json`
+   条款元数据（固化自源仓 `jgj130_clauses.json` 的 `status=已核对`，
+   `fetched=2026-10-06`）；代码里不写「已核对」常量。
+4. 未核对依据 → `book build` rc 1 且**不产半本**；缺 basis 条款 → rc 3；
+   非法 case / 不支持模块模式 → rc 2；`rejected` → rc 1，但仍写**暂存**整册
+   （`book.status=computed`）。
+5. `code_text_authenticity` 仍是 not_checks：`basis.text` 是公式摘要，不是规范
+   逐字原文；本切片不宣称「原文已核对」或「送审级」。
+6. R2.0 §8 所列缺口（公式条款无 `status`）已在器官 data 的 6 个 M-1 条款
+   （`m1.stability` / `m1.axial` / `m1.slenderness` / `m1.phi` / `m1.steel` /
+   `m1.section`）补 `review_status` / `review_ref` / `reviewed_on` / `review_source`。
+   其余模块的公式条款仍未补，仍是后续阶段的硬前置。
+
+> 本状态段只说明「做到哪」，不替代 `book verify` 的逐行重算与四门；在 verify
+> 落地前，`book build` 的产出只能称「可复核计算书原型」，不称「已验证」。
 
 ## 0. 一页结论
 
@@ -471,6 +505,12 @@ R2.0-fix1 实测：原 10 条 + 上表第 11–13 条展开的 **17 条**保留�
 **没有** `status` 字段；`samples/formwork-scaffold/basis.json` 同样只有四字段。
 R2.1 必须补 `review_status`，否则 M-1 这类行只能落 `unverified_basis` → `blocked`
 （也就是「不许出合格结论」）。这不是本阶段能靠改文档补上的。
+
+> R2.1a 更新（2026-11-29）：M-1 的 6 条公式条款（`m1.stability` / `m1.axial` /
+> `m1.slenderness` / `m1.phi` / `m1.steel` / `m1.section`）已在器官
+> `data/formwork-scaffold.json` 补 `review_status` / `review_ref` / `reviewed_on` /
+> `review_source`，来源见本页上方「实现状态」。**其余模块的公式条款仍未补**；
+> 本轮不宣称 §8 的缺口全部关闭。
 
 ## 9. 未解问题
 

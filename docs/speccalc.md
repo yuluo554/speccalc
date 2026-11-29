@@ -18,8 +18,26 @@
 speccalc list                          # 列出器官（slug / 版本 / 摘要）
 speccalc check <slug> --input <file>   # 跑一个器官
 speccalc check <slug> --input -        # stdin
+speccalc case init --out <file>        # R2.1a：M-1 参数卡 → calculation-case
+speccalc book build --case <file> --out <dir>   # R2.1a：case → 暂存 calculation-book
 speccalc --version
 ```
+
+R2.1a 子命令只覆盖 `formwork-scaffold` 的 M-1（不组合风立杆稳定）+ `calc` 模式：
+
+- `case init` 缺省读 `samples/formwork-scaffold/calc-example.json`，可用 `--from`
+  指定参数卡；输出 SI-mm-kN 算例（长度 m→mm），含 `section M-1`、`scenario C1`，
+  支持 `--case-id` / `--module-version`；其余模块/模式返回 rc 2。
+- `book build` 调器官 M-1 产生记录，把 `evidence.book_line`（公式 readable+IR、
+  inputs、intermediates、limit/comparator、ratio、review 元数据）升格为 book 行；
+  产品层只做 case/单位精度、行组装、章节、控制工况汇总、哈希与 staging。
+- **只写** `<out>/.staging/<case_id>.book.json`；不写最终 `<case_id>.book.json`，
+  不产生 `verified/accepted/final`。`book verify` 尚未实现（R2.1b）。
+- 聚合退出码沿用 0/1/2/3：`rejected` → 1（仍暂存整册）；缺 basis 条款 → 3；
+  依据未核对 → 1 且不产半本；非法 case / 不支持模块模式 → 2。
+
+`formwork-scaffold` 的 M-1 行在 `evidence.book_line` 中给出机器可读公式 IR；
+`code_text_authenticity` 仍为 not_checks，本切片不宣称规范原文已核对。
 
 器官签名固定：
 

@@ -1,0 +1,100 @@
+{
+  "schema_version": "speccalc.r2.verify/1",
+  "verify_id": "verify:SYN-R2-FIXTURE-001@sha256:0123456789ab",
+  "book_ref": {
+    "book_id": "book:SYN-R2-FIXTURE-001",
+    "book_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "status_at_verify": "computed"
+  },
+  "case_ref": {
+    "case_id": "SYN-R2-FIXTURE-001",
+    "case_content_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "current_case_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "verifier": {
+    "version": "0.1.0",
+    "method": "independent_evaluator",
+    "tolerance": {
+      "abs": 1e-9,
+      "rel": 1e-9
+    },
+    "trusted_book_numbers": false
+  },
+  "integrity": {
+    "status": "match",
+    "book_hash_expected": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "book_hash_actual": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "lines_checked": 1,
+    "mismatched_line_keys": [],
+    "scope": "tamper_detection_only"
+  },
+  "recompute": {
+    "status": "match",
+    "lines_checked": 1,
+    "tolerance": {
+      "abs": 1e-9,
+      "rel": 1e-9
+    },
+    "rows": [
+      {
+        "line_key": "M-1.probe@JGJ 130-2011:5.2.6",
+        "book_value": 1,
+        "recomputed_value": 1,
+        "abs_diff": 0,
+        "rel_diff": 0,
+        "within_tolerance": true,
+        "intermediates_checked": []
+      }
+    ],
+    "mismatched_line_keys": []
+  },
+  "clauses": {
+    "status": "pass",
+    "lines_checked": 1,
+    "missing": [],
+    "version_mismatch": [],
+    "unverified_numeric_ok": []
+  },
+  "units": {
+    "status": "pass",
+    "lines_checked": 1,
+    "violations": []
+  },
+  "coverage": {
+    "status": "pass",
+    "requested_sections": [
+      "M-1"
+    ],
+    "produced_sections": [
+      "M-1"
+    ],
+    "missing_sections": []
+  },
+  "scenarios": {
+    "status": "pass",
+    "governing_expected": [
+      "C1"
+    ],
+    "governing_observed": [
+      "C1"
+    ],
+    "mismatches": []
+  },
+  "summary": {
+    "lines_total": 1,
+    "numeric": 0,
+    "check": 1,
+    "narrative": 0,
+    "ok": 1,
+    "rejected": 0,
+    "blocked": 0
+  },
+  "verdict": "passed",
+  "exit_code": 0,
+  "reasons": [],
+  "not_checks": [
+    "structural_safety",
+    "code_text_authenticity",
+    "engineering_judgement"
+  ]
+}

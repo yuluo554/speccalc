@@ -1,0 +1,124 @@
+{
+  "schema_version": "speccalc.r2.book/1",
+  "book_id": "book:SYN-R2-FIXTURE-001",
+  "case_ref": {
+    "case_id": "SYN-R2-FIXTURE-001",
+    "case_content_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "module": {
+    "slug": "formwork-scaffold",
+    "version": "0.1.0"
+  },
+  "standard_versions": [
+    {
+      "code": "JGJ 130-2011",
+      "version": "2011",
+      "clause_count": 1,
+      "verified_clause_count": 1
+    }
+  ],
+  "precision": {
+    "rounding": "half_up",
+    "dimension_decimals": {
+      "ratio": 2
+    },
+    "compare_epsilon": 1e-9,
+    "display_only": true
+  },
+  "sections": [
+    {
+      "section_id": "M-1",
+      "title": "立杆稳定性（不组合风）",
+      "kind": "check",
+      "line_keys": [
+        "M-1.probe@JGJ 130-2011:5.2.6"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "line_key": "M-1.probe@JGJ 130-2011:5.2.6",
+      "section_id": "M-1",
+      "item_id": "probe",
+      "title": "最小合成校验行（非工程算例）",
+      "kind": "check",
+      "basis": {
+        "code": "JGJ 130-2011",
+        "clause": "5.2.6",
+        "version": "2011",
+        "text": "N/(φA) ≤ f",
+        "review_status": "verified",
+        "review_ref": "tests/fixtures/r2/book.positive.json（合成夹具）",
+        "reviewed_on": "2026-11-29"
+      },
+      "inputs": [],
+      "formula": {
+        "readable": "σ/σ_allow ≤ 1",
+        "ir": {
+          "kind": "num",
+          "value": 1,
+          "unit": "-",
+          "dimension": "ratio"
+        }
+      },
+      "intermediates": [],
+      "result": {
+        "value": 1,
+        "unit": "-",
+        "dimension": "ratio",
+        "decimals": 2
+      },
+      "limit": {
+        "value": 1,
+        "unit": "-",
+        "dimension": "ratio",
+        "comparator": "<=",
+        "source": {
+          "kind": "clause",
+          "ref": "SYN-R2-FIXTURE"
+        }
+      },
+      "ratio": 1,
+      "verdict": "ok",
+      "depends_on": [],
+      "governing": {
+        "scenario_id": "C1",
+        "is_governing": true
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario_id": "C1",
+      "label": "合成工况",
+      "active": true,
+      "governing": true,
+      "controlling_line_key": "M-1.probe@JGJ 130-2011:5.2.6",
+      "max_ratio": 1,
+      "verdict": "ok"
+    }
+  ],
+  "summary": {
+    "lines_total": 1,
+    "numeric": 0,
+    "check": 1,
+    "narrative": 0,
+    "ok": 1,
+    "rejected": 0,
+    "blocked": 0
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "utf8-json-sorted-keys-no-whitespace",
+    "book_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "line_hashes": [
+      {
+        "line_key": "M-1.probe@JGJ 130-2011:5.2.6",
+        "sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+      }
+    ],
+    "scope": "tamper_detection_only"
+  },
+  "status": "computed",
+  "refusals": []
+}

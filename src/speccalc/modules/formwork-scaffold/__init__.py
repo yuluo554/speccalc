@@ -31,6 +31,7 @@ import math
 import re
 from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
+from speccalc.core.basis import Basis, Clause
 from speccalc.core.data import load
 from speccalc.core.ledger import OK, REJECTED, CalculationRecord, ContractError
 from speccalc.core.registry import Pack, register
@@ -683,6 +684,265 @@ def calc_m1(card: Mapping, rules: Rules) -> dict:
         "gk_kN_per_m": gk, "NG1k_kN": ng1k, "NG2k_kN": ng2k, "NQk_kN": nqk,
         "N_design_kN": n_design, "mu": mu, "l0_mm": l0_mm, "lambda": lam,
         "phi": phi, "sigma_N_per_mm2": sigma, "f": f}, warnings)
+
+
+# ---------------------------------------------------------------------------
+# R2.1a 计算册行素材：M-1 的公式 IR / inputs / intermediates / review
+# ---------------------------------------------------------------------------
+_CODE_TEXT_WARNING = (
+    "code_text_authenticity 未检查：basis.text 为公式摘要，不是规范逐字原文；"
+    "structural_safety / engineering_judgement 不在本册证明范围。"
+)
+
+
+def _ir_num(value: float, unit: str, dimension: str) -> dict:
+    return {"kind": "num", "value": float(value), "unit": unit,
+            "dimension": dimension}
+
+
+def _ir_param(param_id: str) -> dict:
+    return {"kind": "param", "param_id": param_id}
+
+
+def _ir_intermediate(intermediate_id: str) -> dict:
+    return {"kind": "intermediate", "id": intermediate_id}
+
+
+def _ir_const(name: str, value: float, unit: str, dimension: str,
+              source_ref: str) -> dict:
+    return {"kind": "const", "name": name, "value": float(value),
+            "unit": unit, "dimension": dimension, "source_ref": source_ref}
+
+
+def _ir_op(op: str, *args: dict) -> dict:
+    return {"kind": "op", "op": op, "args": list(args)}
+
+
+def _ir_convert(value: dict, from_unit: str, to_unit: str, factor: float) -> dict:
+    return {"kind": "convert", "value": value, "from_unit": from_unit,
+            "to_unit": to_unit, "factor": float(factor)}
+
+
+def _ir_table(table_id: str, row: Mapping, column: str, lookup_mode: str) -> dict:
+    return {"kind": "table", "table_id": table_id, "row": dict(row),
+            "column": column, "lookup_mode": lookup_mode}
+
+
+def _review_payload(rules: Rules, key: str) -> Tuple[str, Optional[str], Optional[str]]:
+    """从器官数据读取核对元数据；代码不判断中文状态，只读 review_status。"""
+    entry = rules.clause(key)
+    status = entry.get("review_status")
+    if status not in ("verified", "unverified"):
+        status = "unverified"
+    review_ref = entry.get("review_ref")
+    reviewed_on = entry.get("reviewed_on")
+    if status == "verified" and not review_ref:
+        raise ContractError("条款 %s review_status=verified 但缺 review_ref" % key)
+    return status, review_ref, reviewed_on
+
+
+def _clause_reviews(rules: Rules, basis, key: str) -> dict:
+    entry = rules.clause(key)
+    clause = basis.ref(entry["code"], entry["clause"])
+    status, review_ref, reviewed_on = _review_payload(rules, key)
+    payload = {
+        "code": clause.code, "clause": clause.clause, "version": clause.version,
+        "review_status": status,
+    }
+    if review_ref is not None:
+        payload["review_ref"] = review_ref
+    if reviewed_on is not None:
+        payload["reviewed_on"] = reviewed_on
+    return payload
+
+
+def _book_line_m1(result: Mapping, rules: Rules, card: Mapping, basis,
+                  book_params: Optional[Mapping]) -> dict:
+    """在器官内构造 M-1 的计算册行素材（公式 IR 只在这里构造）。"""
+    meta = MODULES["M-1"]["book"]
+    detail = result["detail"]
+    check = result["checks"][0]
+
+    if not isinstance(book_params, Mapping):
+        raise ContractError("book build 未提供 case 参数视图")
+
+    inputs = []
+    for spec in meta["params"]:
+        param_id = spec["param_id"]
+        view = book_params.get(param_id)
+        if not isinstance(view, Mapping):
+            raise ContractError("case 参数视图缺 %s" % param_id)
+        if (view.get("unit") != spec["unit"]
+                or view.get("dimension") != spec["dimension"]):
+            raise ValueError(
+                "参数 %s 单位/量纲不符：case=%r/%r，器官=%r/%r"
+                % (param_id, view.get("unit"), view.get("dimension"),
+                   spec["unit"], spec["dimension"]))
+        source = view.get("source")
+        if source not in ("case", "derived", "table", "code_default"):
+            raise ContractError("参数 %s source 非法：%r" % (param_id, source))
+        inputs.append({
+            "param_id": param_id, "symbol": spec["symbol"],
+            "value": view["value"], "unit": view["unit"],
+            "dimension": view["dimension"], "source": source,
+        })
+
+    la_m = _number(card["long_spacing_m"], "long_spacing_m")
+    lb_m = _number(card["cross_spacing_m"], "cross_spacing_m")
+    h_m = _number(card["build_height_m"], "build_height_m")
+    area_m2 = la_m * lb_m / 2.0
+
+    k = float(rules.constants["k_length_add"])
+    gamma_g, gamma_q, _ = _partial_factors_130(rules)
+    a_mm2, _, _, i_mm = _section_props(rules)
+    f = _steel_f130(rules)
+
+    la_node = _ir_convert(_ir_param("long_spacing"), "mm", "m", 0.001)
+    lb_node = _ir_convert(_ir_param("cross_spacing"), "mm", "m", 0.001)
+    h_node = _ir_convert(_ir_param("build_height"), "mm", "m", 0.001)
+    area_node = _ir_op("/", _ir_op("*", la_node, lb_node),
+                       _ir_num(2, "-", "count"))
+    board_term = _ir_op(
+        "*", _ir_op("*", _ir_param("board_load"), _ir_param("board_layers")),
+        area_node)
+    rail_term = _ir_op(
+        "*", _ir_op("*", _ir_param("rail_load"), _ir_param("board_layers")),
+        la_node)
+    net_term = _ir_op(
+        "*", _ir_op("*", _ir_param("safety_net_load"), la_node), h_node)
+    ng2k_node = _ir_op("+", _ir_op("+", board_term, rail_term), net_term)
+    ng1k_node = _ir_op("*", _ir_param("gk_struct"), h_node)
+    nqk_node = _ir_op("*", _ir_param("live_load"), area_node)
+    n_design_node = _ir_op(
+        "+",
+        _ir_op("*", _ir_const("γG", gamma_g, "-", "ratio", "JGJ130-5.1.2"),
+               _ir_op("+", ng1k_node, ng2k_node)),
+        _ir_op("*", _ir_const("γQ", gamma_q, "-", "ratio", "JGJ130-5.1.2"),
+               nqk_node))
+
+    mu_node = _ir_table(
+        "JGJ130-5.2.8-mu",
+        {"rows": card["rows"], "lb_mm": lb_m * 1000.0},
+        card["wall_tie"], "exact")
+    l0_node = _ir_op(
+        "*", _ir_op("*", _ir_const("k", k, "-", "ratio", "JGJ130-5.2.8"),
+                    mu_node),
+        _ir_param("step"))
+    lambda_node = _ir_op(
+        "/", _ir_intermediate("l0"),
+        _ir_const("i", i_mm, "mm", "length", "JGJ130-B.0.1"))
+    phi_node = _ir_table(
+        "JGJ130-A.0.6-phi", {"lambda": "ceil"}, "Q235", "ceil")
+    sigma_node = _ir_op(
+        "/",
+        _ir_convert(_ir_intermediate("N_design"), "kN", "N", 1000.0),
+        _ir_op("*", _ir_intermediate("phi"),
+               _ir_const("A", a_mm2, "mm2", "area", "JGJ130-B.0.1")))
+    f_node = _ir_const("f", f, "N/mm2", "stress", "JGJ130-5.1.6")
+    formula_ir = {
+        "kind": "compare", "comparator": "<=",
+        "lhs": sigma_node, "rhs": f_node,
+    }
+
+    intermediates = [
+        {"id": "la_m", "symbol": "la", "expr": la_node,
+         "value": la_m, "unit": "m", "dimension": "length"},
+        {"id": "lb_m", "symbol": "lb", "expr": lb_node,
+         "value": lb_m, "unit": "m", "dimension": "length"},
+        {"id": "H_m", "symbol": "H", "expr": h_node,
+         "value": h_m, "unit": "m", "dimension": "length"},
+        {"id": "area_m2", "symbol": "A_b", "expr": area_node,
+         "value": area_m2, "unit": "m2", "dimension": "area"},
+        {"id": "NG1k", "symbol": "NG1k", "expr": ng1k_node,
+         "value": detail["NG1k_kN"], "unit": "kN", "dimension": "force"},
+        {"id": "NG2k", "symbol": "NG2k", "expr": ng2k_node,
+         "value": detail["NG2k_kN"], "unit": "kN", "dimension": "force"},
+        {"id": "NQk", "symbol": "NQk", "expr": nqk_node,
+         "value": detail["NQk_kN"], "unit": "kN", "dimension": "force"},
+        {"id": "N_design", "symbol": "N", "expr": n_design_node,
+         "value": detail["N_design_kN"], "unit": "kN", "dimension": "force"},
+        {"id": "mu", "symbol": "μ", "expr": mu_node,
+         "value": detail["mu"], "unit": "-", "dimension": "ratio"},
+        {"id": "l0", "symbol": "l0", "expr": l0_node,
+         "value": detail["l0_mm"], "unit": "mm", "dimension": "length"},
+        {"id": "lambda", "symbol": "λ", "expr": lambda_node,
+         "value": detail["lambda"], "unit": "-", "dimension": "ratio"},
+        {"id": "phi", "symbol": "φ", "expr": phi_node,
+         "value": detail["phi"], "unit": "-", "dimension": "ratio"},
+        {"id": "sigma", "symbol": "σ", "expr": sigma_node,
+         "value": detail["sigma_N_per_mm2"], "unit": "N/mm2",
+         "dimension": "stress"},
+    ]
+
+    key = "m1.stability"
+    clause = basis.ref(rules.clause(key)["code"], rules.clause(key)["clause"])
+    status, review_ref, reviewed_on = _review_payload(rules, key)
+    basis_payload = {
+        "code": clause.code, "clause": clause.clause, "version": clause.version,
+        "text": clause.text, "review_status": status,
+    }
+    if review_ref is not None:
+        basis_payload["review_ref"] = review_ref
+    if reviewed_on is not None:
+        basis_payload["reviewed_on"] = reviewed_on
+
+    clause_refs = list(meta["clause_refs"])
+    clause_keys = list(meta["clause_keys"])
+    if len(clause_refs) != len(clause_keys):
+        raise ContractError("M-1 book clause_refs 与 clause_keys 数量不一致")
+    clause_reviews = []
+    for ref, clause_key in zip(clause_refs, clause_keys):
+        payload = _clause_reviews(rules, basis, clause_key)
+        payload["ref"] = ref
+        clause_reviews.append(payload)
+
+    verdict = "ok" if check["verdict"] == "pass" else "rejected"
+    return {
+        "section_id": meta["section_id"],
+        "item_id": check["item"],
+        "title": meta["title"],
+        "kind": meta["kind"],
+        "basis": basis_payload,
+        "inputs": inputs,
+        "formula": {
+            "readable": ("%s；N=1.2(NG1k+NG2k)+1.4ΣNQk；l0=k·μ·h；"
+                         "λ=l0/i；φ=表A.0.6[ceil(λ)]" % check["expr"]),
+            "ir": formula_ir,
+        },
+        "intermediates": intermediates,
+        "result": {"value": float(detail["sigma_N_per_mm2"]),
+                   "unit": "N/mm2", "dimension": "stress"},
+        "limit": {
+            "value": float(f), "unit": "N/mm2", "dimension": "stress",
+            "comparator": "<=",
+            "source": {"kind": "table",
+                       "ref": "T-JGJ130-steel-design（JGJ130-5.1.6）"},
+        },
+        "ratio": float(check["ratio"]),
+        "verdict": verdict,
+        "depends_on": list(meta["depends_on_params"]),
+        "clause_refs": clause_refs,
+        "clause_reviews": clause_reviews,
+        "warnings": list(result["warnings"]) + [_CODE_TEXT_WARNING],
+    }
+
+
+def default_basis() -> Basis:
+    """默认条文库：直接取器官 data 的 clauses（去重，text 用 topic）。
+
+    显式 ``--basis`` 仍是首选；默认库只保证本器官行有可解析锚点，不改变
+    ``check`` 语义。``code_text_authenticity`` 仍未被本函数证明。
+    """
+    clauses = []
+    seen = set()
+    for entry in DATA["clauses"].values():
+        key = (entry["code"], entry["clause"])
+        if key in seen:
+            continue
+        seen.add(key)
+        clauses.append(Clause(code=entry["code"], clause=entry["clause"],
+                              version=entry["version"], text=entry["topic"]))
+    return Basis(version="formwork-scaffold-%s" % VERSION, clauses=tuple(clauses))
 
 
 def calc_m2(card: Mapping, rules: Rules) -> dict:
@@ -1451,21 +1711,32 @@ _CALC_CLAUSE = {
 
 
 def _calc_records(module_id: str, result: Mapping, rules: Rules,
-                  basis) -> List[CalculationRecord]:
+                  basis, book_params: Optional[Mapping] = None,
+                  card: Optional[Mapping] = None) -> List[CalculationRecord]:
+    book_line = None
+    if book_params is not None:
+        if module_id != "M-1":
+            raise ContractError("本切片只为 M-1 提供 book_line，得到 %s" % module_id)
+        if not isinstance(card, Mapping):
+            raise ContractError("book_line 缺少参数卡")
+        book_line = _book_line_m1(result, rules, card, basis, book_params)
     records = []
     for check in result["checks"]:
         key = _CALC_CLAUSE[module_id][check["item"]]
         verdict = OK if check["verdict"] == "pass" else REJECTED
+        evidence = {"module": module_id, "check": check["item"],
+                    "formula": check["expr"], "substituted": check["substituted"],
+                    "ratio": check["ratio"], "limit": check["limit"],
+                    "clause_refs": check["clause_refs"],
+                    "detail": result["detail"], "warnings": result["warnings"]}
+        if book_line is not None:
+            evidence["book_line"] = book_line
         records.append(CalculationRecord(
             item_id="%s.%s" % (module_id, check["item"]),
             verdict=verdict,
             message="%s：%s" % (result["module_id"], check["substituted"]),
             basis=rules.ref(basis, key),
-            evidence={"module": module_id, "check": check["item"],
-                      "formula": check["expr"], "substituted": check["substituted"],
-                      "ratio": check["ratio"], "limit": check["limit"],
-                      "clause_refs": check["clause_refs"],
-                      "detail": result["detail"], "warnings": result["warnings"]},
+            evidence=evidence,
         ))
     return records
 
@@ -1603,7 +1874,8 @@ def evaluate(subject: Mapping, basis) -> Iterable[CalculationRecord]:
         module_id = (detect_module(card_data) if explicit == "auto"
                      else _enum(explicit, "calc.module", tuple(_CALCS)))
         result = run_calc(module_id, card_data, rules)
-        return tuple(_calc_records(module_id, result, rules, basis))
+        return tuple(_calc_records(module_id, result, rules, basis,
+                                   calc.get("book_params"), card_data))
 
     if mode == MODE_GRADE:
         return (_grading_record(rules, _grade(subject, rules), basis),)

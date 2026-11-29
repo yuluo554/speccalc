@@ -46,12 +46,34 @@ speccalc :: excavation-monitor 0.1.0 :: zhdq.json
 | `pavement-mqi` | 迁自 target-map ③ 行 | 已迁入 · PCI / 等级 / 对策 / MQI · [`docs`](docs/pavement-mqi.md) |
 | `steel-member` | 迁自 target-map ③ 行 | 已迁入 · 焊缝 / 螺栓 / 轴压稳定（真条号）· [`docs`](docs/steel-member.md) |
 
-## R2 主体：可逐行重算的计算书（**目标契约，`book` 命令尚未实现**）
+## R2 主体：可逐行重算的计算书（R2.1a：`case init` / `book build` 已实现，`book verify` 尚未实现）
 
 R2 的主体不是「更多器官」，而是**把参数卡和规范编译成可逐行重算的工程计算书**：
 公式、单位、代入值、中间量、条款 `code+clause+version`、控制工况、逐行重算差异，
-都由同一份册子模型派生。当前仓里只有 `list` / `check` 两个子命令；
-`case init` / `book build` / `book verify` **尚未实现**，下列文件是 R2.1 的施工图。
+都由同一份册子模型派生。
+
+R2.1a 已实现 `case init` 与 `book build`，但**只支持** `formwork-scaffold` 的
+M-1（不组合风立杆稳定）+ `calc` 模式；其余模块/模式明确返回输入不合法（rc 2），
+不猜、不半算。`book verify` **尚未实现**（R2.1b 另派），因此：
+
+- `book build` 只写 `<out>/.staging/<case_id>.book.json`；
+- **不写**最终 `<out>/<case_id>.book.json`，不产生 `verified/accepted/final`；
+- 本切片不宣称「送审级」，也不宣称数值正确性已被独立验证。
+
+```console
+$ speccalc case init --out samples/r2-book/EX-lizhigan-nw-001.case.json
+$ speccalc book build \
+    --case samples/r2-book/EX-lizhigan-nw-001.case.json \
+    --basis samples/formwork-scaffold/basis.json \
+    --out .local-book
+# 结果：.local-book/.staging/EX-lizhigan-nw-001.book.json（仅暂存）
+```
+
+`case init` 从 `samples/formwork-scaffold/calc-example.json`（`EX-lizhigan-nw-001`）
+生成 SI-mm-kN 算例（m→mm、section `M-1`、scenario `C1`），支持显式
+`--case-id` / `--module-version` / `--out`。`book build` 的条文核对状态来自器官
+`data/formwork-scaffold.json` 的条款元数据（源仓 `jgj130_clauses.json`，
+`status=已核对`，`fetched=2026-10-06`）；`code_text_authenticity` 仍是 not_checks。
 
 | 目标对象 | 回答什么 | 契约 | Schema |
 |---|---|---|---|
@@ -81,6 +103,9 @@ R2 的主体不是「更多器官」，而是**把参数卡和规范编译成可
   hazard-scheme-check），一本册只服务一个专业。
 - [`samples/r2-contract/calculation-case.example.json`](samples/r2-contract/calculation-case.example.json)：
   **合成契约示例**（`provenance.synthetic=true`），不是真实工程文件。
+- [`samples/r2-book/EX-lizhigan-nw-001.case.json`](samples/r2-book/EX-lizhigan-nw-001.case.json)：
+  由 R2.1a `case init` 从 `calc-example.json` 生成的样例算例（`synthetic=true`，
+  非真实工程文件）；`book build` 的暂存书不发布。
 
 ## 为什么做这个
 

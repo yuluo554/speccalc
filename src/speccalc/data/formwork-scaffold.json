@@ -36,37 +36,97 @@
       "code": "JGJ 130-2011",
       "clause": "5.2.6",
       "version": "2011",
-      "topic": "立杆稳定性（不组合风）：N/(φA) ≤ f"
+      "topic": "立杆稳定性（不组合风）：N/(φA) ≤ f",
+      "review_status": "verified",
+      "review_ref": "jgj130_clauses.json#JGJ130-5.2.6（status=已核对，fetched=2026-10-06）",
+      "reviewed_on": "2026-10-06",
+      "review_source": {
+        "path": "data/knowledge/clauses/jgj130_clauses.json",
+        "clause_id": "JGJ130-5.2.6",
+        "status": "已核对",
+        "fetched": "2026-10-06",
+        "channel": "品茗规范库（权威转载）+公式图视觉转录"
+      }
     },
     "m1.axial": {
       "code": "JGJ 130-2011",
       "clause": "5.2.7",
       "version": "2011",
-      "topic": "立杆段轴向力设计值 N=1.2(NG1k+NG2k)+1.4ΣNQk"
+      "topic": "立杆段轴向力设计值 N=1.2(NG1k+NG2k)+1.4ΣNQk",
+      "review_status": "verified",
+      "review_ref": "jgj130_clauses.json#JGJ130-5.2.7（status=已核对，fetched=2026-10-06）",
+      "reviewed_on": "2026-10-06",
+      "review_source": {
+        "path": "data/knowledge/clauses/jgj130_clauses.json",
+        "clause_id": "JGJ130-5.2.7",
+        "status": "已核对",
+        "fetched": "2026-10-06",
+        "channel": "品茗规范库（权威转载）+公式图视觉转录"
+      }
     },
     "m1.slenderness": {
       "code": "JGJ 130-2011",
       "clause": "5.2.8",
       "version": "2011",
-      "topic": "立杆计算长度 l0=k·μ·h"
+      "topic": "立杆计算长度 l0=k·μ·h",
+      "review_status": "verified",
+      "review_ref": "jgj130_clauses.json#JGJ130-5.2.8（status=已核对，fetched=2026-10-06）",
+      "reviewed_on": "2026-10-06",
+      "review_source": {
+        "path": "data/knowledge/clauses/jgj130_clauses.json",
+        "clause_id": "JGJ130-5.2.8",
+        "status": "已核对",
+        "fetched": "2026-10-06",
+        "channel": "品茗规范库（权威转载）+公式/表格图视觉转录"
+      }
     },
     "m1.phi": {
       "code": "JGJ 130-2011",
       "clause": "附录A 表A.0.6",
       "version": "2011",
-      "topic": "轴心受压构件稳定系数 φ（Q235 钢）"
+      "topic": "轴心受压构件稳定系数 φ（Q235 钢）",
+      "review_status": "verified",
+      "review_ref": "jgj130_clauses.json#JGJ130-A.0.6（status=已核对，fetched=2026-10-06）",
+      "reviewed_on": "2026-10-06",
+      "review_source": {
+        "path": "data/knowledge/clauses/jgj130_clauses.json",
+        "clause_id": "JGJ130-A.0.6",
+        "status": "已核对",
+        "fetched": "2026-10-06",
+        "channel": "品茗规范库（权威转载）+表格图视觉转录+GB50017 b类曲线一致性核对"
+      }
     },
     "m1.steel": {
       "code": "JGJ 130-2011",
       "clause": "5.1.6",
       "version": "2011",
-      "topic": "钢材强度设计值 f=205 N/mm²"
+      "topic": "钢材强度设计值 f=205 N/mm²",
+      "review_status": "verified",
+      "review_ref": "jgj130_clauses.json#JGJ130-5.1.6（status=已核对，fetched=2026-10-06）",
+      "reviewed_on": "2026-10-06",
+      "review_source": {
+        "path": "data/knowledge/clauses/jgj130_clauses.json",
+        "clause_id": "JGJ130-5.1.6",
+        "status": "已核对",
+        "fetched": "2026-10-06",
+        "channel": "品茗规范库（权威转载），表值在原文 HTML 文本内"
+      }
     },
     "m1.section": {
       "code": "JGJ 130-2011",
       "clause": "附录B 表B.0.1",
       "version": "2011",
-      "topic": "φ48.3×3.6 钢管截面特性"
+      "topic": "φ48.3×3.6 钢管截面特性",
+      "review_status": "verified",
+      "review_ref": "jgj130_clauses.json#JGJ130-B.0.1（status=已核对，fetched=2026-10-06）",
+      "reviewed_on": "2026-10-06",
+      "review_source": {
+        "path": "data/knowledge/clauses/jgj130_clauses.json",
+        "clause_id": "JGJ130-B.0.1",
+        "status": "已核对",
+        "fetched": "2026-10-06",
+        "channel": "品茗规范库（权威转载）+表格图视觉转录+理论复算+多来源交叉确认"
+      }
     },
     "m2.stability": {
       "code": "JGJ 130-2011",
@@ -2167,6 +2227,37 @@
       "name": "立杆稳定性（不组合风，JGJ130）",
       "checks": {
         "lizhigan_stability": "m1.stability"
+      },
+      "book": {
+        "section_id": "M-1",
+        "title": "立杆稳定性（不组合风）",
+        "kind": "check",
+        "clause_keys": [
+          "m1.stability", "m1.axial", "m1.slenderness",
+          "m1.phi", "m1.steel", "m1.section"
+        ],
+        "clause_refs": [
+          "JGJ130-5.2.6", "JGJ130-5.2.7", "JGJ130-5.2.8",
+          "JGJ130-A.0.6", "JGJ130-5.1.6", "JGJ130-B.0.1"
+        ],
+        "depends_on_params": [
+          "build_height", "step", "long_spacing", "cross_spacing",
+          "rows", "wall_tie", "pipe_spec", "gk_struct",
+          "board_load", "board_layers", "rail_load",
+          "safety_net_load", "live_load"
+        ],
+        "params": [
+          {"param_id": "build_height", "card": "build_height_m", "symbol": "H", "unit": "mm", "dimension": "length"},
+          {"param_id": "step", "card": "step_m", "symbol": "h", "unit": "mm", "dimension": "length"},
+          {"param_id": "long_spacing", "card": "long_spacing_m", "symbol": "la", "unit": "mm", "dimension": "length"},
+          {"param_id": "cross_spacing", "card": "cross_spacing_m", "symbol": "lb", "unit": "mm", "dimension": "length"},
+          {"param_id": "gk_struct", "card": "loads.gk_struct_kN_per_m", "symbol": "gk", "unit": "kN/m", "dimension": "line_load"},
+          {"param_id": "board_load", "card": "loads.board_kN_per_m2", "symbol": "g2k1", "unit": "kN/m2", "dimension": "surface_load"},
+          {"param_id": "board_layers", "card": "loads.board_layers", "symbol": "n_b", "unit": "-", "dimension": "count"},
+          {"param_id": "rail_load", "card": "loads.rail_kN_per_m", "symbol": "g2k2", "unit": "kN/m", "dimension": "line_load"},
+          {"param_id": "safety_net_load", "card": "loads.safety_net_kN_per_m2", "symbol": "g2k3", "unit": "kN/m2", "dimension": "surface_load"},
+          {"param_id": "live_load", "card": "loads.live_kN_per_m2", "symbol": "qk", "unit": "kN/m2", "dimension": "surface_load"}
+        ]
       }
     },
     "M-2": {
