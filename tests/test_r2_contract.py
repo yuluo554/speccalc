@@ -201,6 +201,71 @@ def test_negative_verify_variants_are_rejected():
     assert len(variants) == 4
 
 
+def _verify_r21b_negatives():
+    """R2.1b 新增 4 条 verify 负例（不与 R2.0 的 28 条混计）。"""
+    variants = []
+
+    accepted = _base_verify()
+    accepted["verdict"] = "accepted"
+    variants.append(("verify verdict=accepted", VERIFY_SCHEMA, accepted))
+
+    reason = _base_verify()
+    reason["reasons"] = [{"code": "made_up", "where": "x", "message": "y"}]
+    variants.append(("verify reasons.code=made_up", VERIFY_SCHEMA, reason))
+
+    not_checks = _base_verify()
+    not_checks["not_checks"] = ["structural_safety", "engineering_judgement"]
+    variants.append(("verify not_checks 缺 code_text_authenticity",
+                     VERIFY_SCHEMA, not_checks))
+
+    final = _base_verify()
+    final["book_ref"]["status_at_verify"] = "final"
+    variants.append(("verify status_at_verify=final", VERIFY_SCHEMA, final))
+    return variants
+
+
+def _r21b_variant(label):
+    for item_label, schema, instance in _verify_r21b_negatives():
+        if item_label == label:
+            return schema, instance
+    raise AssertionError("未找到变体：%s" % label)
+
+
+def test_positive_book_verified_is_valid():
+    instance = _base_book()
+    instance["status"] = "verified"
+    jsonschema.validate(instance, BOOK_SCHEMA)
+
+
+def test_negative_verify_verdict_accepted_is_rejected():
+    schema, instance = _r21b_variant("verify verdict=accepted")
+    _assert_rejected(schema, instance, "verify verdict=accepted")
+
+
+def test_negative_verify_reason_code_unknown_is_rejected():
+    schema, instance = _r21b_variant("verify reasons.code=made_up")
+    _assert_rejected(schema, instance, "verify reasons.code=made_up")
+
+
+def test_negative_verify_not_checks_missing_is_rejected():
+    schema, instance = _r21b_variant(
+        "verify not_checks 缺 code_text_authenticity")
+    _assert_rejected(schema, instance,
+                     "verify not_checks 缺 code_text_authenticity")
+
+
+def test_negative_verify_status_at_verify_final_is_rejected():
+    schema, instance = _r21b_variant("verify status_at_verify=final")
+    _assert_rejected(schema, instance, "verify status_at_verify=final")
+
+
+def test_total_negative_variants_after_r21b_is_32():
+    total = (len(_case_negatives()) + len(_book_negatives())
+             + len(_verify_negatives()) + len(_reserved_negatives())
+             + len(_verify_r21b_negatives()))
+    assert total == 32
+
+
 def test_negative_reserved_device_name_variants_are_rejected():
     variants = _reserved_negatives()
     for label, schema, instance in variants:

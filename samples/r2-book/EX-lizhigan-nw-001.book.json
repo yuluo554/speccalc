@@ -1,0 +1,991 @@
+{
+  "schema_version": "speccalc.r2.book/1",
+  "book_id": "book:EX-lizhigan-nw-001",
+  "case_ref": {
+    "case_id": "EX-lizhigan-nw-001",
+    "case_content_hash": "sha256:fcad30cbda3884e8d0302386331d9fd4eea9ed939f3802b0bfce645a437740f1"
+  },
+  "module": {
+    "slug": "formwork-scaffold",
+    "version": "0.1.0"
+  },
+  "standard_versions": [
+    {
+      "code": "JGJ 130-2011",
+      "version": "2011",
+      "clause_count": 6,
+      "verified_clause_count": 6
+    }
+  ],
+  "precision": {
+    "rounding": "half_up",
+    "dimension_decimals": {
+      "length": 1,
+      "area": 1,
+      "force": 4,
+      "stress": 3,
+      "moment": 2,
+      "line_load": 4,
+      "surface_load": 4,
+      "ratio": 4,
+      "count": 0
+    },
+    "compare_epsilon": 1e-09,
+    "display_only": true
+  },
+  "sections": [
+    {
+      "section_id": "M-1",
+      "title": "立杆稳定性（不组合风）",
+      "kind": "check",
+      "line_keys": [
+        "M-1.lizhigan_stability@JGJ 130-2011:5.2.6"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "line_key": "M-1.lizhigan_stability@JGJ 130-2011:5.2.6",
+      "section_id": "M-1",
+      "item_id": "lizhigan_stability",
+      "title": "立杆稳定性（不组合风）",
+      "kind": "check",
+      "basis": {
+        "code": "JGJ 130-2011",
+        "clause": "5.2.6",
+        "version": "2011",
+        "text": "立杆稳定性（不组合风）：N/(φA) ≤ f",
+        "review_status": "verified",
+        "review_ref": "jgj130_clauses.json#JGJ130-5.2.6（status=已核对，reviewed_on=2026-10-19，fetched=2026-10-06）",
+        "reviewed_on": "2026-10-19"
+      },
+      "inputs": [
+        {
+          "param_id": "build_height",
+          "symbol": "H",
+          "value": 12000,
+          "unit": "mm",
+          "dimension": "length",
+          "source": "case"
+        },
+        {
+          "param_id": "step",
+          "symbol": "h",
+          "value": 1800,
+          "unit": "mm",
+          "dimension": "length",
+          "source": "case"
+        },
+        {
+          "param_id": "long_spacing",
+          "symbol": "la",
+          "value": 1500,
+          "unit": "mm",
+          "dimension": "length",
+          "source": "case"
+        },
+        {
+          "param_id": "cross_spacing",
+          "symbol": "lb",
+          "value": 1050,
+          "unit": "mm",
+          "dimension": "length",
+          "source": "case"
+        },
+        {
+          "param_id": "gk_struct",
+          "symbol": "gk",
+          "value": 0.1295,
+          "unit": "kN/m",
+          "dimension": "line_load",
+          "source": "case"
+        },
+        {
+          "param_id": "board_load",
+          "symbol": "g2k1",
+          "value": 0.3,
+          "unit": "kN/m2",
+          "dimension": "surface_load",
+          "source": "case"
+        },
+        {
+          "param_id": "board_layers",
+          "symbol": "n_b",
+          "value": 2,
+          "unit": "-",
+          "dimension": "count",
+          "source": "case"
+        },
+        {
+          "param_id": "rail_load",
+          "symbol": "g2k2",
+          "value": 0.16,
+          "unit": "kN/m",
+          "dimension": "line_load",
+          "source": "case"
+        },
+        {
+          "param_id": "safety_net_load",
+          "symbol": "g2k3",
+          "value": 0.01,
+          "unit": "kN/m2",
+          "dimension": "surface_load",
+          "source": "case"
+        },
+        {
+          "param_id": "live_load",
+          "symbol": "qk",
+          "value": 2.0,
+          "unit": "kN/m2",
+          "dimension": "surface_load",
+          "source": "case"
+        }
+      ],
+      "formula": {
+        "readable": "N/(φA) ≤ f；N=1.2(NG1k+NG2k)+1.4ΣNQk；l0=k·μ·h；λ=l0/i；φ=表A.0.6[ceil(λ)]",
+        "ir": {
+          "kind": "compare",
+          "comparator": "<=",
+          "lhs": {
+            "kind": "op",
+            "op": "/",
+            "args": [
+              {
+                "kind": "convert",
+                "value": {
+                  "kind": "intermediate",
+                  "id": "N_design"
+                },
+                "from_unit": "kN",
+                "to_unit": "N",
+                "factor": 1000.0
+              },
+              {
+                "kind": "op",
+                "op": "*",
+                "args": [
+                  {
+                    "kind": "intermediate",
+                    "id": "phi"
+                  },
+                  {
+                    "kind": "const",
+                    "name": "A",
+                    "value": 506.0,
+                    "unit": "mm2",
+                    "dimension": "area",
+                    "source_ref": "JGJ130-B.0.1"
+                  }
+                ]
+              }
+            ]
+          },
+          "rhs": {
+            "kind": "const",
+            "name": "f",
+            "value": 205.0,
+            "unit": "N/mm2",
+            "dimension": "stress",
+            "source_ref": "JGJ130-5.1.6"
+          }
+        }
+      },
+      "intermediates": [
+        {
+          "id": "la_m",
+          "symbol": "la",
+          "expr": {
+            "kind": "convert",
+            "value": {
+              "kind": "param",
+              "param_id": "long_spacing"
+            },
+            "from_unit": "mm",
+            "to_unit": "m",
+            "factor": 0.001
+          },
+          "value": 1.5,
+          "unit": "m",
+          "dimension": "length"
+        },
+        {
+          "id": "lb_m",
+          "symbol": "lb",
+          "expr": {
+            "kind": "convert",
+            "value": {
+              "kind": "param",
+              "param_id": "cross_spacing"
+            },
+            "from_unit": "mm",
+            "to_unit": "m",
+            "factor": 0.001
+          },
+          "value": 1.05,
+          "unit": "m",
+          "dimension": "length"
+        },
+        {
+          "id": "H_m",
+          "symbol": "H",
+          "expr": {
+            "kind": "convert",
+            "value": {
+              "kind": "param",
+              "param_id": "build_height"
+            },
+            "from_unit": "mm",
+            "to_unit": "m",
+            "factor": 0.001
+          },
+          "value": 12.0,
+          "unit": "m",
+          "dimension": "length"
+        },
+        {
+          "id": "area_m2",
+          "symbol": "A_b",
+          "expr": {
+            "kind": "op",
+            "op": "/",
+            "args": [
+              {
+                "kind": "op",
+                "op": "*",
+                "args": [
+                  {
+                    "kind": "convert",
+                    "value": {
+                      "kind": "param",
+                      "param_id": "long_spacing"
+                    },
+                    "from_unit": "mm",
+                    "to_unit": "m",
+                    "factor": 0.001
+                  },
+                  {
+                    "kind": "convert",
+                    "value": {
+                      "kind": "param",
+                      "param_id": "cross_spacing"
+                    },
+                    "from_unit": "mm",
+                    "to_unit": "m",
+                    "factor": 0.001
+                  }
+                ]
+              },
+              {
+                "kind": "num",
+                "value": 2.0,
+                "unit": "-",
+                "dimension": "count"
+              }
+            ]
+          },
+          "value": 0.7875000000000001,
+          "unit": "m2",
+          "dimension": "area"
+        },
+        {
+          "id": "NG1k",
+          "symbol": "NG1k",
+          "expr": {
+            "kind": "op",
+            "op": "*",
+            "args": [
+              {
+                "kind": "param",
+                "param_id": "gk_struct"
+              },
+              {
+                "kind": "convert",
+                "value": {
+                  "kind": "param",
+                  "param_id": "build_height"
+                },
+                "from_unit": "mm",
+                "to_unit": "m",
+                "factor": 0.001
+              }
+            ]
+          },
+          "value": 1.554,
+          "unit": "kN",
+          "dimension": "force"
+        },
+        {
+          "id": "NG2k",
+          "symbol": "NG2k",
+          "expr": {
+            "kind": "op",
+            "op": "+",
+            "args": [
+              {
+                "kind": "op",
+                "op": "+",
+                "args": [
+                  {
+                    "kind": "op",
+                    "op": "*",
+                    "args": [
+                      {
+                        "kind": "op",
+                        "op": "*",
+                        "args": [
+                          {
+                            "kind": "param",
+                            "param_id": "board_load"
+                          },
+                          {
+                            "kind": "param",
+                            "param_id": "board_layers"
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "op",
+                        "op": "/",
+                        "args": [
+                          {
+                            "kind": "op",
+                            "op": "*",
+                            "args": [
+                              {
+                                "kind": "convert",
+                                "value": {
+                                  "kind": "param",
+                                  "param_id": "long_spacing"
+                                },
+                                "from_unit": "mm",
+                                "to_unit": "m",
+                                "factor": 0.001
+                              },
+                              {
+                                "kind": "convert",
+                                "value": {
+                                  "kind": "param",
+                                  "param_id": "cross_spacing"
+                                },
+                                "from_unit": "mm",
+                                "to_unit": "m",
+                                "factor": 0.001
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "num",
+                            "value": 2.0,
+                            "unit": "-",
+                            "dimension": "count"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "op",
+                    "op": "*",
+                    "args": [
+                      {
+                        "kind": "op",
+                        "op": "*",
+                        "args": [
+                          {
+                            "kind": "param",
+                            "param_id": "rail_load"
+                          },
+                          {
+                            "kind": "param",
+                            "param_id": "board_layers"
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "convert",
+                        "value": {
+                          "kind": "param",
+                          "param_id": "long_spacing"
+                        },
+                        "from_unit": "mm",
+                        "to_unit": "m",
+                        "factor": 0.001
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "op",
+                "op": "*",
+                "args": [
+                  {
+                    "kind": "op",
+                    "op": "*",
+                    "args": [
+                      {
+                        "kind": "param",
+                        "param_id": "safety_net_load"
+                      },
+                      {
+                        "kind": "convert",
+                        "value": {
+                          "kind": "param",
+                          "param_id": "long_spacing"
+                        },
+                        "from_unit": "mm",
+                        "to_unit": "m",
+                        "factor": 0.001
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "convert",
+                    "value": {
+                      "kind": "param",
+                      "param_id": "build_height"
+                    },
+                    "from_unit": "mm",
+                    "to_unit": "m",
+                    "factor": 0.001
+                  }
+                ]
+              }
+            ]
+          },
+          "value": 1.1325,
+          "unit": "kN",
+          "dimension": "force"
+        },
+        {
+          "id": "NQk",
+          "symbol": "NQk",
+          "expr": {
+            "kind": "op",
+            "op": "*",
+            "args": [
+              {
+                "kind": "param",
+                "param_id": "live_load"
+              },
+              {
+                "kind": "op",
+                "op": "/",
+                "args": [
+                  {
+                    "kind": "op",
+                    "op": "*",
+                    "args": [
+                      {
+                        "kind": "convert",
+                        "value": {
+                          "kind": "param",
+                          "param_id": "long_spacing"
+                        },
+                        "from_unit": "mm",
+                        "to_unit": "m",
+                        "factor": 0.001
+                      },
+                      {
+                        "kind": "convert",
+                        "value": {
+                          "kind": "param",
+                          "param_id": "cross_spacing"
+                        },
+                        "from_unit": "mm",
+                        "to_unit": "m",
+                        "factor": 0.001
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "num",
+                    "value": 2.0,
+                    "unit": "-",
+                    "dimension": "count"
+                  }
+                ]
+              }
+            ]
+          },
+          "value": 1.5750000000000002,
+          "unit": "kN",
+          "dimension": "force"
+        },
+        {
+          "id": "N_design",
+          "symbol": "N",
+          "expr": {
+            "kind": "op",
+            "op": "+",
+            "args": [
+              {
+                "kind": "op",
+                "op": "*",
+                "args": [
+                  {
+                    "kind": "const",
+                    "name": "γG",
+                    "value": 1.2,
+                    "unit": "-",
+                    "dimension": "ratio",
+                    "source_ref": "JGJ130-5.1.2"
+                  },
+                  {
+                    "kind": "op",
+                    "op": "+",
+                    "args": [
+                      {
+                        "kind": "op",
+                        "op": "*",
+                        "args": [
+                          {
+                            "kind": "param",
+                            "param_id": "gk_struct"
+                          },
+                          {
+                            "kind": "convert",
+                            "value": {
+                              "kind": "param",
+                              "param_id": "build_height"
+                            },
+                            "from_unit": "mm",
+                            "to_unit": "m",
+                            "factor": 0.001
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "op",
+                        "op": "+",
+                        "args": [
+                          {
+                            "kind": "op",
+                            "op": "+",
+                            "args": [
+                              {
+                                "kind": "op",
+                                "op": "*",
+                                "args": [
+                                  {
+                                    "kind": "op",
+                                    "op": "*",
+                                    "args": [
+                                      {
+                                        "kind": "param",
+                                        "param_id": "board_load"
+                                      },
+                                      {
+                                        "kind": "param",
+                                        "param_id": "board_layers"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "kind": "op",
+                                    "op": "/",
+                                    "args": [
+                                      {
+                                        "kind": "op",
+                                        "op": "*",
+                                        "args": [
+                                          {
+                                            "kind": "convert",
+                                            "value": {
+                                              "kind": "param",
+                                              "param_id": "long_spacing"
+                                            },
+                                            "from_unit": "mm",
+                                            "to_unit": "m",
+                                            "factor": 0.001
+                                          },
+                                          {
+                                            "kind": "convert",
+                                            "value": {
+                                              "kind": "param",
+                                              "param_id": "cross_spacing"
+                                            },
+                                            "from_unit": "mm",
+                                            "to_unit": "m",
+                                            "factor": 0.001
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "num",
+                                        "value": 2.0,
+                                        "unit": "-",
+                                        "dimension": "count"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "kind": "op",
+                                "op": "*",
+                                "args": [
+                                  {
+                                    "kind": "op",
+                                    "op": "*",
+                                    "args": [
+                                      {
+                                        "kind": "param",
+                                        "param_id": "rail_load"
+                                      },
+                                      {
+                                        "kind": "param",
+                                        "param_id": "board_layers"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "kind": "convert",
+                                    "value": {
+                                      "kind": "param",
+                                      "param_id": "long_spacing"
+                                    },
+                                    "from_unit": "mm",
+                                    "to_unit": "m",
+                                    "factor": 0.001
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "op",
+                            "op": "*",
+                            "args": [
+                              {
+                                "kind": "op",
+                                "op": "*",
+                                "args": [
+                                  {
+                                    "kind": "param",
+                                    "param_id": "safety_net_load"
+                                  },
+                                  {
+                                    "kind": "convert",
+                                    "value": {
+                                      "kind": "param",
+                                      "param_id": "long_spacing"
+                                    },
+                                    "from_unit": "mm",
+                                    "to_unit": "m",
+                                    "factor": 0.001
+                                  }
+                                ]
+                              },
+                              {
+                                "kind": "convert",
+                                "value": {
+                                  "kind": "param",
+                                  "param_id": "build_height"
+                                },
+                                "from_unit": "mm",
+                                "to_unit": "m",
+                                "factor": 0.001
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "op",
+                "op": "*",
+                "args": [
+                  {
+                    "kind": "const",
+                    "name": "γQ",
+                    "value": 1.4,
+                    "unit": "-",
+                    "dimension": "ratio",
+                    "source_ref": "JGJ130-5.1.2"
+                  },
+                  {
+                    "kind": "op",
+                    "op": "*",
+                    "args": [
+                      {
+                        "kind": "param",
+                        "param_id": "live_load"
+                      },
+                      {
+                        "kind": "op",
+                        "op": "/",
+                        "args": [
+                          {
+                            "kind": "op",
+                            "op": "*",
+                            "args": [
+                              {
+                                "kind": "convert",
+                                "value": {
+                                  "kind": "param",
+                                  "param_id": "long_spacing"
+                                },
+                                "from_unit": "mm",
+                                "to_unit": "m",
+                                "factor": 0.001
+                              },
+                              {
+                                "kind": "convert",
+                                "value": {
+                                  "kind": "param",
+                                  "param_id": "cross_spacing"
+                                },
+                                "from_unit": "mm",
+                                "to_unit": "m",
+                                "factor": 0.001
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "num",
+                            "value": 2.0,
+                            "unit": "-",
+                            "dimension": "count"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "value": 5.428800000000001,
+          "unit": "kN",
+          "dimension": "force"
+        },
+        {
+          "id": "mu",
+          "symbol": "μ",
+          "expr": {
+            "kind": "table",
+            "table_id": "JGJ130-5.2.8-mu",
+            "row": {
+              "rows": "double",
+              "lb_mm": 1050.0
+            },
+            "column": "two_step_three_span",
+            "lookup_mode": "exact"
+          },
+          "value": 1.5,
+          "unit": "-",
+          "dimension": "ratio"
+        },
+        {
+          "id": "l0",
+          "symbol": "l0",
+          "expr": {
+            "kind": "op",
+            "op": "*",
+            "args": [
+              {
+                "kind": "op",
+                "op": "*",
+                "args": [
+                  {
+                    "kind": "const",
+                    "name": "k",
+                    "value": 1.155,
+                    "unit": "-",
+                    "dimension": "ratio",
+                    "source_ref": "JGJ130-5.2.8"
+                  },
+                  {
+                    "kind": "table",
+                    "table_id": "JGJ130-5.2.8-mu",
+                    "row": {
+                      "rows": "double",
+                      "lb_mm": 1050.0
+                    },
+                    "column": "two_step_three_span",
+                    "lookup_mode": "exact"
+                  }
+                ]
+              },
+              {
+                "kind": "param",
+                "param_id": "step"
+              }
+            ]
+          },
+          "value": 3118.5,
+          "unit": "mm",
+          "dimension": "length"
+        },
+        {
+          "id": "lambda",
+          "symbol": "λ",
+          "expr": {
+            "kind": "op",
+            "op": "/",
+            "args": [
+              {
+                "kind": "intermediate",
+                "id": "l0"
+              },
+              {
+                "kind": "const",
+                "name": "i",
+                "value": 15.9,
+                "unit": "mm",
+                "dimension": "length",
+                "source_ref": "JGJ130-B.0.1"
+              }
+            ]
+          },
+          "value": 196.1320754716981,
+          "unit": "-",
+          "dimension": "ratio"
+        },
+        {
+          "id": "phi",
+          "symbol": "φ",
+          "expr": {
+            "kind": "table",
+            "table_id": "JGJ130-A.0.6-phi",
+            "row": {
+              "lambda": "ceil"
+            },
+            "column": "Q235",
+            "lookup_mode": "ceil"
+          },
+          "value": 0.186,
+          "unit": "-",
+          "dimension": "ratio"
+        },
+        {
+          "id": "sigma",
+          "symbol": "σ",
+          "expr": {
+            "kind": "op",
+            "op": "/",
+            "args": [
+              {
+                "kind": "convert",
+                "value": {
+                  "kind": "intermediate",
+                  "id": "N_design"
+                },
+                "from_unit": "kN",
+                "to_unit": "N",
+                "factor": 1000.0
+              },
+              {
+                "kind": "op",
+                "op": "*",
+                "args": [
+                  {
+                    "kind": "intermediate",
+                    "id": "phi"
+                  },
+                  {
+                    "kind": "const",
+                    "name": "A",
+                    "value": 506.0,
+                    "unit": "mm2",
+                    "dimension": "area",
+                    "source_ref": "JGJ130-B.0.1"
+                  }
+                ]
+              }
+            ]
+          },
+          "value": 57.68200943516513,
+          "unit": "N/mm2",
+          "dimension": "stress"
+        }
+      ],
+      "result": {
+        "value": 57.68200943516513,
+        "unit": "N/mm2",
+        "dimension": "stress",
+        "decimals": 3
+      },
+      "limit": {
+        "value": 205.0,
+        "unit": "N/mm2",
+        "dimension": "stress",
+        "comparator": "<=",
+        "source": {
+          "kind": "table",
+          "ref": "T-JGJ130-steel-design（JGJ130-5.1.6）"
+        }
+      },
+      "ratio": 0.2813756557812933,
+      "verdict": "ok",
+      "depends_on": [
+        "build_height",
+        "step",
+        "long_spacing",
+        "cross_spacing",
+        "rows",
+        "wall_tie",
+        "pipe_spec",
+        "gk_struct",
+        "board_load",
+        "board_layers",
+        "rail_load",
+        "safety_net_load",
+        "live_load"
+      ],
+      "governing": {
+        "scenario_id": "C1",
+        "is_governing": true
+      },
+      "clause_refs": [
+        "JGJ130-5.2.6",
+        "JGJ130-5.2.7",
+        "JGJ130-5.2.8",
+        "JGJ130-A.0.6",
+        "JGJ130-5.1.6",
+        "JGJ130-B.0.1"
+      ],
+      "warnings": [
+        "code_text_authenticity 未检查：basis.text 为公式摘要，不是规范逐字原文；structural_safety / engineering_judgement 不在本册证明范围。"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario_id": "C1",
+      "label": "不组合风：永久荷载 + 施工活荷载",
+      "active": true,
+      "governing": true,
+      "controlling_line_key": "M-1.lizhigan_stability@JGJ 130-2011:5.2.6",
+      "max_ratio": 0.2813756557812933,
+      "verdict": "ok"
+    }
+  ],
+  "summary": {
+    "lines_total": 1,
+    "numeric": 0,
+    "check": 1,
+    "narrative": 0,
+    "ok": 1,
+    "rejected": 0,
+    "blocked": 0
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "utf8-json-sorted-keys-no-whitespace",
+    "book_hash": "sha256:0466cc24f8656d9edb657aac7d8f143348683b506fbc222d43d0e175ee6e12f3",
+    "line_hashes": [
+      {
+        "line_key": "M-1.lizhigan_stability@JGJ 130-2011:5.2.6",
+        "sha256": "4fb242fbfb2f3132755a7b4b62649d301119a9a87f5c686d6331654a1a3263ad"
+      }
+    ],
+    "scope": "tamper_detection_only"
+  },
+  "status": "verified",
+  "refusals": []
+}

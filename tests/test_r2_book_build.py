@@ -423,11 +423,12 @@ def test_book_build_invalid_case_rc2(tmp_path):
     assert not out.exists()
 
 
-def test_book_build_cli_help_and_no_verify(capsys):
+def test_book_cli_help_and_verify_missing_args(capsys):
     help_text = cli.build_parser().format_help()
     assert "case" in help_text
     assert "book" in help_text
-    for argv in (["case", "init", "--help"], ["book", "build", "--help"]):
+    for argv in (["case", "init", "--help"], ["book", "build", "--help"],
+                 ["book", "verify", "--help"]):
         with pytest.raises(SystemExit) as excinfo:
             cli.main(argv)
         assert excinfo.value.code == 0
@@ -456,3 +457,27 @@ def test_book_build_cli_json_exit_codes(tmp_path, capsys):
     assert fail_payload["exit_code"] == EXIT_BLOCKED
     assert fail_payload["status"] == "failed"
     assert fail_payload["summary"]["rejected"] == 1
+
+
+def test_book_build_sample_bytes_hash_is_stable(tmp_path):
+    """R2.1b 不改 build：同一 case/basis 的暂存书字节哈希保持不变。"""
+    result = _build(tmp_path, name="out-r21b-hash")
+    digest = hashlib.sha256(result.staged_path.read_bytes()).hexdigest()
+    assert digest == (
+        "e8ef03efb9062f0f8d8758348a18cc8a913191b19d4ea07ec954b6bdc673bcf4")
+
+
+def test_single_organ_check_semantics_unchanged(capsys):
+    """R2.1b 新增 book verify 不得改变既有单器官 check 的 rc/输出。"""
+    assert cli.main([
+        "check", "formwork-scaffold",
+        "--input", str(ROOT / "samples/formwork-scaffold/calc-example.json"),
+        "--basis", str(ROOT / "samples/formwork-scaffold/basis.json"),
+    ]) == EXIT_OK
+    assert "合计 1 条，阻断 0 条" in capsys.readouterr().out
+    assert cli.main([
+        "check", "formwork-scaffold",
+        "--input", str(ROOT / "samples/formwork-scaffold/calc-fail-example.json"),
+        "--basis", str(ROOT / "samples/formwork-scaffold/basis.json"),
+    ]) == EXIT_BLOCKED
+    assert "合计 1 条，阻断 1 条" in capsys.readouterr().out

@@ -20,10 +20,11 @@ speccalc check <slug> --input <file>   # 跑一个器官
 speccalc check <slug> --input -        # stdin
 speccalc case init --out <file>        # R2.1a：M-1 参数卡 → calculation-case
 speccalc book build --case <file> --out <dir>   # R2.1a：case → 暂存 calculation-book
+speccalc book verify --case <file> --out <dir>  # R2.1b：独立重算 → 发布最终书/verify/md
 speccalc --version
 ```
 
-R2.1a 子命令只覆盖 `formwork-scaffold` 的 M-1（不组合风立杆稳定）+ `calc` 模式：
+R2.1 子命令只覆盖 `formwork-scaffold` 的 M-1（不组合风立杆稳定）+ `calc` 模式：
 
 - `case init` 缺省读 `samples/formwork-scaffold/calc-example.json`，可用 `--from`
   指定参数卡；输出 SI-mm-kN 算例（长度 m→mm），含 `section M-1`、`scenario C1`，
@@ -31,13 +32,18 @@ R2.1a 子命令只覆盖 `formwork-scaffold` 的 M-1（不组合风立杆稳定�
 - `book build` 调器官 M-1 产生记录，把 `evidence.book_line`（公式 readable+IR、
   inputs、intermediates、limit/comparator、ratio、review 元数据）升格为 book 行；
   产品层只做 case/单位精度、行组装、章节、控制工况汇总、哈希与 staging。
-- **只写** `<out>/.staging/<case_id>.book.json`；不写最终 `<case_id>.book.json`，
-  不产生 `verified/accepted/final`。`book verify` 尚未实现（R2.1b）。
-- 聚合退出码沿用 0/1/2/3：`rejected` → 1（仍暂存整册）；缺 basis 条款 → 3；
-  依据未核对 → 1 且不产半本；非法 case / 不支持模块模式 → 2。
-
-`formwork-scaffold` 的 M-1 行在 `evidence.book_line` 中给出机器可读公式 IR；
-`code_text_authenticity` 仍为 not_checks，本切片不宣称规范原文已核对。
+- `book build` **只写** `<out>/.staging/<case_id>.book.json`；不写最终
+  `<case_id>.book.json`，不产生 `verified/accepted/final`。
+- `book verify` 只读 case + 公式 IR + 模块 data（表/常量/阈值/条款），用独立白名单
+  IR 求值器逐行重算；**不 import 器官、不调用 `evaluate`、`trusted_book_numbers=false`**。
+  integrity（字节哈希）与 recompute（数值）分开报告；条款/单位/覆盖/工况四门
+  任一失败不发布。通过后发布 `<case_id>.book.json`（status=verified）+
+  `<case_id>.verify.json` + `<case_id>.book.md`；失败只留 staging 书 + 失败 verify。
+- 聚合退出码沿用 0/1/2/3：`rejected` / 篡改 / stale / 四门失败 → 1；缺 basis 条款 /
+  未核对依据 / IR 或册子结构违约 → 1 或 3（见契约 §5）；非法 case / 不支持模块模式 → 2。
+  依据未核对 → 1 且不产半本；契约违约 → 3。
+- 同输入两次 `book verify` 的 book/verify/md 字节一致；Markdown 无运行时间戳、
+  无绝对路径；`code_text_authenticity` 仍为 not_checks。
 
 器官签名固定：
 

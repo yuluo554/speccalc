@@ -1,0 +1,114 @@
+{
+  "schema_version": "speccalc.r2.verify/1",
+  "verify_id": "verify:EX-lizhigan-nw-001@sha256:0466cc24f865",
+  "book_ref": {
+    "book_id": "book:EX-lizhigan-nw-001",
+    "book_hash": "sha256:0466cc24f8656d9edb657aac7d8f143348683b506fbc222d43d0e175ee6e12f3",
+    "status_at_verify": "computed"
+  },
+  "case_ref": {
+    "case_id": "EX-lizhigan-nw-001",
+    "case_content_hash": "sha256:fcad30cbda3884e8d0302386331d9fd4eea9ed939f3802b0bfce645a437740f1",
+    "current_case_hash": "sha256:fcad30cbda3884e8d0302386331d9fd4eea9ed939f3802b0bfce645a437740f1"
+  },
+  "verifier": {
+    "version": "0.2.0",
+    "method": "independent_evaluator",
+    "tolerance": {
+      "abs": 1e-09,
+      "rel": 1e-09
+    },
+    "trusted_book_numbers": false
+  },
+  "integrity": {
+    "status": "match",
+    "book_hash_expected": "sha256:0466cc24f8656d9edb657aac7d8f143348683b506fbc222d43d0e175ee6e12f3",
+    "book_hash_actual": "sha256:0466cc24f8656d9edb657aac7d8f143348683b506fbc222d43d0e175ee6e12f3",
+    "lines_checked": 1,
+    "mismatched_line_keys": [],
+    "scope": "tamper_detection_only"
+  },
+  "recompute": {
+    "status": "match",
+    "lines_checked": 1,
+    "tolerance": {
+      "abs": 1e-09,
+      "rel": 1e-09
+    },
+    "rows": [
+      {
+        "line_key": "M-1.lizhigan_stability@JGJ 130-2011:5.2.6",
+        "book_value": 57.68200943516513,
+        "recomputed_value": 57.68200943516513,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true,
+        "intermediates_checked": [
+          "H_m",
+          "NG1k",
+          "NG2k",
+          "NQk",
+          "N_design",
+          "area_m2",
+          "l0",
+          "la_m",
+          "lambda",
+          "lb_m",
+          "mu",
+          "phi",
+          "sigma"
+        ]
+      }
+    ],
+    "mismatched_line_keys": []
+  },
+  "clauses": {
+    "status": "pass",
+    "lines_checked": 1,
+    "missing": [],
+    "version_mismatch": [],
+    "unverified_numeric_ok": []
+  },
+  "units": {
+    "status": "pass",
+    "lines_checked": 1,
+    "violations": []
+  },
+  "coverage": {
+    "status": "pass",
+    "requested_sections": [
+      "M-1"
+    ],
+    "produced_sections": [
+      "M-1"
+    ],
+    "missing_sections": []
+  },
+  "scenarios": {
+    "status": "pass",
+    "governing_expected": [
+      "C1"
+    ],
+    "governing_observed": [
+      "C1"
+    ],
+    "mismatches": []
+  },
+  "summary": {
+    "lines_total": 1,
+    "numeric": 0,
+    "check": 1,
+    "narrative": 0,
+    "ok": 1,
+    "rejected": 0,
+    "blocked": 0
+  },
+  "verdict": "passed",
+  "exit_code": 0,
+  "reasons": [],
+  "not_checks": [
+    "structural_safety",
+    "code_text_authenticity",
+    "engineering_judgement"
+  ]
+}

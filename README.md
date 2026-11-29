@@ -46,21 +46,25 @@ speccalc :: excavation-monitor 0.1.0 :: zhdq.json
 | `pavement-mqi` | 迁自 target-map ③ 行 | 已迁入 · PCI / 等级 / 对策 / MQI · [`docs`](docs/pavement-mqi.md) |
 | `steel-member` | 迁自 target-map ③ 行 | 已迁入 · 焊缝 / 螺栓 / 轴压稳定（真条号）· [`docs`](docs/steel-member.md) |
 
-## R2 主体：可逐行重算的计算书（R2.1a：`case init` / `book build` 已实现，`book verify` 尚未实现）
+## R2 主体：可逐行重算的计算书（R2.1：`case init` / `book build` / `book verify` 已实现）
 
 R2 的主体不是「更多器官」，而是**把参数卡和规范编译成可逐行重算的工程计算书**：
 公式、单位、代入值、中间量、条款 `code+clause+version`、控制工况、逐行重算差异，
 都由同一份册子模型派生。
 
-R2.1a 已实现 `case init` 与 `book build`，但**只支持** `formwork-scaffold` 的
-M-1（不组合风立杆稳定）+ `calc` 模式；其余模块/模式明确返回输入不合法（rc 2），
-不猜、不半算。`book verify` **尚未实现**（R2.1b 另派），因此：
+R2.1 已实现 `case init`、`book build` 与 `book verify`，但**只支持**
+`formwork-scaffold` 的 M-1（不组合风立杆稳定）+ `calc` 模式；其余模块/模式明确
+返回输入不合法（rc 2），不猜、不半算。
 
-- `book build` 只写 `<out>/.staging/<case_id>.book.json`；
-- **不写**最终 `<out>/<case_id>.book.json`，不产生 `verified/accepted/final`；
-- 全部行 `ok` → `book.status=computed`、rc 0；任一 `rejected/blocked` →
-  `book.status=failed`、rc 1，仍只写暂存整册；
-- 本切片不宣称「送审级」，也不宣称数值正确性已被独立验证。
+- `book build` 只写 `<out>/.staging/<case_id>.book.json`；全部行 `ok` →
+  `book.status=computed`、rc 0；任一 `rejected/blocked` → `book.status=failed`、rc 1。
+- `book verify` 用独立求值器（白名单 IR、不 import 器官、`trusted_book_numbers=false`）
+  逐行重算，并把 **integrity（字节哈希）与 recompute（数值）分开报告**；条款/单位/
+  覆盖/工况四门任一失败不得 `verified`。
+- 通过后发布 `<case_id>.book.json`（`status=verified`）+ `<case_id>.verify.json`
+  + 人读 `<case_id>.book.md`；失败只留 staging 书 + 失败 verify，正式位置不留
+  book/md。发布目录白名单只允许这三种名字（外加 `.staging/` 内的 book 副本）。
+- `case_content_hash` 不等即 `stale`（rc 1）；`accepted/final` 不在状态枚举内。
 
 ```console
 $ speccalc case init --out samples/r2-book/EX-lizhigan-nw-001.case.json
@@ -69,6 +73,12 @@ $ speccalc book build \
     --basis samples/formwork-scaffold/basis.json \
     --out .local-book
 # 结果：.local-book/.staging/EX-lizhigan-nw-001.book.json（仅暂存）
+$ speccalc book verify \
+    --case samples/r2-book/EX-lizhigan-nw-001.case.json \
+    --out .local-book
+# 结果：.local-book/EX-lizhigan-nw-001.book.json（status=verified）
+#       .local-book/EX-lizhigan-nw-001.verify.json
+#       .local-book/EX-lizhigan-nw-001.book.md
 ```
 
 `case init` 从 `samples/formwork-scaffold/calc-example.json`（`EX-lizhigan-nw-001`）
@@ -76,7 +86,9 @@ $ speccalc book build \
 `--case-id` / `--module-version` / `--out`。`book build` 的条文核对状态来自器官
 `data/formwork-scaffold.json` 的条款元数据（源仓 `jgj130_clauses.json`，
 `status=已核对`；`reviewed_on=2026-10-19` 是源复核日期，`fetched=2026-10-06`
-是源采集日期，两字段分开）；`code_text_authenticity` 仍是 not_checks。
+是源采集日期，两字段分开）；`book verify` 的独立求值器只读 case、公式 IR 与模块
+data（表/常量/阈值/条款），不调用器官 `evaluate`；`code_text_authenticity` 仍是
+not_checks，不宣称规范原文已核对或送审级。
 
 | 目标对象 | 回答什么 | 契约 | Schema |
 |---|---|---|---|
@@ -108,7 +120,8 @@ $ speccalc book build \
   **合成契约示例**（`provenance.synthetic=true`），不是真实工程文件。
 - [`samples/r2-book/EX-lizhigan-nw-001.case.json`](samples/r2-book/EX-lizhigan-nw-001.case.json)：
   由 R2.1a `case init` 从 `calc-example.json` 生成的样例算例（`synthetic=true`，
-  非真实工程文件）；`book build` 的暂存书不发布。
+  非真实工程文件）；同目录的 `.book.json`（`status=verified`）/ `.verify.json` /
+  `.book.md` 是 R2.1b `book verify` 的实际发布产物，由测试对其字节与 schema 自校验。
 
 ## 为什么做这个
 
@@ -174,7 +187,7 @@ py -m app.cli run ../../data/施工图纸/自制样例/sample_beam_plan.dxf \
                   ../../data/施工方案/自制样例/sample_formwork_plan_13.docx \
                   -o ../../输出 --rag
 
-# 运行测试（1757 项 = 旧套件 67 + 内核契约 28 + 器官 1610（excavation 322 / formwork 272 / hazard-scheme-check 188 / pavement 412 / steel 279 / member-strengthening 137）+ 入口门 6 + R2.1a 46，零 API 依赖）
+# 运行测试（1807 项 = 旧套件 67 + 内核契约 28 + 器官 1610（excavation 322 / formwork 272 / hazard-scheme-check 188 / pavement 412 / steel 279 / member-strengthening 137）+ 入口门 6 + R2.1a 46 + R2.1b 50，零 API 依赖）
 pytest -q -m "not packaging"     # 含打包实测的完整跑法见下方「安装形态」
 ```
 
@@ -224,7 +237,7 @@ py tools/build_rag_probes.py           # 重建检索探针夹具（需 API Key�
 ├── code/
 │   ├── backend/     解析器 / 参数卡 / 规则引擎 / RAG / Agent 编排 / 报告导出 / Web 服务
 │   │   ├── app/     应用代码
-│   │   ├── tests/   67 项（旧套件）+ tests/ 28 项（内核契约）+ 1610 项（器官）+ 6 项（入口门）+ 46 项（R2.1a），共 1757 项单元/集成测试
+│   │   ├── tests/   67 项（旧套件）+ tests/ 28 项（内核契约）+ 1610 项（器官）+ 6 项（入口门）+ 46 项（R2.1a）+ 50 项（R2.1b），共 1807 项单元/集成测试
 │   │   ├── tools/   基准与生成器（bench_*.py / gen_sample_*.py / build_*.py）
 │   │   └── static/  Web 前端（index.html + app.js + vendor）
 │   ├── rules/       校核规则库元数据

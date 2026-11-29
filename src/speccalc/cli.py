@@ -1,14 +1,17 @@
 """speccalc 唯一入口：``speccalc <subcommand> ...``。
 
-子命令（R2.1a）：
+子命令（R2.1b）：
 
     speccalc list [--json]
     speccalc check <slug> --input <file|-> [--basis <file>] [--json]
     speccalc case init [--from <file>] [--case-id <id>] [--module <slug>]
                        [--module-version <semver>] --out <file>
     speccalc book build --case <file> [--basis <file>] --out <dir> [--json]
+    speccalc book verify --case <file> [--book <file>] --out <dir> [--json]
 
-``book verify`` 尚未实现（R2.1b 另派）；``book build`` 只写暂存区，不发布最终书。
+``book build`` 只写暂存区；``book verify`` 独立重算通过后发布最终
+``<case_id>.book.json``（status=verified）+ ``<case_id>.verify.json`` +
+``<case_id>.book.md``；失败只写失败 verify，不留最终 book/md。
 
 退出码见 :mod:`speccalc.core.ledger`：0 无阻断 / 1 有阻断 / 2 输入不合法 / 3 契约违约。
 """
@@ -23,6 +26,7 @@ from pathlib import Path
 
 from speccalc import __version__
 from speccalc.core import book as book_core
+from speccalc.core import book_verify as book_verify_core
 from speccalc.core.basis import Basis, ClauseMissing
 from speccalc.core.ledger import EXIT_CONTRACT, EXIT_INPUT, EXIT_OK, ContractError, Report
 from speccalc.core.registry import PackMissing, all_packs, get
@@ -71,6 +75,13 @@ def build_parser() -> argparse.ArgumentParser:
     book_build.add_argument("--basis", help="条文库 JSON；缺省=器官 data 的条款表")
     book_build.add_argument("--out", required=True, help="输出目录（只写 .staging/）")
     book_build.add_argument("--json", action="store_true", help="机器可读输出")
+    book_verify = book_sub.add_parser(
+        "verify", help="独立重算并发布最终计算册（通过才发布）")
+    book_verify.add_argument("--case", required=True, help="calculation-case JSON")
+    book_verify.add_argument(
+        "--book", help="待验书；缺省=<out>/.staging/<case_id>.book.json，其次最终书")
+    book_verify.add_argument("--out", required=True, help="发布目录")
+    book_verify.add_argument("--json", action="store_true", help="机器可读输出")
     return parser
 
 
@@ -166,7 +177,10 @@ def _cmd_case_init(args) -> int:
 def _cmd_book(args) -> int:
     if args.book_command == "build":
         return _cmd_book_build(args)
-    print("用法：speccalc book build --case <file> --out <dir> [--basis <file>]",
+    if args.book_command == "verify":
+        return _cmd_book_verify(args)
+    print("用法：speccalc book build --case <file> --out <dir> [--basis <file>]\n"
+          "      speccalc book verify --case <file> --out <dir> [--book <file>]",
           file=sys.stderr)
     return EXIT_INPUT
 
@@ -191,6 +205,40 @@ def _cmd_book_build(args) -> int:
             print("book build :: %s" % result.book["book_id"])
         if staged:
             print("暂存: %s" % staged)
+        print(result.message)
+    return result.exit_code
+
+
+def _cmd_book_verify(args) -> int:
+    result = book_verify_core.verify_book(args.case, args.out, args.book)
+    verify = result.verify or {}
+    if args.json:
+        payload = {
+            "book_id": (verify.get("book_ref") or {}).get("book_id"),
+            "verify_id": verify.get("verify_id"),
+            "verdict": verify.get("verdict"),
+            "status_at_verify": (verify.get("book_ref") or {}).get(
+                "status_at_verify"),
+            "exit_code": result.exit_code,
+            "published": result.published,
+            "summary": verify.get("summary"),
+            "message": result.message,
+        }
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        book_ref = verify.get("book_ref") or {}
+        print("book verify :: %s" % book_ref.get("book_id"))
+        print("verify_id: %s" % verify.get("verify_id"))
+        print("结论: %s（exit_code=%d）"
+              % (verify.get("verdict"), result.exit_code))
+        if result.published.get("book"):
+            print("已发布: %s / %s / %s"
+                  % (result.published.get("book"),
+                     result.published.get("verify"),
+                     result.published.get("markdown")))
+        else:
+            print("未发布最终 book/md；失败 verify: %s"
+                  % result.published.get("verify"))
         print(result.message)
     return result.exit_code
 

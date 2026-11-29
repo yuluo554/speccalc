@@ -6,8 +6,9 @@
 产品层只搬移、不计算。
 
 本切片只支持 ``formwork-scaffold`` 器官的 M-1（不组合风立杆稳定）+ calc 模式。
-``book verify`` 不在本切片：因此**只写** ``<out>/.staging/<case_id>.book.json``，
-不写最终 ``<out>/<case_id>.book.json``，也不提供 verified/accepted/final 状态。
+``book build`` 只写 ``<out>/.staging/<case_id>.book.json``，不写最终
+``<out>/<case_id>.book.json``，也不提供 verified/accepted/final 状态；
+最终发布由 R2.1b 的 :mod:`speccalc.core.book_verify` 在独立重算通过后完成。
 """
 
 from __future__ import annotations

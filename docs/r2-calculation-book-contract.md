@@ -1,23 +1,24 @@
-# speccalc R2 · 计算书契约（R2.0 目标契约 + R2.1a 实现状态）
+# speccalc R2 · 计算书契约（R2.0 目标契约 + R2.1 实现状态）
 
-> 状态：**R2.0 设计交付 + R2.1a 最小实现**。本页 §0–§9 定义
+> 状态：**R2.0 设计交付 + R2.1 实现**。本页 §0–§9 定义
 > `calculation-case` / `calculation-book` / `book-verify`
 > 三类核心对象、稳定 ID、单位与精度、公式 IR、依赖、规范版本集合、控制工况、逐行重算
-> 与失败传播。R2.1a 已实现 `speccalc case init` / `book build`（仅 M-1，
-> `book verify` 仍未实现），见上方「实现状态」；未实现部分仍是 R2.1b 的施工图。
+> 与失败传播。R2.1a 已实现 `speccalc case init` / `book build`（仅 M-1），
+> R2.1b 已实现 `speccalc book verify`（独立重算 + 四门 + 最终发布），见上方
+> 「实现状态」；`book export`/DOCX 仍未实现。
 >
 > 现有 `speccalc list` / `speccalc check` 的语义**不因本页改变**（见 §5.3 实测）。
 
-## 实现状态（R2.1a，2026-11-29）
+## 实现状态（R2.1，2026-11-29）
 
-本页 §0–§9 仍是 R2.0 的**目标契约**，不因实现而改写。R2.1a 只交了最小垂直切片：
+本页 §0–§9 是**目标契约**；R2.1a/R2.1b 的实现只覆盖下列最小垂直切片，不新增承诺：
 
 | 能力 | 状态 | 边界 |
 |---|---|---|
 | `case init` | **已实现** | 只从 M-1 参数卡生成 SI-mm-kN case（m→mm、section `M-1`、scenario `C1`）；`formwork-scaffold` / `0.1.0`；其余模块/模式 rc 2 |
 | `book build` | **已实现** | 只接 `formwork-scaffold` M-1 + `calc`；读 case + basis（缺省=器官 data 条款表）；只写 `<out>/.staging/<case_id>.book.json` |
-| `book verify` | **未实现**（R2.1b） | 因此不发布最终 `<case_id>.book.json`，不产生 `verified/accepted/final` |
-| `book export` | **未实现** | 本切片不出 Markdown/DOCX |
+| `book verify` | **已实现（R2.1b）** | 独立白名单 IR 求值器 + integrity + recompute + 四门；通过后发布最终 book（status=verified）/verify/book.md；失败只写失败 verify |
+| `book export` | **未实现**（Markdown 由 verify 直接发布） | 本切片不出 DOCX；`<case_id>.book.md` 是 R2.1b 人读渲染，不参与哈希 |
 
 实现要点（与契约的对应关系，不新增承诺）：
 
@@ -38,9 +39,46 @@
    （`m1.stability` / `m1.axial` / `m1.slenderness` / `m1.phi` / `m1.steel` /
    `m1.section`）补 `review_status` / `review_ref` / `reviewed_on` / `review_source`。
    其余模块的公式条款仍未补，仍是后续阶段的硬前置。
+7. **R2.1b 独立求值器**（`src/speccalc/core/book_verify.py`）只读 case 参数、
+   行内 `formula.ir` / `intermediates[].expr` / `inputs` 元数据，以及模块 data 的
+   `tables` / `constants` / `thresholds` / `clauses`。它 **不 import 任何器官、
+   不调用 `evaluate`、不把 book 的 `result` / `intermediates[].value` / `ratio`
+   当输入或计算基准**；book 数值只在重算后逐项比较。`const` 节点由 data 解析
+   （k/A/i/γG/γQ/f 与 `source_ref` 绑定），IR 中的 const 值与 data 不符即
+   recompute mismatch；`table` 节点按 `table_id` 后缀绑定 data 表，支持
+   `exact/ceil/floor/linear`，`convert` 校验同维度与单位表系数。
+8. **两个独立对象**：`integrity` 只重算 `line_hash` / `book_hash`（`scope=
+   tamper_detection_only`）；`recompute` 逐行重算 result/ratio/verdict/limit/
+   inputs/intermediates，容差 `abs=rel=1e-9`。`recompute.rows[]` 的
+   `within_tolerance` 覆盖整行（结果 + 中间量 + 输入 + 限值 + 比值 + 结论）；
+   `reasons[].message` 用 `first_divergence=<字段>: book=…, recomputed=…`
+   指出首个差异。任一 `status=match` 都不代表另一个通过。
+9. **四门**：`clauses`（data 条款存在、版本在 `case.standard_versions`、
+   data 与 book 两侧 `review_status=verified` 且 `review_ref` 非空、
+   `clause_refs` 可解析）、`units`（量纲代数、convert 同维度/系数、输入单位与
+   case 一致、result/limit/intermediate 单位与重算一致）、`coverage`（声明章节
+   产出、无孤儿行/重复归章、不产出未声明章节）、`scenarios`（active 工况被计算、
+   控制行与最大越限比由重算值选出、governing 标记一致）。任一失败不得
+   `status=verified`。
+10. **发布**：`book verify` 通过后才写最终 `<case_id>.book.json`
+    （`status=verified`）+ `<case_id>.verify.json` + `<case_id>.book.md`。
+    `book_ref.book_hash` 指向最终发布书的 `book_hash`（hash 覆盖 lines/sections/
+    summary/scenarios，不含 status，故与 staging 书一致）；`status_at_verify`
+    记录发布前状态（通常为 `computed`）。实现采用「读 staging → 原子写最终」而
+    非移动 staging，使同输入重跑仍以 computed staging 为输入、JSON/MD 字节一致。
+    失败时删除同算例既有最终 book/md（避免旧输出被误当新结论），只写 failed
+    verify；所有写入均临时文件 + `os.replace`。
+11. **目录白名单**：发布目录只允许 `<case_id>.book.json` /
+    `<case_id>.verify.json` / `<case_id>.book.md`，外加 `.staging/` 内的
+    `<case_id>.book.json` 副本；case 是输入工件，不属于发布目录。
+12. **Markdown**：由最终 book + verify 同源确定性渲染，至少含算例/模块/版本、
+    章节、每行输入/公式/代入/中间量/结果/限值/比较符/依据+复核状态/结论、
+    控制工况、汇总、warnings、verify 结论与 not_checks；无运行时间戳、无绝对路径。
 
-> 本状态段只说明「做到哪」，不替代 `book verify` 的逐行重算与四门；在 verify
-> 落地前，`book build` 的产出只能称「可复核计算书原型」，不称「已验证」。
+> 本状态段说明「做到哪」，不替代独立审计。R2.1b 只覆盖 M-1 单册；`book build`
+> 的产出仍只能是「可复核计算书原型」，只有 `book verify` 通过并发布
+> `status=verified` 后才称「已独立重算」。结构安全、规范原文真伪与工程判断
+> 始终在 `not_checks` 内。
 
 ## 0. 一页结论
 
@@ -375,6 +413,18 @@ Schema：`docs/schemas/book-verify.schema.json`（`speccalc.r2.verify/1`）。
 - `recompute.rows[]` **逐行**一行一对象，`intermediates_checked` 列出该行被重算的中间量 id。
 - 重算容差：`abs=rel=1e-9`（浮点同式同序应逐位相同；容差只吸收平台差异）。
   「近似相等」不得用来吸收口径错误——口径错误应由 §4.3 的门抓住。
+- R2.1b 实现口径：`recompute.rows[]` 的 `book_value` / `recomputed_value` /
+  `abs_diff` / `rel_diff` 只描述**结果值**；`within_tolerance` 覆盖整行
+  （result + inputs + intermediates + limit + ratio + verdict）。首个差异写在
+  `reasons[].message` 的 `first_divergence=<字段>: book=…, recomputed=…`，`where`
+  是行号；因此「重封 line_hash/book_hash 的篡改」仍能在 `recompute` 暴露。
+- `recompute.status=not_run` 不是通过：stale、单位门失败、或册子结构契约错误时，
+  `recompute` 不运行（`rows=[]`），由 `stale_case` / `unit_dimension_mismatch` /
+  `contract_violation` 说明原因；`verdict` 不可能为 `passed`。
+- 重封哈希后的实测负控（R2.1b）：改 result / intermediate / formula comparator /
+  const / limit / verdict / input，`integrity=match` 但 `recompute=mismatch`；
+  不改哈希则两者同时 mismatch。改 const 时独立求值器从模块 data 取真值，
+  IR 里的 const 与 data 不符即报 `formula.ir.const.<name>`。
 
 ### 4.3 四个附加门
 
@@ -424,6 +474,7 @@ Schema：`docs/schemas/book-verify.schema.json`（`speccalc.r2.verify/1`）。
 |---|---|---|---|
 | 计算册 | `book:<case_id>` | `<out>/<case_id>.book.json` | `<out>/.staging/<case_id>.book.json` |
 | 验证书 | `verify:<case_id>@sha256:<12hex>` | `<out>/<case_id>.verify.json` | `<out>/.staging/<case_id>.verify.json` |
+| 人读册 | —（不是独立对象） | `<out>/<case_id>.book.md` | —（不写暂存 md） |
 
 规则：
 
@@ -432,16 +483,21 @@ Schema：`docs/schemas/book-verify.schema.json`（`speccalc.r2.verify/1`）。
    （含任意大小写变体，以及 `CON.txt` 这类「保留名 + 扩展名」形态）。
    这条由 schema 对 `case_id`、`book_id`、`verify_id` 及嵌套 `case_ref.case_id` /
    `book_ref.book_id` 统一强制（负向 lookahead），不只是文档约定。
-2. **一一对应**：同一算例的书与验证书**同基名、不同后缀**（`.book.json` / `.verify.json`），
-   暂存区同名只换目录。禁止用时间戳、序号或哈希做文件名——否则重跑会产出第二份，
-   破坏「一案一书一验证」。
-3. **发布顺序**：`build` 只写暂存 book；`verify` 通过后同目录改名到正式 book，
-   并写正式 verify；`verify` 失败则正式位置不留新书，只写 `verdict=failed` 的 verify。
-4. **失败不落半成品**：暂存文件保留供诊断，**不得**改名为正式名；
+2. **一一对应**：同一算例的书、验证书、人读册**同基名、不同后缀**（`.book.json` /
+   `.verify.json` / `.book.md`），暂存区同名只换目录。禁止用时间戳、序号或哈希做
+   文件名——否则重跑会产出第二份，破坏「一案一书一验证」。
+3. **发布顺序（R2.1b 实现）**：`build` 只写暂存 book；`verify` 读取暂存书，通过后
+   先写三个临时文件，再用 `os.replace` 依次原子发布正式 book / md / verify。
+   **staging 书保留不移动**（便于诊断和同输入重跑字节一致；最终书与 staging 只差
+   `status=verified`）。`book_ref.book_hash` 指向最终发布书的 `book_hash`，
+   `status_at_verify` 记录发布前状态（通常 `computed`）。
+4. **失败不落半成品**：`verify` 失败时删除同算例既有最终 book/md（防止旧输出被
+   当成新结论），只写 `verdict=failed|refused` 的正式 verify；暂存书保留供诊断。
    因此目录里不会出现「名字像终稿、内容其实没过门」的文件，`status`
    枚举里也没有 `accepted/final` 可写。
-5. **目录白名单**：`<out>` 下只允许 `*.book.json` 与 `*.verify.json` 两种名字（外加 `.staging/`
-   内的同名副本）；出现第三种名字 = 实现违约，审计直接判失败。
+5. **目录白名单**：`<out>` 下只允许 `*.book.json` / `*.verify.json` / `*.book.md`
+   三种名字（外加 `.staging/` 内的 `*.book.json` 暂存副本）；出现第四种名字 =
+   实现违约，审计直接判失败。case 是输入工件，不属于发布目录。
 
 ### 6.2 重试语义
 
@@ -487,21 +543,29 @@ Schema：`docs/schemas/book-verify.schema.json`（`speccalc.r2.verify/1`）。
 | 12 | `book_id` = `book:CON` / `book:nul` / `book:COM1`；`case_ref.case_id`=`LPT9` | book `book_id` / `case_ref.case_id` 负向 lookahead |
 | 13 | `verify_id` = `verify:CON@sha256:…` / `verify:nul@…` / `verify:LPT9@…`；`case_ref.case_id`=`CON` | verify `verify_id` / `case_ref.case_id` 负向 lookahead |
 | 14 | `book.status=computed` 且 `summary.rejected=1` | book `allOf`：`computed/verified` 时 `summary.rejected=0` 且 `summary.blocked=0` |
+| 15 | `verify.verdict=accepted`（R2.1b） | verify `verdict` enum 不含 accepted/final |
+| 16 | `verify.reasons[].code=made_up`（R2.1b） | verify `reasons[].code` enum |
+| 17 | `verify.not_checks` 缺 `code_text_authenticity`（R2.1b） | verify `not_checks` `contains` |
+| 18 | `verify.book_ref.status_at_verify=final`（R2.1b） | verify `status_at_verify` enum |
 
 R2.0-fix1 实测：原 10 条 + 上表第 11–13 条展开的 **17 条**保留名负例 = **27/27 REJECTED**。
-R2.1a-fix1 增第 14 条（`computed + rejected=1`）= **28/28 REJECTED**；
+R2.1a-fix1 增第 14 条（`computed + rejected=1`）= **28/28 REJECTED**。
+R2.1b 增第 15–18 条（verify 的 accepted / 未知 reason / 缺 not_checks /
+status_at_verify=final）= **32/32 REJECTED**；
+`test_migrated_negative_variants_total_is_28` 仍锁 R2.0 的 28 条，
+`test_total_negative_variants_after_r21b_is_32` 锁新增后的 32 条。
 另有 3 条正向路径断言：`book:SYN-R2-CONTRACT-001` → `SYN-R2-CONTRACT-001.book.json`
 （不含冒号）、`…verify.json` 同基名、暂存区同名副本一一对应。
 
-## 8. 与现有内核的关系（R2.1 实施清单，本阶段未做）
+## 8. 与现有内核的关系（R2.1 实施对照；R2.1a/R2.1b 已覆盖 M-1）
 
-| 现有 | R2.1 需要 |
+| 现有 | R2.1 实现 |
 |---|---|
-| `CalculationRecord`（id/verdict/message/basis/evidence） | 升格为 `book.lines[]`：补 `kind`/`inputs`/`formula.ir`/`intermediates`/`limit`/`depends_on`/`governing` |
-| `Basis`（code/clause/version/text） | 补 `review_status` + `review_ref`；`Clause` 增加可选核对元数据（不破坏现有构造） |
-| 器官 `evidence.detail`（自由 dict） | 保持不动；`book build` 负责把它**逐项**映射进 `intermediates`，映射不全则分成 `narrative` |
-| `speccalc check` rc 0/1/2/3 | 不变；新增 `book` 子命令承载聚合门 |
-| `data/<organ>.json` 的 `thresholds[].status="已核对"` | 作为 `review_status` 的一个来源（`review_ref` 指向 `threshold_id`） |
+| `CalculationRecord`（id/verdict/message/basis/evidence） | 升格为 `book.lines[]`：补 `kind`/`inputs`/`formula.ir`/`intermediates`/`limit`/`depends_on`/`governing`（R2.1a） |
+| `Basis`（code/clause/version/text） | 补 `review_status` + `review_ref`；`Clause` 增加可选核对元数据（不破坏现有构造）（R2.1a） |
+| 器官 `evidence.detail`（自由 dict） | 保持不动；`book build` 负责把它**逐项**映射进 `intermediates`（R2.1a） |
+| `speccalc check` rc 0/1/2/3 | 不变；`book build`（staging）+ `book verify`（独立重算/四门/发布）承载聚合门（R2.1a/R2.1b） |
+| `data/<organ>.json` 的 `thresholds` / `constants` | R2.1b 独立求值器从 data 解析 const / table；不改器官公式（R2.1b） |
 
 **已知缺口（本阶段不修，如实记录）**：器官 `clauses` 表里的**公式条款**
 （如 `m1.stability` = JGJ 130-2011 5.2.6）目前只有 `code/clause/version/topic`，

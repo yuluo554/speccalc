@@ -1,9 +1,10 @@
 # speccalc R2 · 六模块边界（核心 4 / 扩展 2）
 
-> R2.0 设计交付 + R2.1a 实现状态。本页锁定「哪六个模块进主体、各自算什么、
+> R2.0 设计交付 + R2.1 实现状态。本页锁定「哪六个模块进主体、各自算什么、
 > 为什么不能拼成一本册」。
 > R2.1a 已实现 `case init` + `book build`（**仅** `formwork-scaffold` M-1 + calc）；
-> `book verify` 尚未实现，因此只写 `<out>/.staging/`、不发布最终书；
+> R2.1b 已实现 `book verify`（独立重算 + 四门 + 最终发布，仍**仅** M-1）；
+> 其余模块/模式尚未接入主链路，只发布 M-1 算例的书/verify/md；
 > 本页与 `docs/r2-calculation-book-contract.md` §2.3 的单专业约束互为引用。
 
 ## 0. 结论
