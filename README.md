@@ -171,7 +171,7 @@ py -m app.cli run ../../data/施工图纸/自制样例/sample_beam_plan.dxf \
                   ../../data/施工方案/自制样例/sample_formwork_plan_13.docx \
                   -o ../../输出 --rag
 
-# 运行测试（1711 项 = 旧套件 67 + 内核契约 28 + 器官 1610（excavation 322 / formwork 272 / hazard-scheme-check 188 / pavement 412 / steel 279 / member-strengthening 137）+ 入口门 6，零 API 依赖）
+# 运行测试（1755 项 = 旧套件 67 + 内核契约 28 + 器官 1610（excavation 322 / formwork 272 / hazard-scheme-check 188 / pavement 412 / steel 279 / member-strengthening 137）+ 入口门 6 + R2.1a 44，零 API 依赖）
 pytest -q -m "not packaging"     # 含打包实测的完整跑法见下方「安装形态」
 ```
 
@@ -221,7 +221,7 @@ py tools/build_rag_probes.py           # 重建检索探针夹具（需 API Key�
 ├── code/
 │   ├── backend/     解析器 / 参数卡 / 规则引擎 / RAG / Agent 编排 / 报告导出 / Web 服务
 │   │   ├── app/     应用代码
-│   │   ├── tests/   67 项（旧套件）+ tests/ 28 项（内核契约）+ 1610 项（器官）+ 6 项（入口门），共 1711 项单元/集成测试
+│   │   ├── tests/   67 项（旧套件）+ tests/ 28 项（内核契约）+ 1610 项（器官）+ 6 项（入口门）+ 44 项（R2.1a），共 1755 项单元/集成测试
 │   │   ├── tools/   基准与生成器（bench_*.py / gen_sample_*.py / build_*.py）
 │   │   └── static/  Web 前端（index.html + app.js + vendor）
 │   ├── rules/       校核规则库元数据
