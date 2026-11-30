@@ -96,19 +96,19 @@ docs/<slug>.md                            # 输入 / 规则 / 算式 / 输出示
 
 **显式清单而不是扫描**：扫描式加载会把「器官忘了登记」变成静默空跑。
 
-## 7. 过渡期布局（与 SKELETON-SPEC §8 对应）
+## 7. 当前布局（SKELETON-SPEC §8 单根形态）
 
-| 项 | 现状 | 过渡安排 |
+| 项 | 现状 | 说明 |
 |---|---|---|
-| 新包 | `src/speccalc/` | 本页所写的新内核；**产品主体** |
-| 旧包 | `code/backend/app`（28 个 `.py` / 2593 行） | **legacy：不代表产品主体**。原样保留，器官逐个迁出后再删；与 `src/speccalc` **零依赖关系**（双向 `grep` 实测无命中）。清单、依赖边界与退场前置条件见 `docs/r2-legacy-app-retirement.md` |
-| 打包 | `pyproject.toml` 双根：`"" -> code/backend`、`"speccalc" -> src/speccalc` | setuptools 的 `get_package_dir` 按最长前缀回溯，子包解析正确（`pip wheel` 实测：`speccalc/` 下 21 个文件条目，其中 `data/` 6 个器官数据文件 `excavation-monitor.json` / `formwork-scaffold.json` / `hazard-scheme-check.json` / `member-strengthening.json` / `pavement-mqi.json` / `steel-member.json`，解包后 `speccalc list` 能列出 6 个器官 = 数据确实来自包内） |
-| `setup.py` | 仍在，`build_py` 钩子把运行期资产铺进 `app/_data/` | **保留一版过渡**（只服务 legacy 旧包）；新器官的 `data/` 由 `package-data` 的 `speccalc = ["py.typed", "data/*.json"]` 收 |
+| 产品包 | `src/speccalc/` | 本页所写的唯一产品主体；6 个器官自带 `data/*.json` |
+| 旧包 | 已退场（R2.3f，遗留项 2，2026-11-30） | `code/backend/app`、Web 静态目录、旧 CLI 与旧测试根已从源码树移除；逐项举证见 `docs/r2-legacy-app-retirement.md` §7 |
+| 打包 | `pyproject.toml` 单根：`"" -> src` | `packages.find where = ["src"]`，只收 `speccalc` / `speccalc.*`；wheel 内 6 个器官数据文件，仓库外 `speccalc list` = 6 |
+| `setup.py` | 仅保留 `setup()` 入口 | 旧 `build_py` 资产钩子已拆；资产由 `package-data` 的 `speccalc = ["py.typed", "data/*.json"]` 直接收 |
 
-> **legacy 标注（R2.3e）**：`code/backend/app` 及 `python -m app.cli` 是过渡期遗留的旧产品，
-> 保留是为了让旧链路仍可运行、旧测试仍可复跑，**不代表 speccalc 的能力范围或交付形态**。
-> 新入口只有 `speccalc`；本页 §1–§6 描述的契约只适用于 `src/speccalc/`。
-> 退场需单独授权、单独提交/CI/审计（前置条件见 `docs/r2-legacy-app-retirement.md` §5）。
+> **旧 app 退场（R2.3f）**：旧包曾标注为 R2.3e legacy，现按 §5 七条前置条件完成退场：
+> 授权（D35）/ 能力对齐 / 67 项测试迁移（分母 1898 不变）/ 打包改造 / CI 改造 /
+> 数据归属明确 / 不变量哈希不变。本页 §1–§6 的契约只适用于 `src/speccalc/`，
+> 唯一入口是 `speccalc`。
 
 ## 8. 示例（已迁入 6 个器官）
 

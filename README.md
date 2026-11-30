@@ -1,6 +1,8 @@
 # 施工图 × 施工方案 协同智能校核系统
 
-> 面向土建施工场景的 AI 校核工具：把施工图（PDF/DXF）与施工方案（DOCX）各自解析为**可溯源的"工程参数卡"**，自动执行 **一致性比对 / 危大工程识别 / 方案合规检查**，输出每条带证据定位的校核报告（DOCX）。
+> 面向土建施工场景的**规范计算书引擎**：输入构件参数卡，按规范条款逐条验算，
+> 输出每条都挂 `code + clause + version` 的可复算计算册（`ok` / `rejected` 都有依据）。
+> 旧产品的 PDF/DXF/DOCX 解析、RAG 检索、DOCX 报告与 Web 服务为**历史基准**，见文末；R2.3f 已随旧 app 退场。
 
 [![CI](https://github.com/yuluo554/speccalc/actions/workflows/ci.yml/badge.svg)](https://github.com/yuluo554/speccalc/actions/workflows/ci.yml) [![python](https://img.shields.io/badge/python-3.10%2B-blue)]() [![license](https://img.shields.io/badge/license-MIT-green)]() [![Built with ZCode](https://img.shields.io/badge/Built%20with-ZCode-7c3aed)](https://github.com/yuluo554/speccalc#开发方式)
 
@@ -12,10 +14,9 @@
 输出**每条都挂着 `code + clause + version`** 的计算书；`ok` 与 `rejected` 都必须有依据，
 凭空算出的「合格」和不合格一样不可复核。
 
-内核骨架已就位（`src/speccalc/`）。**旧包 `app`（`code/backend/app`）是 legacy，不代表产品主体**：
-它保留只为过渡期兼容，与 `speccalc` 无任何依赖关系（新内核零引用旧包，旧包零引用新内核）。
-旧入口 `construction-check` 已于 2026-11-25 退役，旧包仍可用模块方式 `python -m app.cli …` 运行。
-退场清单与前置条件见 [`docs/r2-legacy-app-retirement.md`](docs/r2-legacy-app-retirement.md)。
+内核骨架已就位（`src/speccalc/`）。**旧包 `app`（`code/backend/app`）与旧入口 `python -m app.cli` 已于 R2.3f（遗留项 2，2026-11-30）退场**：
+旧 CLI 6 子命令、Web 服务、DOCX 报告导出、DXF/PDF/DOCX 解析、RAG 检索都不是产品主链路能力；
+新内核零引用旧包。退场逐项举证见 [`docs/r2-legacy-app-retirement.md`](docs/r2-legacy-app-retirement.md) §7。
 
 ```console
 $ speccalc list
@@ -164,61 +165,56 @@ flowchart LR
 
 环境要求：Python **3.10+**（CI 覆盖 3.10 / 3.12 × Ubuntu / Windows），可选大模型 API（阿里云百炼等 OpenAI 兼容接口）。
 
-> **身份（2026-11-25 起，轨AD D）**
-> - 仓库名 / 产品名 / 主 CLI：**`speccalc`**
-> - **发行包名：`speccalc`**（原 `construction-drawing-plan-checker`；PyPI 旧名实测 404、未发布，改名无迁移包袱）
-> - **旧 CLI `construction-check` 已于 2026-11-25 退役**（`[project.scripts]` 只剩 `speccalc`）；
->   旧包 `code/backend/app` 仍保留，可用模块方式 `python -m app.cli …` 运行，但不再有可执行入口。
->   **旧包是 legacy，不代表产品主体**（详见 [`docs/r2-legacy-app-retirement.md`](docs/r2-legacy-app-retirement.md)）。
-> - 本 README 下文的 `construction-check …` 示例是**旧包历史示例**，已改为 `python -m app.cli …` 模块方式；
->   新入口 `speccalc` 只提供 `list` / `check`，不迁旧子命令
+> **身份（2026-11-30 起，R2.3f）**
+> - 仓库名 / 产品名 / 发行包名 / **唯一 CLI**：`speccalc`
+> - 旧可执行入口 `construction-check` 于 2026-11-25 退役；旧模块入口 `python -m app.cli` 于 R2.3f 退场。
+>   `[project.scripts]` 只剩 `speccalc = "speccalc.cli:main"`，运行依赖为空（产品只用标准库）。
+> - 旧包 `code/backend/app`、Web 静态目录与 3 个旧 bench 已从源码树移除；
+>   旧 67 项测试逐项迁入 `tests/`，测试分母 1898 不变。
+> - 新入口 `speccalc` 提供 `list` / `check` / `case` / `book`，不迁旧子命令
 
 ```bash
 git clone https://github.com/yuluo554/speccalc.git
 cd speccalc
-pip install -e ".[dev]"          # 也可 cd code/backend && pip install -r ../requirements.txt
+pip install -e ".[dev]"
 
-# 装完先自检：新入口列 6 个器官；旧包 selftest 用模块方式（cd code/backend && python -m app.cli selftest）
+# 唯一入口：列 6 个器官；再跑一遍 M-1 主链路（case init → book build → book verify）
 speccalc list
+speccalc case init --out /tmp/case.json
+speccalc book build --case /tmp/case.json --out /tmp/book
+speccalc book verify --case /tmp/case.json --out /tmp/book
 
-# 方式一：Web 界面（推荐）—— 在 code/backend 下启动
-cd code/backend
-uvicorn app.server:app --port 8000        # 打开 http://127.0.0.1:8000
-
-# 方式二：CLI 端到端（规则通道，不需要 API Key）
-py -m app.cli run ../../data/施工图纸/自制样例/sample_beam_plan.dxf \
-                  ../../data/施工方案/自制样例/sample_formwork_plan_13.docx \
-                  -o ../../输出 --rag
-
-# 运行测试（1898 项 = 旧套件 67 + 内核契约 28 + 器官 1610（excavation 322 / formwork 272 / hazard-scheme-check 188 / pavement 412 / steel 279 / member-strengthening 137）+ 入口门 6 + R2.1a 46 + R2.1b 50 + R2.2a 24 + R2.2b 28 + R2.2c 39，零 API 依赖）
+# 运行测试（1898 项 = 产品根 tests/：旧套件 67 项已逐项迁入 + 内核契约 28 + 器官 1610（excavation 322 / formwork 272 / hazard-scheme-check 188 / pavement 412 / steel 279 / member-strengthening 137）+ 入口门 6 + R2.1a 46 + R2.1b 50 + R2.2a 24 + R2.2b 28 + R2.2c 39，零 API 依赖）
 pytest -q -m "not packaging"     # 含打包实测的完整跑法见下方「安装形态」
 ```
 
-**安装形态（v0.1.1 起）**：`wheel` 与 `sdist` **都自带运行期资产**（知识库、危大阈值清单、Web 静态文件、规则元数据），因此 `pip install <wheel>` 之后 `compliance` / `--rag` / Web 界面都能直接用——不再需要仓库里的 `data/` 目录。
+**安装形态（v0.1.1 起）**：`wheel` 与 `sdist` 自带 6 个器官的 `data/*.json`，
+`pip install <wheel>` 之后在仓库外跑 `speccalc list` 仍为 6，不依赖仓库 `data/`。
 
 ```bash
-# 打包实测（真构建 + 装进临时 venv + 在仓库外验证资产来自包内）
-pytest code/backend/tests/test_packaging.py -q -m packaging
+# 打包实测（真构建 + 装进临时 venv + 在仓库外验证）
+pytest tests/test_packaging.py -q -m packaging
 ```
 
-**退出码约定**（v0.1.0 起）：`0` = 成功、`1` = 运行失败（解析异常 / 流水线节点失败 / 未产出结果 / 资产缺失）、`2` = 用法或输入不可用（文件不存在 / `--rag` 缺 embedding 配置）。`--rag` 需要 embedding 服务配置，缺配置或知识库缺失时**提前失败并给出指引**，不会静默产出空结果。
+**退出码约定**：`0` = 无阻断、`1` = 有阻断/复核门未过、`2` = 输入不合法、`3` = 契约违约（见 `docs/speccalc.md` §5）。
+产品离线运行，不联网、不读时钟、不需要 LLM/RAG 配置。
 
-可选 LLM：复制 `code/.env.example` 为 `code/.env`，填入 API Key 后加 `--llm` 开关启用 LLM 抽取与兜底（规则命中不耗 API）。
+## 基准与评测（历史基准，随旧 app 退场）
 
-## 基准与评测（内置可复现）
+> **历史基准（R2.3f）**：以下脚本与结果属于旧产品的图纸/DOCX 解析、RAG 检索链路，
+> 已随 `code/backend/app` 退场，脚本不再可用；数字与 `data/`、`code/knowledge/` 的
+> 探针夹具一并归档，仅供追溯，不再作为当前产品的可运行评测命令。
 
-```bash
-cd code/backend
-py tools/bench_drawings.py 30 1        # 图纸解析：30 张随机图纸 vs 真值（seed 1）
-py tools/bench_consistency.py 15 1     # 配对校核：15 组植入已知差异的图纸+方案
-py tools/bench_rag.py                  # 规范检索：离线复算 5 个查询的 top1（零 API）
-py tools/build_kb.py                   # 重建规范知识库（需 API Key）
-py tools/build_rag_probes.py           # 重建检索探针夹具（需 API Key，KB 变更后跑）
+```text
+（历史）bench_drawings.py 30 1        # 图纸解析：30 张随机图纸 vs 真值（seed 1）
+（历史）bench_consistency.py 15 1     # 配对校核：15 组植入已知差异的图纸+方案
+（历史）bench_rag.py                  # 规范检索：离线复算 5 个查询的 top1（零 API）
 ```
 
-**三个基准都是真门**：指标未达标时脚本 `exit 1`（不是只打印）。负控方式示例：`py tools/bench_drawings.py 30 1 --min-f1 1.01` 必然失败。
+**三个基准曾是真门**：指标未达标时脚本 `exit 1`（不是只打印）。
+历史基准数字由 `tests/test_self_reported_numbers.py` 的台账门复核，当前产品不再复跑。
 
-| 评测项 | 结果 | 复现方式 |
+| 评测项 | 历史结果 | 历史复现方式（脚本已退场） |
 |--------|------|----------|
 | 图纸解析（30 张随机图 / seed 1 / **873 字段**） | **P = R = F1 = 1.00**（0 误报 0 漏报） | `bench_drawings.py 30 1` |
 | 方案 LLM 抽取（8 万字真实方案 / 1341 候选行） | 202 条抽取，**5 条幻觉拦截**，0 失败 | 需 API Key，**本轮未复核** |
@@ -232,21 +228,19 @@ py tools/build_rag_probes.py           # 重建检索探针夹具（需 API Key�
 
 ```
 ├── plan/            设计文档（需求分析/架构/模块设计/数据计划/里程碑）
-├── data/            样例数据与知识库（台账见 data/README.md）
+├── data/            样例数据与知识库（台账见 data/README.md；旧测试夹具归档，归产品数据）
 │   ├── 施工图纸/    FloorPlanCAD 抽样 + 程序化自制平法图纸（带真值）
 │   ├── CAD样例/     LibreDWG / ezdxf 官方样例
 │   ├── 法规标准/    建办质〔2021〕48号编制指南（官方 docx）+ 危大阈值清单 JSON
 │   └── 施工方案/    高支模真实方案样例 + 程序化自制方案（可植入已知差异）
 ├── code/
-│   ├── backend/     解析器 / 参数卡 / 规则引擎 / RAG / Agent 编排 / 报告导出 / Web 服务
-│   │   ├── app/     应用代码
-│   │   ├── tests/   67 项（旧套件）+ tests/ 28 项（内核契约）+ 1610 项（器官）+ 6 项（入口门）+ 46 项（R2.1a）+ 50 项（R2.1b）+ 24 项（R2.2a）+ 28 项（R2.2b）+ 39 项（R2.2c），共 1898 项单元/集成测试
-│   │   ├── tools/   基准与生成器（bench_*.py / gen_sample_*.py / build_*.py）
-│   │   └── static/  Web 前端（index.html + app.js + vendor）
-│   ├── rules/       校核规则库元数据
-│   └── knowledge/   规范条文向量索引 + 检索探针夹具
-├── .github/workflows/ci.yml  CI：3.10/3.12 × Ubuntu/Windows
-├── pyproject.toml   版本与安装元数据（version 0.1.0）
+│   ├── backend/     tools/gen_sample_*.py 样例生成器（无 app 包；其余旧工具已退场）
+│   ├── rules/       校核规则库元数据（RAG 资产归档，归产品数据）
+│   └── knowledge/   规范条文向量索引 + 检索探针夹具（RAG 资产归档，归产品数据）
+├── src/speccalc/    产品主链路：core / modules / data（6 器官）
+├── tests/           1898 项单元/集成测试（旧套件 67 已迁入 + 内核契约 28 + 器官 1610 + 入口门 6 + R2.1a 46 + R2.1b 50 + R2.2a 24 + R2.2b 28 + R2.2c 39）
+├── .github/workflows/ci.yml  CI：3.10/3.12 × Ubuntu/Windows + package job
+├── pyproject.toml   版本与安装元数据（version 0.1.1，单根 src 布局）
 └── MANIFEST.in      源码包（sdist）自足性清单
 ```
 

@@ -3,17 +3,17 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-# 轨AD D（2026-11-25）：发行包名从旧名 construction-drawing-plan-checker 改为产品名 speccalc。
-# PyPI 旧名实测 404（未发布），走「改名」分支；旧包目录 code/backend/app 与旧入口暂留（截止 2026-11-30）。
+# R2.3f（遗留项 2）：旧包 code/backend/app 与旧入口 python -m app.cli 已退场。
+# 发行包只含产品包 speccalc；运行期资产是 src/speccalc/data/*.json（package-data 收入）。
 name = "speccalc"
 version = "0.1.1"
-description = "施工图 × 施工方案 协同智能校核：参数卡解析、一致性比对、危大合规判定、规范条文 RAG 与 DOCX 报告"
+description = "规范计算书引擎：按条款逐条验算，输出可复算的计算册"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "yuluo554" }]
-keywords = ["construction", "drawing-review", "rule-engine", "compliance", "rag"]
+keywords = ["construction", "calculation-book", "code-compliance"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Construction",
@@ -24,23 +24,17 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering",
 ]
-dependencies = [
-    "ezdxf>=1.1",
-    "PyMuPDF>=1.24",
-    "python-docx>=1.0",
-    "requests>=2.31",
-    "fastapi>=0.110",
-    "uvicorn>=0.29",
-    "python-multipart>=0.0.9",
-]
+# 产品主链路只用标准库；旧包专用的 ezdxf / PyMuPDF / python-docx /
+# requests / fastapi / uvicorn / python-multipart 随旧 app 一并退场。
+dependencies = []
 
 [project.optional-dependencies]
-# 测试与基准脚本所需（原 code/requirements.txt 把 pytest 混在运行依赖里，已拆出）
 # jsonschema 只用于 R2 schema 回归测试，不是运行时依赖。
 dev = ["pytest>=7.4", "jsonschema>=4.0"]
 
 [project.scripts]
-# 唯一入口（2026-11-25 轨AD-B 退役旧入口 construction-check；旧包仍可用 `python -m app.cli` 运行）
+# 唯一入口：旧入口 construction-check 于 2026-11-25 退役，
+# 旧包模块入口 python -m app.cli 于 R2.3f 退场。
 speccalc = "speccalc.cli:main"
 
 [project.urls]
@@ -48,33 +42,21 @@ Homepage = "https://github.com/yuluo554/speccalc"
 Repository = "https://github.com/yuluo554/speccalc"
 
 [tool.setuptools]
-# 双根布局（Stage 1 过渡）：
-#   ""        -> code/backend   旧包 app（含 setup.py 钩子铺进去的 app/_data）
-#   "speccalc"-> src/speccalc   新包（SKELETON-SPEC §1 的 src/ 形状）
-# 显式键对子包同样生效（setuptools 的 get_package_dir 按最长前缀回溯），
-# 所以 speccalc.core 解析到 src/speccalc/core。
-# 运行期资产（知识库 / 危大阈值清单 / Web 静态文件 / 规则元数据）仍由 setup.py 的
-# build_py 钩子复制到 app/_data/，再经 package-data 打进 wheel 与 sdist——
-# 保证 `pip install`（非 editable）之后 compliance / --rag / Web 都能真跑。
-package-dir = { "" = "code/backend", "speccalc" = "src/speccalc" }
+package-dir = { "" = "src" }
 
 [tool.setuptools.packages.find]
-where = ["code/backend", "src"]
-include = ["app", "app.*", "speccalc", "speccalc.*"]
-# app/_data 是构建钩子铺进去的**数据**目录（无 __init__.py）。若让 find 扫到它，
-# setuptools 会报 "app._data.static.vendor is neither a Python module nor a package"
-# 之类的警告，并可能把它当命名空间包处理。这里显式排除（数据仍由 package-data 收）。
-exclude = ["app._data", "app._data.*"]
+where = ["src"]
+include = ["speccalc", "speccalc.*"]
 
 [tool.setuptools.package-data]
-# app/_data 是构建产物（不入库）；这里只声明"要收进包"的模式。
-app = ["_data/**/*", "_data/**/**/*"]
+# 器官自带数据随 wheel 分发；py.typed 保留类型标记。
 speccalc = ["py.typed", "data/*.json"]
 
 [tool.pytest.ini_options]
-testpaths = ["code/backend/tests", "tests"]
+# 旧测试根 code/backend/tests 已全量迁入 tests/，分母 1898 不变。
+testpaths = ["tests"]
 addopts = "-ra"
 markers = [
-    # 慢测试：真构建 wheel + 建临时 venv + 真装。默认也跑；CI 的 packaging job 必须显式跑。
+    # 慢测试：真构建 wheel + 建临时 venv + 真装。CI 的 packaging job 显式跑。
     "packaging: 安装态/打包相关（构建 wheel、临时 venv、仓库外执行）",
 ]

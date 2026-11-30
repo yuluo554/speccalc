@@ -13,9 +13,8 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# 让 CI 内所有 python 进程默认 UTF-8（CI 的 windows 腿曾三次因代码页非 UTF-8 而红）。
-# 注意：这只覆盖 CI；产品侧仍必须自己处理编码（app/console.py），
-# 因为真实用户在自己机器的 cmd 里不会设这个变量。
+# CI 内所有 python 进程默认 UTF-8（旧 app 的 console helper 已随 R2.3f 退场，
+# 产品侧契约由这一层 GUI/CI 环境保证；见 tests/test_cli_exit_codes.py）。
 env:
   PYTHONUTF8: "1"
   PYTHONIOENCODING: "utf-8"
@@ -27,8 +26,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # ubuntu 钉具体版本：`ubuntu-latest` 自 2026-10-19 起迁移到 Ubuntu 26，
-        # 会让每次 run 都挂一条迁移提示注解（且基础镜像随时可变）。
         os: [ubuntu-24.04, windows-latest]
         python: ["3.10", "3.12"]
     steps:
@@ -43,84 +40,21 @@ jobs:
       - name: Install (editable, with dev extras)
         run: python -m pip install -e ".[dev]"
 
-      - name: Show resolved app path and version
-        run: python -c "import app, importlib.metadata as m; print('app at', app.__file__); print('version', m.version('speccalc'))"
+      - name: Show resolved speccalc path and version
+        run: python -c "import speccalc, importlib.metadata as m; print('speccalc at', speccalc.__file__); print('version', m.version('speccalc'))"
 
-      # 慢测试（真构建 wheel + 建 venv + 真装）只在 package job 跑一次，见该 job 的
-      # "Assert wheel carries runtime assets"；这里跑其余全部测试。
+      # 唯一入口门：列出 6 个器官（旧 app.cli / selftest / 退出码门 / bench / e2e 已退场）。
+      - name: CLI list gate (6 organs)
+        run: python -c "import subprocess, sys; out = subprocess.check_output([sys.executable, '-m', 'speccalc.cli', 'list']).decode('utf-8'); lines = [ln for ln in out.splitlines() if ln.strip()]; assert len(lines) == 6, out; print('organs =', len(lines))"
+
+      # 慢测试（真构建 wheel + 建 venv + 真装）只在 package job 跑一次。
       - name: pytest (excluding slow packaging tests)
         run: python -m pytest -q -m "not packaging"
 
-      - name: CLI --help
-        working-directory: code/backend
-        run: python -m app.cli --help
-
-      # 源码态自检：资产应可从仓库布局解析（包内 _data 若存在则优先，两者都算通过）
-      - name: CLI selftest (source tree)
-        working-directory: code/backend
-        run: python -m app.cli selftest
-
-      # CLI 退出码门（D1）：输入不存在必须非 0（2）。Actions 的 bash 在非零时
-      # 直接失败，所以这里显式取码再断言。
-      - name: CLI exit code gate (missing input must fail)
-        shell: bash
-        working-directory: code/backend
-        run: |
-          set +e
-          python -m app.cli drawing ./no-such-file.dxf >/dev/null 2>&1
-          rc=$?
-          set -e
-          echo "drawing(missing) rc=$rc"
-          test "$rc" -eq 2 || { echo "FAIL: 期望 2，得到 $rc"; exit 1; }
-
-      - name: bench drawings (30 张, seed 1)
-        working-directory: code/backend
-        run: python tools/bench_drawings.py 30 1
-
-      - name: bench consistency (15 组, seed 1)
-        working-directory: code/backend
-        run: python tools/bench_consistency.py 15 1
-
-      - name: bench rag (offline, frozen query vectors)
-        working-directory: code/backend
-        run: python tools/bench_rag.py
-
-      # 单行书写：Windows 默认 shell 是 pwsh，反斜杠续行会被当成独立命令
-      - name: End-to-end run (rule channel, no API key)
-        working-directory: code/backend
-        run: python -m app.cli run "../../data/施工图纸/自制样例/sample_beam_plan.dxf" "../../data/施工方案/自制样例/sample_formwork_plan_13.docx" -o "${{ runner.temp }}/e2e-out"
-
-      # 产物断言：输出保持纯 ASCII —— 该步骤是独立 python 进程，Windows 默认代码页
-# 不是 UTF-8；产物文件名本身是中文，直接 print 文件名会在成功路径上抛
-# UnicodeEncodeError（CI 实际发生过两次）。这里只打印"计数 + ASCII 转义名"。
-      - name: Assert e2e artifacts exist
-        shell: python
-        env:
-          OUT_DIR: ${{ runner.temp }}/e2e-out
-        run: |
-          import os, sys
-
-          def ascii(s):
-              return s.encode("ascii", "backslashreplace").decode("ascii")
-
-          out = os.environ["OUT_DIR"]
-          names = sorted(os.listdir(out)) if os.path.isdir(out) else []
-          got_json = [n for n in names if n.endswith(".json")]
-          got_docx = [n for n in names if n.endswith(".docx")]
-          print("json=%d docx=%d total=%d" % (len(got_json), len(got_docx), len(names)))
-          for n in names:
-              print("  " + ascii(n))
-          if not (got_json and got_docx):
-              print("FAIL: missing artifacts")
-              sys.exit(1)
-          print("OK: both artifact kinds present")
-
   package:
     name: package (build wheel/sdist + install-state check)
-    # 与 test 矩阵保持同一基础镜像（`ubuntu-latest` 会挂迁移注解且随时漂移）
     runs-on: ubuntu-24.04
     env:
-      # 让本 job 的 python 进程默认 UTF-8（与工作流级一致；显式写一遍便于单看本 job）
       PYTHONUTF8: "1"
     steps:
       - uses: actions/checkout@v7
@@ -138,40 +72,16 @@ jobs:
       - name: Report artifacts
         run: ls -l dist/
 
-      # 装态验收（v0.1.0 的缺陷：wheel 不含 data/knowledge/static，装完不能用）
-      - name: Assert wheel carries runtime assets
-        run: python -m pytest code/backend/tests/test_packaging.py -q -m packaging
+      # 装态验收：wheel 含 6 个器官数据；在仓库外的新 venv 里 speccalc list = 6。
+      - name: Packaging gate (wheel data + installed wheel outside repo)
+        run: python -m pytest tests/test_packaging.py -q -m packaging
 
-      - name: Install wheel into a clean venv and selftest OUTSIDE the repo
+      - name: Console script from installed wheel
         run: |
-          python -m venv /tmp/instcheck
-          /tmp/instcheck/bin/python -m pip install -q --disable-pip-version-check dist/*.whl
-          mkdir -p /tmp/outside && cd /tmp/outside
-          # 关键：在仓库外执行，确保命中的是包内资产而不是仓库回退
-          /tmp/instcheck/bin/python -m app.cli selftest
-
-      - name: Asset-dependent command from installed wheel
-        run: |
-          cd /tmp/outside
-          /tmp/instcheck/bin/python -m app.cli compliance \
-            "$GITHUB_WORKSPACE/data/施工方案/自制样例/参数卡_plan_13.json" > /tmp/compliance.json
-          head -c 200 /tmp/compliance.json
-          /tmp/instcheck/bin/python -c "
-          import json
-          d = json.load(open('/tmp/compliance.json', encoding='utf-8'))
-          assert d['危大判定'], 'compliance produced no findings'
-          print('OK: compliance findings =', len(d['危大判定']))
-          "
-
-      - name: Install from wheel into the runner python and smoke-test the console script
-        run: |
-          # 装完整依赖（不带 --no-deps）：selftest 的 Web 探针要 import fastapi。
           python -m pip install --force-reinstall dist/*.whl
           python -c "import importlib.metadata as m; print('installed', m.version('speccalc'))"
-          speccalc --help
-          # 在仓库外跑，确保新 console script 与旧包模块/资产都来自"装好的包"
           mkdir -p /tmp/outside2 && cd /tmp/outside2
-          python -m app.cli selftest
+          speccalc list
 
       - uses: actions/upload-artifact@v7
         with:
