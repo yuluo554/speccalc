@@ -1,8 +1,9 @@
-# R2.2a · member-strengthening 计算册映射与限制
+# R2.2a/R2.2b · member-strengthening 计算册映射与限制
 
-> 本页只描述 R2.2a 已实现的**单场景垂直切片**，不扩张契约。
-> 目标算例：`CF-001-P`（`cfrp_beam_flexure`，`provenance.synthetic=true`，
-> 自编算例/手工计算书，非真实工程，仅作 R2.2 契约示例）。
+> 本页描述 R2.2a 的**单场景垂直切片**与 R2.2b 追加的**双工况切片**，不扩张契约。
+> 算例：`CF-001-P`（R2.2a，`cfrp_beam_flexure`，`provenance.synthetic=true`）
+> 与 `CF-001-P-2S`（R2.2b，同参数 + C2 override `m_design=240`）；
+> 自编算例/手工计算书，非真实工程，仅作 R2.2 契约示例。
 
 ## 1. 链路与产物
 
@@ -95,11 +96,81 @@ book schema 的 `item_id` 仍为 `^[a-z][a-z0-9_]{1,63}$`。器官在
 
 ## 5. 限制与 not_checks
 
-- 只支持 `cfrp_beam_flexure` + `CF-001-P` 单场景；`steel_plate` /
-  `section_enlarge` / `post_rebar` 未接入计算册。
+- 只支持 `cfrp_beam_flexure` 的 `CF-001-P`（单工况）与 `CF-001-P-2S`（双工况）；
+  `steel_plate` / `section_enlarge` / `post_rebar` 未接入计算册。
 - 只支持 `M0=0` 一次受力分支；`M0>0` 的 αf 查表/二次受力路径未进本切片 IR。
 - 不覆盖多层折减 `nf/tf`、剪切加固、施工阶段验算。
 - `not_checks` 不变：`structural_safety`、`code_text_authenticity`、
   `engineering_judgement`。`basis.text` 是摘要，不是规范逐字原文；
   本切片不宣称“原文已核对”或“送审级”。
 - 一本册只含一个 discipline；CF 行不得塞进 M-1 书，M-1 行也不得塞进 CF 书。
+
+## 6. R2.2b · 双工况 `CF-001-P-2S`
+
+新增输入卡 `samples/member-strengthening/cfrp-case-cf-001-p-2s.json`
+（14 参数与 `CF-001-P` 完全相同）：
+
+```json
+"scenarios": [
+  {"scenario_id": "C1", "label": "一次受力基准（M=180）", "active": true},
+  {"scenario_id": "C2", "label": "提高需求（M=240，override）",
+   "active": true, "overrides": {"m_design": 240.0}}
+]
+```
+
+### 6.1 case 章节与工况
+
+- `case init` 见到 `calc.scenarios` 时，按给定时序为**每个工况**生成两个章节：
+  `C1-CF1`（check）、`C1-CF2`（narrative）、`C2-CF1`（check）、`C2-CF2`（narrative）；
+  均满足 `^[A-Z][A-Z0-9-]{0,15}$`。
+- 无 `scenarios` 的旧卡仍是单工况 `C1` + 章节 `CF-1`/`CF-2`，
+  **R2.2a 的 `CF-001-P` 产物逐字节不变**（测试逐字节回归）。
+- 单工况旧书只允许 `C1`/`active`/无 overrides（保持 R2.2a 语义）。
+
+### 6.2 override 语义
+
+- `overrides` 的键必须是 case 已声明参数（本切片 14 个 `^[a-z][a-z0-9_]{1,63}$` ID），
+  禁止引入新参数；数量参数必须给有限 number，字符串只允许 selector
+  （本切片无 selector）。未知键 / 字符串 / NaN / Infinity → `case init` rc 2；
+  值越界（器官参数范围）→ `book build` rc 2，不产书。
+- override 只改变该工况的有效参数值，`case.params` 保留基础值；
+  `book build` 逐工况套 override 求值与生成行，`book verify` 按行
+  `governing.scenario_id` 套同一 override 后独立重算，**不把 override 值当输入错**。
+
+### 6.3 数值与控制工况（实测）
+
+- C1（M=180）与 R2.2a 完全一致；C2（M=240 override）：
+  `cfrp_flexure result=244.02356775216916 kN·m / limit=240.0 / ">=" /
+  ratio=0.9835115608331098`；`cfrp_xi_limit result=179.42409144534952 mm /
+  limit=204.73950000000002 mm / "<=" / ratio=0.8763530801108214`；
+  `cfrp_capacity_increase result=0.14796815274905795 / limit=0.4 / "<=" /
+  ratio=0.36992038187264487`；`cfrp_secondary_strain` 仍为 narrative。
+- 册级 `summary={lines_total:8,numeric:0,check:6,narrative:2,ok:8,
+  rejected:0,blocked:0}`；`numeric=0` 仍是诚实结果。
+- `book.scenarios`：C1 `governing=false, controlling_line_key=
+  C1-CF1.cfrp_xi_limit@GB 50367-2013:10.2.2, max_ratio=0.8763530801108214`；
+  C2 `governing=true, controlling_line_key=
+  C2-CF1.cfrp_flexure@GB 50367-2013:10.2.3, max_ratio=0.9835115608331098`。
+  控制行/控制工况由**产品层**按各工况最大越限比选出（并列时按 `line_key`/
+  `scenario_id` 排序），**不由器官自报**；`verify.scenarios` 用重算值复核。
+- `governing.is_governing` 仅在 C1 的 xi 行与 C2 的 flexure 行为 `true`；
+  每行 `governing.scenario_id` 各归其工况。
+- 同工况引用：`C2-CF1.cfrp_capacity_increase` 的 `line` 节点只引用
+  `C2-CF1.cfrp_flexure`（C1 同理引用 `C1-…`）；跨工况引用在
+  `book build` 契约拒绝，在 `book verify` 记 `contract_violation`（rc 3）。
+- `book verify`：`verdict=passed`、`exit_code=0`、`integrity/recompute=match`、
+  四门 pass；`recompute.rows` 6 条（narrative 不重算）；
+  `verify.scenarios.governing_expected/observed=["C2"]`。
+
+### 6.4 产物与确定性
+
+`samples/r2-member-strengthening-2s/CF-001-P-2S.{case,book,verify}.json` +
+`.book.md`；根 `.gitattributes` 增 `samples/r2-member-strengthening-2s/** text eol=lf`。
+同输入两次 build/verify 的 book/verify/md 字节一致，无时间戳/绝对路径。
+
+## 7. `book impact`（只读依赖报告）
+
+见 `docs/r2-book-impact.md`。要点：按 IR 实际求值子树（check 的 `lhs` 为 result、
+`rhs` 为 limit；`line` 节点只传导上游 result）统计，不按 `inputs`/`depends_on`
+全表；override 命中的工况整体跳过；narrative 只列 `narrative_only`。
+只读，不写文件；改参数仍须整册重建 + 重验。

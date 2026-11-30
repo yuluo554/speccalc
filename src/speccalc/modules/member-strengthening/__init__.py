@@ -1356,7 +1356,8 @@ def _cfrp_chain(params, pack=PACK):
     }
 
 
-def _cfrp_flexure_line(chain, inputs, basis, pack):
+def _cfrp_flexure_line(chain, inputs, basis, pack, section_id=None):
+    section_id = section_id or _CFRP_LINE_SECTIONS["cfrp.flexure"]
     eps_cu = _ir_const("eps_cu", chain["eps_cu"], "-", "ratio",
                        "GB50367-10.2.3-eps_cu")
     h = _ir_cparam("h")
@@ -1455,7 +1456,7 @@ def _cfrp_flexure_line(chain, inputs, basis, pack):
     ]
     clause_refs = list(_CFRP_FLEXURE_REFS)
     return {
-        "section_id": _CFRP_LINE_SECTIONS["cfrp.flexure"],
+        "section_id": section_id,
         "item_id": _CFRP_ITEM_ALIASES["cfrp.flexure"],
         "title": "CFRP 布加固梁正截面受弯承载力",
         "kind": "check",
@@ -1493,7 +1494,8 @@ _CFRP_FLEXURE_REFS = (
 )
 
 
-def _cfrp_xi_line(chain, inputs, basis, pack):
+def _cfrp_xi_line(chain, inputs, basis, pack, section_id=None):
+    section_id = section_id or _CFRP_LINE_SECTIONS["cfrp.xi-limit"]
     eps_cu = _ir_const("eps_cu", chain["eps_cu"], "-", "ratio",
                        "GB50367-10.2.3-eps_cu")
     h = _ir_cparam("h")
@@ -1568,7 +1570,7 @@ def _cfrp_xi_line(chain, inputs, basis, pack):
     ]
     clause_refs = ["GB50367-2013-10.2.2", "GB50367-2013-10.2.3"]
     return {
-        "section_id": _CFRP_LINE_SECTIONS["cfrp.xi-limit"],
+        "section_id": section_id,
         "item_id": _CFRP_ITEM_ALIASES["cfrp.xi-limit"],
         "title": "CFRP 加固后相对界限受压区高度校核",
         "kind": "check",
@@ -1599,7 +1601,10 @@ def _cfrp_xi_line(chain, inputs, basis, pack):
     }
 
 
-def _cfrp_capacity_line(chain, inputs, basis, pack):
+def _cfrp_capacity_line(chain, inputs, basis, pack, section_id=None,
+                        flexure_line_key=None):
+    section_id = section_id or _CFRP_LINE_SECTIONS["cfrp.capacity-increase"]
+    flexure_line_key = flexure_line_key or _CFRP_FLEXURE_LINE_KEY
     eps_cu = _ir_const("eps_cu", chain["eps_cu"], "-", "ratio",
                        "GB50367-10.2.3-eps_cu")
     h = _ir_cparam("h")
@@ -1618,7 +1623,7 @@ def _cfrp_capacity_line(chain, inputs, basis, pack):
                _ir_op("/", _ir_intermediate("x0"),
                       _ir_num(2.0, "-", "count"))))
     mu0_knm_node = _ir_convert(mu0_node, "N.mm", "kN.m", 1.0e-6)
-    mu_upstream_node = {"kind": "line", "line_key": _CFRP_FLEXURE_LINE_KEY}
+    mu_upstream_node = {"kind": "line", "line_key": flexure_line_key}
     increase_node = _ir_op(
         "-",
         _ir_op("/", mu_upstream_node, _ir_intermediate("mu0_knm")),
@@ -1647,7 +1652,7 @@ def _cfrp_capacity_line(chain, inputs, basis, pack):
     ]
     clause_refs = ["GB50367-2013-10.2.10", "GB50367-2013-10.2.3"]
     return {
-        "section_id": _CFRP_LINE_SECTIONS["cfrp.capacity-increase"],
+        "section_id": section_id,
         "item_id": _CFRP_ITEM_ALIASES["cfrp.capacity-increase"],
         "title": "CFRP 受弯承载力提高幅度校核",
         "kind": "check",
@@ -1668,7 +1673,7 @@ def _cfrp_capacity_line(chain, inputs, basis, pack):
                              "ref": "GB50367-2013-10.2.10/capacity_increase_max"}},
         "ratio": chain["increase"] / float(pack.constants["capacity_increase_max"]),
         "verdict": "ok",
-        "depends_on": [_CFRP_FLEXURE_LINE_KEY, "b_width", "h_depth",
+        "depends_on": [flexure_line_key, "b_width", "h_depth",
                        "fc_design", "as_rebar", "fy_rebar", "afe_cfrp",
                        "ff_cfrp", "ef_cfrp", "as_cover", "m_design"],
         "clause_refs": clause_refs,
@@ -1679,10 +1684,11 @@ def _cfrp_capacity_line(chain, inputs, basis, pack):
     }
 
 
-def _cfrp_secondary_line(inputs, basis, pack):
+def _cfrp_secondary_line(inputs, basis, pack, section_id=None):
+    section_id = section_id or _CFRP_LINE_SECTIONS["cfrp.secondary-strain"]
     clause_refs = ["GB50367-2013-10.2.8"]
     return {
-        "section_id": _CFRP_LINE_SECTIONS["cfrp.secondary-strain"],
+        "section_id": section_id,
         "item_id": _CFRP_ITEM_ALIASES["cfrp.secondary-strain"],
         "title": "二次受力滞后应变说明",
         "kind": "narrative",
@@ -1710,23 +1716,63 @@ def _records_by_item(records):
     return output
 
 
-def book_line(module_id, params, records, basis, book_params, pack=PACK):
-    """构造本切片 CFRP 单场景的 4 行 book_line 素材（只在器官内计算）。"""
+def _scenario_section_map(scenario):
+    """产品层的工况章节映射：base（CF-1/CF-2）→ 实际 section_id。"""
+    if not isinstance(scenario, Mapping):
+        raise ContractError("book_scenario 必须是对象")
+    scenario_id = scenario.get("scenario_id")
+    if not isinstance(scenario_id, str) or not scenario_id.strip():
+        raise ContractError("book_scenario.scenario_id 非法：%r" % (scenario_id,))
+    raw = scenario.get("sections")
+    if not isinstance(raw, Mapping):
+        raise ContractError("book_scenario.sections 必须是对象")
+    section_map = {}
+    for base in ("CF-1", "CF-2"):
+        section_id = raw.get(base)
+        if not isinstance(section_id, str) or not section_id.strip():
+            raise ContractError("book_scenario.sections[%s] 非法：%r"
+                                % (base, section_id))
+        section_map[base] = section_id
+    return section_map
+
+
+def book_line(module_id, params, records, basis, book_params, pack=PACK,
+              scenario=None):
+    """构造本切片 CFRP 的 4 行 book_line 素材（只在器官内计算）。
+
+    ``scenario`` 由产品层传入（``{scenario_id, sections:{CF-1,CF-2}}``）时，
+    行章节按工况分块，``cfrp_capacity_increase`` 的 ``line`` 节点改指**同工况**
+    的 ``cfrp_flexure`` 行；缺省保持 R2.2a 单工况 ``CF-1``/``CF-2`` 不变。
+    """
     if module_id != "cfrp_beam_flexure":
         raise ContractError("本切片只为 cfrp_beam_flexure 提供 book_line，得到 %s"
                             % module_id)
+    section_map = _scenario_section_map(scenario) if scenario is not None else {}
+
+    def section_for(item_key):
+        base = _CFRP_LINE_SECTIONS[item_key]
+        return section_map.get(base, base)
+
     chain = _cfrp_chain(params, pack)
     inputs = _book_inputs(book_params)
     by_item = _records_by_item(records)
+    flexure = _cfrp_flexure_line(chain, inputs, basis, pack,
+                                 section_for("cfrp.flexure"))
+    flexure_key = "%s.%s@%s:%s" % (
+        flexure["section_id"], flexure["item_id"],
+        flexure["basis"]["code"], flexure["basis"]["clause"])
     lines = [
-        _cfrp_flexure_line(chain, inputs, basis, pack),
-        _cfrp_xi_line(chain, inputs, basis, pack),
-        _cfrp_capacity_line(chain, inputs, basis, pack),
+        flexure,
+        _cfrp_xi_line(chain, inputs, basis, pack, section_for("cfrp.xi-limit")),
+        _cfrp_capacity_line(chain, inputs, basis, pack,
+                            section_for("cfrp.capacity-increase"),
+                            flexure_key),
         _cfrp_secondary_line([item for item in inputs
                               if item["param_id"] in (
                                   "m0_preload", "es_rebar",
                                   "as_rebar", "h_depth")],
-                             basis, pack),
+                             basis, pack,
+                             section_for("cfrp.secondary-strain")),
     ]
     for line in lines:
         record_item = next(
@@ -1784,7 +1830,8 @@ def evaluate(subject, basis):
         records = run_calc(module_id, params, basis)
         book_params = calc.get("book_params")
         if book_params is not None:
-            lines = book_line(module_id, params, records, basis, book_params)
+            lines = book_line(module_id, params, records, basis, book_params,
+                              scenario=calc.get("book_scenario"))
             by_alias = {line["item_id"]: line for line in lines}
             output = []
             for record in records:

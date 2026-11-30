@@ -80,6 +80,8 @@ DIMENSION_UNITS = {
     "count": "-",
 }
 
+MEMBER_SCENARIO_SECTION_SUFFIX = {"CF-1": "CF1", "CF-2": "CF2"}
+
 CASE_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{2,63}$")
 PARAM_ID_RE = re.compile(r"^[a-z][a-z0-9_]{1,63}$")
 SECTION_RE = re.compile(r"^[A-Z][A-Z0-9-]{0,15}$")
@@ -186,6 +188,134 @@ def _require_list(value: Any, where: str, minimum: int = 1) -> list:
     if not isinstance(value, list) or len(value) < minimum:
         _fail("%s 必须是至少 %d 项的数组" % (where, minimum))
     return value
+
+
+def _scenario_sections(scenario_id: str) -> dict:
+    """工况（C1）→ 该工况的章节映射（CF-1→C1-CF1、CF-2→C1-CF2）。"""
+    return {base: "%s-%s" % (scenario_id, suffix)
+            for base, suffix in MEMBER_SCENARIO_SECTION_SUFFIX.items()}
+
+
+def _is_legacy_member_layout(sections: Sequence) -> bool:
+    ids = [section.get("section_id") for section in sections
+           if isinstance(section, Mapping)]
+    return ids == list(MEMBER_SECTIONS)
+
+
+def _validate_member_scenarios(scenarios: Sequence,
+                               param_by_id: Mapping) -> None:
+    """case 级工况校验：ID/标签/active/overrides 只覆盖已声明参数。"""
+    seen = set()
+    active = 0
+    for index, scenario in enumerate(scenarios):
+        scenario = _require_mapping(scenario, "scenarios[%d]" % index)
+        scenario_id = scenario.get("scenario_id")
+        if not isinstance(scenario_id, str) or not SECTION_RE.match(scenario_id):
+            _fail("scenarios[%d].scenario_id 非法：%r" % (index, scenario_id))
+        if scenario_id in seen:
+            _fail("scenarios.scenario_id 重复：%s" % scenario_id)
+        seen.add(scenario_id)
+        for derived in _scenario_sections(scenario_id).values():
+            if not SECTION_RE.match(derived):
+                _fail("scenarios[%s].scenario_id 过长，派生章节 ID 非法：%r"
+                      % (scenario_id, derived))
+        if not isinstance(scenario.get("label"), str) or not scenario["label"].strip():
+            _fail("scenarios[%s].label 不得为空" % scenario_id)
+        if not isinstance(scenario.get("active"), bool):
+            _fail("scenarios[%s].active 必须是布尔值" % scenario_id)
+        overrides = scenario.get("overrides")
+        if overrides is not None:
+            overrides = _require_mapping(
+                overrides, "scenarios[%s].overrides" % scenario_id)
+            if not overrides:
+                _fail("scenarios[%s].overrides 不得为空" % scenario_id)
+            for param_id, value in overrides.items():
+                if not isinstance(param_id, str):
+                    _fail("scenarios[%s].overrides 参数 ID 非法：%r"
+                          % (scenario_id, param_id))
+                param = param_by_id.get(param_id)
+                if param is None:
+                    _fail("scenarios[%s].overrides 覆盖未声明参数：%r"
+                          % (scenario_id, param_id))
+                if param["type"] == "quantity":
+                    _finite_number(
+                        value, "scenarios[%s].overrides[%s]"
+                        % (scenario_id, param_id))
+                elif (not isinstance(value, str)
+                      or value not in param["allowed_values"]):
+                    _fail("scenarios[%s].overrides[%s] 必须是 allowed_values "
+                          "中的字符串" % (scenario_id, param_id))
+        if scenario["active"] is True:
+            active += 1
+    if active == 0:
+        _fail("case.scenarios 至少要有 1 个 active 工况")
+
+
+def _validate_member_section_entry(section: Any, index: int,
+                                   expected_kind: str,
+                                   expected_id: str) -> None:
+    section = _require_mapping(section, "sections[%d]" % index)
+    section_id = section.get("section_id")
+    if not isinstance(section_id, str) or not SECTION_RE.match(section_id):
+        _fail("sections[%d].section_id 非法：%r" % (index, section_id))
+    if section_id != expected_id:
+        _fail("sections[%d].section_id 必须为 %s，得到 %r"
+              % (index, expected_id, section_id))
+    if section.get("kind") != expected_kind:
+        _fail("章节 %s kind 必须为 %s" % (expected_id, expected_kind))
+    if not isinstance(section.get("title"), str) or not section["title"].strip():
+        _fail("sections[%d].title 不得为空" % index)
+
+
+def _validate_legacy_member_sections(sections: Sequence,
+                                     scenarios: Sequence) -> None:
+    """单工况旧布局：CF-1/CF-2，仅 C1、active、无 overrides。"""
+    if len(scenarios) != 1:
+        _fail("单工况 CF 章节必须恰有 1 个工况（C1），得到 %d 个"
+              % len(scenarios))
+    scenario = _require_mapping(scenarios[0], "scenarios[0]")
+    if scenario.get("scenario_id") != SUPPORTED_SCENARIO:
+        _fail("本切片只支持工况 %s，得到 %r"
+              % (SUPPORTED_SCENARIO, scenario.get("scenario_id")))
+    if scenario.get("active") is not True:
+        _fail("工况 %s 必须 active=true" % SUPPORTED_SCENARIO)
+    if scenario.get("overrides"):
+        _fail("单工况 CF 章节不支持工况 overrides")
+    if len(sections) != len(MEMBER_SECTIONS):
+        _fail("member-strengthening 必须恰有 %d 个章节（CF-1/CF-2），得到 %d 个"
+              % (len(MEMBER_SECTIONS), len(sections)))
+    seen = set()
+    for index, section in enumerate(sections):
+        section = _require_mapping(section, "sections[%d]" % index)
+        section_id = section.get("section_id")
+        if section_id not in MEMBER_SECTIONS:
+            _fail("本切片只支持章节 CF-1/CF-2，得到 %r" % (section_id,))
+        if section_id in seen:
+            _fail("sections.section_id 重复：%s" % section_id)
+        seen.add(section_id)
+        _validate_member_section_entry(sections[index], index,
+                                       MEMBER_SECTIONS[section_id], section_id)
+    if seen != set(MEMBER_SECTIONS):
+        _fail("member-strengthening 章节必须为 CF-1 与 CF-2")
+
+
+def _validate_member_scenario_sections(sections: Sequence,
+                                       scenarios: Sequence) -> None:
+    """多工况布局：每个工况分块，C<n>-CF1（check）+ C<n>-CF2（narrative）。"""
+    expected = []
+    for scenario in scenarios:
+        scenario_id = scenario["scenario_id"]
+        for base in MEMBER_SECTIONS:
+            expected.append(("%s-%s" % (scenario_id,
+                                        MEMBER_SCENARIO_SECTION_SUFFIX[base]),
+                             MEMBER_SECTIONS[base]))
+    if len(sections) != len(expected):
+        _fail("多工况 case 必须恰有 %d 个章节（每工况 CF1+CF2），得到 %d 个"
+              % (len(expected), len(sections)))
+    for index, (section, (expected_id, expected_kind)) in enumerate(
+            zip(sections, expected)):
+        _validate_member_section_entry(section, index, expected_kind,
+                                       expected_id)
 
 
 def validate_case(case: Any) -> None:
@@ -300,6 +430,19 @@ def validate_case(case: Any) -> None:
               % ("M-1" if discipline == "formwork-scaffold" else discipline,
                  ", ".join(missing)))
 
+    scenarios = _require_list(case.get("scenarios"), "case.scenarios")
+    if discipline == "formwork-scaffold":
+        if len(scenarios) != 1:
+            _fail("本切片只支持 1 个工况（C1），得到 %d 个" % len(scenarios))
+        scenario = _require_mapping(scenarios[0], "scenarios[0]")
+        if scenario.get("scenario_id") != SUPPORTED_SCENARIO:
+            _fail("本切片只支持工况 %s，得到 %r"
+                  % (SUPPORTED_SCENARIO, scenario.get("scenario_id")))
+        if scenario.get("active") is not True:
+            _fail("工况 %s 必须 active=true" % SUPPORTED_SCENARIO)
+        if scenario.get("overrides"):
+            _fail("本切片不支持工况 overrides")
+
     sections = _require_list(case.get("sections"), "case.sections")
     if discipline == "formwork-scaffold":
         if len(sections) != 1:
@@ -316,39 +459,11 @@ def validate_case(case: Any) -> None:
         if not isinstance(section.get("title"), str) or not section["title"].strip():
             _fail("sections[0].title 不得为空")
     else:
-        if len(sections) != len(MEMBER_SECTIONS):
-            _fail("member-strengthening 必须恰有 %d 个章节（CF-1/CF-2），得到 %d 个"
-                  % (len(MEMBER_SECTIONS), len(sections)))
-        seen_sections = set()
-        for index, section in enumerate(sections):
-            section = _require_mapping(section, "sections[%d]" % index)
-            section_id = section.get("section_id")
-            if not isinstance(section_id, str) or not SECTION_RE.match(section_id):
-                _fail("sections[%d].section_id 非法：%r" % (index, section_id))
-            if section_id not in MEMBER_SECTIONS:
-                _fail("本切片只支持章节 CF-1/CF-2，得到 %r" % (section_id,))
-            if section_id in seen_sections:
-                _fail("sections.section_id 重复：%s" % section_id)
-            seen_sections.add(section_id)
-            if section.get("kind") != MEMBER_SECTIONS[section_id]:
-                _fail("章节 %s kind 必须为 %s"
-                      % (section_id, MEMBER_SECTIONS[section_id]))
-            if not isinstance(section.get("title"), str) or not section["title"].strip():
-                _fail("sections[%d].title 不得为空" % index)
-        if seen_sections != set(MEMBER_SECTIONS):
-            _fail("member-strengthening 章节必须为 CF-1 与 CF-2")
-
-    scenarios = _require_list(case.get("scenarios"), "case.scenarios")
-    if len(scenarios) != 1:
-        _fail("本切片只支持 1 个工况（C1），得到 %d 个" % len(scenarios))
-    scenario = _require_mapping(scenarios[0], "scenarios[0]")
-    if scenario.get("scenario_id") != SUPPORTED_SCENARIO:
-        _fail("本切片只支持工况 %s，得到 %r"
-              % (SUPPORTED_SCENARIO, scenario.get("scenario_id")))
-    if scenario.get("active") is not True:
-        _fail("工况 %s 必须 active=true" % SUPPORTED_SCENARIO)
-    if scenario.get("overrides"):
-        _fail("本切片不支持工况 overrides")
+        _validate_member_scenarios(scenarios, param_by_id)
+        if _is_legacy_member_layout(sections):
+            _validate_legacy_member_sections(sections, scenarios)
+        else:
+            _validate_member_scenario_sections(sections, scenarios)
 
 
 def load_case(path: str) -> dict:
@@ -592,6 +707,30 @@ def _case_from_card_member(card_payload: Any, *, case_id: Optional[str],
             "source": {"kind": "input", "ref": note},
         })
 
+    declared = calc.get("scenarios")
+    if declared is None:
+        sections = [
+            {
+                "section_id": "CF-1",
+                "title": "CFRP 受弯承载力判定",
+                "kind": "check",
+            },
+            {
+                "section_id": "CF-2",
+                "title": "二次受力滞后应变说明",
+                "kind": "narrative",
+            },
+        ]
+        scenarios = [
+            {
+                "scenario_id": SUPPORTED_SCENARIO,
+                "label": "一次受力（M0=0）正向工况",
+                "active": True,
+            }
+        ]
+    else:
+        sections, scenarios = _member_scenarios_from_card(declared)
+
     return {
         "schema_version": CASE_SCHEMA_VERSION,
         "case_id": case_id,
@@ -628,26 +767,72 @@ def _case_from_card_member(card_payload: Any, *, case_id: Optional[str],
             "display_only": True,
         },
         "params": params,
-        "sections": [
-            {
-                "section_id": "CF-1",
-                "title": "CFRP 受弯承载力判定",
-                "kind": "check",
-            },
-            {
-                "section_id": "CF-2",
-                "title": "二次受力滞后应变说明",
-                "kind": "narrative",
-            },
-        ],
-        "scenarios": [
-            {
-                "scenario_id": SUPPORTED_SCENARIO,
-                "label": "一次受力（M0=0）正向工况",
-                "active": True,
-            }
-        ],
+        "sections": sections,
+        "scenarios": scenarios,
     }
+
+
+def _member_scenarios_from_card(declared: Any) -> tuple:
+    """参数卡 ``calc.scenarios`` → case sections（按工况分块）+ scenarios。"""
+    entries = _require_list(declared, "输入参数卡.calc.scenarios")
+    case_param_ids = set(MEMBER_PARAM_ALIASES.values())
+    sections = []
+    scenarios = []
+    seen = set()
+    active = 0
+    for index, entry in enumerate(entries):
+        where = "输入参数卡.calc.scenarios[%d]" % index
+        entry = _require_mapping(entry, where)
+        scenario_id = entry.get("scenario_id")
+        if not isinstance(scenario_id, str) or not SECTION_RE.match(scenario_id):
+            _fail("%s.scenario_id 非法：%r" % (where, scenario_id))
+        if scenario_id in seen:
+            _fail("输入参数卡.calc.scenarios.scenario_id 重复：%s" % scenario_id)
+        seen.add(scenario_id)
+        label = entry.get("label")
+        if not isinstance(label, str) or not label.strip():
+            _fail("%s.label 不得为空" % where)
+        active_flag = entry.get("active")
+        if not isinstance(active_flag, bool):
+            _fail("%s.active 必须是布尔值" % where)
+        overrides = entry.get("overrides")
+        clean_overrides = None
+        if overrides is not None:
+            overrides = _require_mapping(overrides, where + ".overrides")
+            if not overrides:
+                _fail("%s.overrides 不得为空" % where)
+            clean_overrides = {}
+            for param_id, value in overrides.items():
+                if not isinstance(param_id, str) or param_id not in case_param_ids:
+                    _fail("%s.overrides 覆盖未声明参数：%r" % (where, param_id))
+                clean_overrides[param_id] = _finite_number(
+                    value, "%s.overrides[%s]" % (where, param_id))
+        derived = _scenario_sections(scenario_id)
+        for base in MEMBER_SECTIONS:
+            section_id = derived[base]
+            if not SECTION_RE.match(section_id):
+                _fail("%s.scenario_id 过长，派生章节 ID 非法：%r"
+                      % (where, section_id))
+            sections.append({
+                "section_id": section_id,
+                "title": ("CFRP 受弯承载力判定（%s）" % scenario_id
+                          if base == "CF-1"
+                          else "二次受力滞后应变说明（%s）" % scenario_id),
+                "kind": MEMBER_SECTIONS[base],
+            })
+        scenario = {
+            "scenario_id": scenario_id,
+            "label": label,
+            "active": active_flag,
+        }
+        if clean_overrides is not None:
+            scenario["overrides"] = clean_overrides
+        scenarios.append(scenario)
+        if active_flag:
+            active += 1
+    if active == 0:
+        _fail("输入参数卡.calc.scenarios 至少要有 1 个 active 工况")
+    return sections, scenarios
 
 
 def write_case(case: Mapping, out_path: str) -> Path:
@@ -686,8 +871,8 @@ def _param_by_id(case: Mapping) -> dict:
     return output
 
 
-def _book_params(case: Mapping) -> dict:
-    """case 参数 → 器官需要的参数视图（数值+单位+量纲+来源）。"""
+def _book_params_from(case_params: Mapping) -> dict:
+    """case 参数视图（含工况 override 后的有效值）→ 器官参数视图。"""
     source_map = {
         "input": "case",
         "derived": "derived",
@@ -695,7 +880,7 @@ def _book_params(case: Mapping) -> dict:
         "code_default": "code_default",
     }
     output = {}
-    for param in case["params"]:
+    for param in case_params.values():
         if param["type"] != "quantity":
             continue
         output[param["id"]] = {
@@ -705,6 +890,26 @@ def _book_params(case: Mapping) -> dict:
             "source": source_map[param["source"]["kind"]],
         }
     return output
+
+
+def _effective_params(case_params: Mapping, overrides: Mapping) -> dict:
+    """按工况 overrides 应用有效参数值；不引入新参数、不改单位/量纲。"""
+    if not overrides:
+        return dict(case_params)
+    views = {}
+    for param_id, param in case_params.items():
+        if param_id in overrides:
+            view = dict(param)
+            view["value"] = overrides[param_id]
+            views[param_id] = view
+        else:
+            views[param_id] = param
+    return views
+
+
+def _book_params(case: Mapping) -> dict:
+    """case 参数 → 器官需要的参数视图（数值+单位+量纲+来源）。"""
+    return _book_params_from(_param_by_id(case))
 
 
 def _mm_to_m(param: Mapping) -> float:
@@ -765,10 +970,31 @@ def _collect_param_ids(node: Any, output: set) -> None:
             _collect_param_ids(item, output)
 
 
+def _collect_line_keys(node: Any, output: set) -> None:
+    if isinstance(node, Mapping):
+        if node.get("kind") == "line" and isinstance(node.get("line_key"), str):
+            output.add(node["line_key"])
+        for value in node.values():
+            _collect_line_keys(value, output)
+    elif isinstance(node, list):
+        for item in node:
+            _collect_line_keys(item, output)
+
+
+def _line_refs(line: Mapping) -> set:
+    refs = set()
+    _collect_line_keys(line["formula"].get("ir"), refs)
+    for intermediate in line.get("intermediates") or []:
+        if isinstance(intermediate, Mapping):
+            _collect_line_keys(intermediate.get("expr"), refs)
+    return refs
+
+
 def _line_from_book_line(book_line: Mapping, case: Mapping, *,
                          allowed_sections: Sequence[str],
                          scenario_id: str,
-                         is_governing: bool = False) -> dict:
+                         is_governing: bool = False,
+                         params_view: Optional[Mapping] = None) -> dict:
     basis_payload = _require_mapping(book_line.get("basis"), "book_line.basis")
     for field in ("code", "clause", "version", "text"):
         if not isinstance(basis_payload.get(field), str) or not basis_payload[field].strip():
@@ -797,7 +1023,8 @@ def _line_from_book_line(book_line: Mapping, case: Mapping, *,
     if kind not in ("numeric", "check", "narrative"):
         raise ContractError("book_line.kind 非法：%r" % (kind,))
 
-    param_by_id = _param_by_id(case)
+    param_by_id = (dict(params_view) if params_view is not None
+                   else _param_by_id(case))
     inputs = book_line.get("inputs")
     if not isinstance(inputs, list) or (not inputs and kind != "narrative"):
         raise ContractError("book_line.inputs 为空")
@@ -988,6 +1215,8 @@ def _assemble_book_multi(case: Mapping, lines: Sequence[dict],
     scenario_rows = []
     controls = {}
     for scenario in case["scenarios"]:
+        if scenario.get("active") is not True:
+            continue
         scenario_id = scenario["scenario_id"]
         candidates = [line for line in lines
                       if line["governing"]["scenario_id"] == scenario_id]
@@ -1148,48 +1377,87 @@ def _build_book_formwork(case: Mapping, pack, out_dir: str,
     return BuildResult(code, book, staged, message)
 
 
+def _validate_same_scenario_refs(lines: Sequence[Mapping]) -> None:
+    """同一工况的 4 行只允许 ``line`` 引用本工况行（不跨工况）。"""
+    keys = {line["line_key"] for line in lines}
+    for line in lines:
+        stray = sorted(_line_refs(line) - keys)
+        if stray:
+            raise ContractError("行 %s 引用了跨工况行：%s"
+                                % (line["line_key"], ", ".join(stray)))
+
+
 def _build_book_member(case: Mapping, pack, out_dir: str,
                        basis_path: Optional[str]) -> BuildResult:
     basis = Basis.from_json(basis_path) if basis_path else _default_basis(pack)
     case_params = _param_by_id(case)
-    params = {source_id: case_params[case_param_id]["value"]
-              for source_id, case_param_id in MEMBER_PARAM_ALIASES.items()}
-    subject = {
-        "mode": "calc",
-        "case_id": case["case_id"],
-        "calc": {
-            "module": MEMBER_MODULE,
-            "params": params,
-            "book_params": _book_params(case),
-        },
-    }
-    records = tuple(pack.evaluate(subject, basis))
-    if len(records) != 4:
-        raise ContractError("book build 期望 4 条 CFRP 记录，得到 %d 条"
-                            % len(records))
+    legacy = _is_legacy_member_layout(case["sections"])
+    declared_sections = {section["section_id"] for section in case["sections"]}
+    active = [scenario for scenario in case["scenarios"]
+              if scenario.get("active") is True]
+    if not active:
+        raise ContractError("case 没有 active 工况，无法出书")
+
     lines = []
     reviews = []
-    for record in records:
-        book_line = record.evidence.get("book_line")
-        if not isinstance(book_line, Mapping):
-            raise ContractError("器官未提供 book_line（module=%s）"
-                                % case["module"]["slug"])
-        expected_verdict = "ok" if record.verdict == "ok" else "rejected"
-        if book_line.get("verdict") != expected_verdict:
-            raise ContractError("book_line.verdict 与器官记录不一致：%s"
-                                % record.item_id)
-        if book_line.get("verdict") == "blocked":
-            return BuildResult(EXIT_BLOCKED, None, None,
-                               "计算行 blocked，本切片不写半本")
-        discovered = book_line.get("clause_reviews")
-        if not isinstance(discovered, list) or not discovered:
-            raise ContractError("book_line.clause_reviews 为空：%s"
-                                % record.item_id)
-        line = _line_from_book_line(
-            book_line, case, allowed_sections=tuple(MEMBER_SECTIONS),
-            scenario_id=SUPPORTED_SCENARIO)
-        lines.append(line)
-        reviews.extend(discovered)
+    for scenario in active:
+        scenario_id = scenario["scenario_id"]
+        overrides = scenario.get("overrides") or {}
+        effective = _effective_params(case_params, overrides)
+        params = {source_id: effective[case_param_id]["value"]
+                  for source_id, case_param_id in MEMBER_PARAM_ALIASES.items()}
+        subject = {
+            "mode": "calc",
+            "case_id": case["case_id"],
+            "calc": {
+                "module": MEMBER_MODULE,
+                "params": params,
+                "book_params": _book_params_from(effective),
+            },
+        }
+        if legacy:
+            allowed_sections = tuple(MEMBER_SECTIONS)
+        else:
+            section_map = _scenario_sections(scenario_id)
+            missing = sorted(set(section_map.values()) - declared_sections)
+            if missing:
+                raise ContractError("case.sections 缺工况 %s 的章节：%s"
+                                    % (scenario_id, ", ".join(missing)))
+            allowed_sections = tuple(section_map[base]
+                                     for base in MEMBER_SECTIONS)
+            subject["calc"]["book_scenario"] = {
+                "scenario_id": scenario_id,
+                "sections": section_map,
+            }
+        records = tuple(pack.evaluate(subject, basis))
+        if len(records) != 4:
+            raise ContractError("book build 期望 4 条 CFRP 记录，得到 %d 条"
+                                % len(records))
+        scenario_lines = []
+        for record in records:
+            book_line = record.evidence.get("book_line")
+            if not isinstance(book_line, Mapping):
+                raise ContractError("器官未提供 book_line（module=%s）"
+                                    % case["module"]["slug"])
+            expected_verdict = "ok" if record.verdict == "ok" else "rejected"
+            if book_line.get("verdict") != expected_verdict:
+                raise ContractError("book_line.verdict 与器官记录不一致：%s"
+                                    % record.item_id)
+            if book_line.get("verdict") == "blocked":
+                return BuildResult(EXIT_BLOCKED, None, None,
+                                   "计算行 blocked，本切片不写半本")
+            discovered = book_line.get("clause_reviews")
+            if not isinstance(discovered, list) or not discovered:
+                raise ContractError("book_line.clause_reviews 为空：%s"
+                                    % record.item_id)
+            line = _line_from_book_line(
+                book_line, case, allowed_sections=allowed_sections,
+                scenario_id=scenario_id, params_view=effective)
+            scenario_lines.append(line)
+            reviews.extend(discovered)
+        _validate_same_scenario_refs(scenario_lines)
+        lines.extend(scenario_lines)
+
     book = _assemble_book_multi(case, lines, reviews)
     staged = _staging_path(out_dir, case["case_id"])
     _write_json_atomic(staged, book)

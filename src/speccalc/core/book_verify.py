@@ -345,13 +345,16 @@ class _LineEval:
 
 class _EvalContext:
     def __init__(self, case: Mapping, data: Mapping, line: Mapping,
-                 all_lines: Mapping, compare_epsilon: float) -> None:
+                 all_lines: Mapping, compare_epsilon: float,
+                 params: Optional[Mapping] = None) -> None:
         self.case = case
         self.data = data
         self.line = line
         self.all_lines = all_lines
         self.eps = compare_epsilon
-        self.params = {param["id"]: param for param in case.get("params", [])}
+        self.params = (dict(params) if params is not None
+                       else {param["id"]: param
+                             for param in case.get("params", [])})
         self.intermediates = {}
         self.cache = {}
         self.stack = []
@@ -406,7 +409,7 @@ class _EvalContext:
         if target is None:
             raise _ContractError(path, "引用不存在的行：%s" % line_key)
         child = _EvalContext(self.case, self.data, target, self.all_lines,
-                             self.eps)
+                             self.eps, params=self.params)
         child.line_stack = list(self.line_stack) + [self.line.get("line_key")]
         child.intermediates = {
             item["id"]: item for item in target.get("intermediates") or []
@@ -1595,6 +1598,55 @@ def _compare_line_book(evaluation: _LineEval, line: Mapping) -> None:
             })
 
 
+def _scenario_param_views(case: Mapping) -> dict:
+    """工况 → 生效参数视图（基础 case 参数 + 该工况 ``overrides``）。"""
+    base = {param["id"]: param for param in case.get("params") or []
+            if isinstance(param, Mapping) and isinstance(param.get("id"), str)}
+    views = {}
+    for scenario in case.get("scenarios") or []:
+        if not isinstance(scenario, Mapping):
+            continue
+        scenario_id = scenario.get("scenario_id")
+        if not isinstance(scenario_id, str):
+            continue
+        overrides = scenario.get("overrides")
+        if not isinstance(overrides, Mapping) or not overrides:
+            views[scenario_id] = dict(base)
+            continue
+        effective = {}
+        for param_id, param in base.items():
+            if param_id in overrides:
+                view = dict(param)
+                view["value"] = overrides[param_id]
+                effective[param_id] = view
+            else:
+                effective[param_id] = param
+        views[scenario_id] = effective
+    return views
+
+
+def _collect_line_refs(node: Any, output: set) -> None:
+    if isinstance(node, Mapping):
+        if node.get("kind") == "line" and isinstance(node.get("line_key"), str):
+            output.add(node["line_key"])
+        for value in node.values():
+            _collect_line_refs(value, output)
+    elif isinstance(node, list):
+        for item in node:
+            _collect_line_refs(item, output)
+
+
+def _line_node_refs(line: Mapping) -> set:
+    refs = set()
+    formula = line.get("formula")
+    if isinstance(formula, Mapping):
+        _collect_line_refs(formula.get("ir"), refs)
+    for intermediate in line.get("intermediates") or []:
+        if isinstance(intermediate, Mapping):
+            _collect_line_refs(intermediate.get("expr"), refs)
+    return refs
+
+
 def _as_float(value: Any) -> Optional[float]:
     if _is_number(value):
         return float(value)
@@ -1602,12 +1654,15 @@ def _as_float(value: Any) -> Optional[float]:
 
 
 def _evaluate_lines(case: Mapping, data: Mapping, lines: Sequence[Mapping]):
-    """逐行独立重算 + 输入/结果/限值对账。返回 evaluations 与契约错误。"""
+    """逐行独立重算 + 输入/结果/限值对账。返回 evaluations 与契约错误。
+
+    每行按 ``governing.scenario_id`` 套用该工况 ``overrides`` 后的生效参数值；
+    并把跨工况 ``line`` 引用记为契约错误（上游行只允许同工况）。
+    """
     all_lines = {line["line_key"]: line for line in lines
                  if isinstance(line, Mapping)
                  and isinstance(line.get("line_key"), str)}
-    params = {param["id"]: param for param in case.get("params") or []
-              if isinstance(param, Mapping) and isinstance(param.get("id"), str)}
+    params_by_scenario = _scenario_param_views(case)
     evaluations = {}
     contract_errors = []
     for line in lines:
@@ -1616,8 +1671,33 @@ def _evaluate_lines(case: Mapping, data: Mapping, lines: Sequence[Mapping]):
         line_key = line.get("line_key")
         if not isinstance(line_key, str):
             continue
+        governing = (line.get("governing")
+                     if isinstance(line.get("governing"), Mapping) else {})
+        scenario_id = governing.get("scenario_id")
+        params = params_by_scenario.get(scenario_id)
+        if params is None:
+            contract_errors.append({
+                "where": line_key,
+                "message": "行所属工况未在 case.scenarios 声明：%r"
+                           % (scenario_id,)})
+            continue
+        for ref in sorted(_line_node_refs(line)):
+            target = all_lines.get(ref)
+            if target is None:
+                continue
+            target_governing = (target.get("governing")
+                                if isinstance(target.get("governing"), Mapping)
+                                else {})
+            if target_governing.get("scenario_id") != scenario_id:
+                contract_errors.append({
+                    "where": line_key,
+                    "message": "跨工况 line 引用：%s → %s（行属 %r，上游属 %r）"
+                               % (line_key, ref, scenario_id,
+                                  target_governing.get("scenario_id"))})
+                break
         ctx = _EvalContext(case, data, line, all_lines,
-                           float(case.get("units", {}).get("compare_epsilon", 1e-9)))
+                           float(case.get("units", {}).get("compare_epsilon", 1e-9)),
+                           params=params)
         ctx.intermediates = {
             item["id"]: item for item in line.get("intermediates") or []
             if isinstance(item, Mapping) and isinstance(item.get("id"), str)

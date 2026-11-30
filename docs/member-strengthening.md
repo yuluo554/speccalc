@@ -164,6 +164,40 @@ $ speccalc check member-strengthening --input samples/member-strengthening/schem
   不覆盖二次受力 `M0>0`（本切片 IR 固定 `εf0=0` 分支）、多层折减 `nf/tf`、
   剪切加固与施工阶段；不把 `scheme`/`checklist` 结论混入数值册。
 
+## 4.2 R2.2b 双工况切片（`CF-001-P-2S`）与 `book impact`
+
+R2.2b 在同一器官上追加**双工况**算例，参数与 `CF-001-P` 完全相同（M0=0 分支）：
+
+```console
+$ speccalc case init --from samples/member-strengthening/cfrp-case-cf-001-p-2s.json \
+        --module member-strengthening \
+        --out samples/r2-member-strengthening-2s/CF-001-P-2S.case.json
+$ speccalc book build --case .../CF-001-P-2S.case.json --out samples/r2-member-strengthening-2s
+$ speccalc book verify --case .../CF-001-P-2S.case.json --out samples/r2-member-strengthening-2s
+$ speccalc book impact --case .../CF-001-P-2S.case.json \
+        --book .../CF-001-P-2S.book.json --param m_design --json
+```
+
+- **章节**：`C1-CF1`（check）/`C1-CF2`（narrative）/`C2-CF1`（check）/
+  `C2-CF2`（narrative）；旧卡（无 `scenarios`）仍用 `CF-1`/`CF-2`，R2.2a
+  的 `CF-001-P` 产物逐字节不变。
+- **override**：`calc.scenarios[].overrides` 键必须是 case 已声明参数
+  （`m_design` 等 14 个 ID），数量参数必须为有限 number；未知键、字符串、
+  NaN/Infinity → rc 2；值越界 → build rc 2。C2 override `m_design=240`：
+  `flexure ratio=0.9835115608331098`、`xi ratio=0.8763530801108214`、
+  `capacity ratio=0.36992038187264487`。
+- **控制工况**：C1 控制行 `xi_limit`（0.8763…），C2 控制行 `flexure`
+  （0.9835…）；产品层按最大越限比选出 C2 为 `governing=true`，`book verify`
+  用重算值复核（`governing_expected=observed=["C2"]`）。
+- **同工况引用**：`C<n>-CF1.cfrp_capacity_increase` 的 `line` 节点只引用
+  `C<n>-CF1.cfrp_flexure`；跨工况引用在建册/验册阶段均拒绝。
+- **`book impact`（只读）**：按 IR result/limit 子树 + 上游 result 传递闭包
+  统计，override 命中的工况整体跳过；`m_design` 只影响
+  `C1-CF1.cfrp_flexure`（C2 已 override），`afe_cfrp`/`h_depth` 各 6 行，
+  `xi_b` 2 行，`ecf_cfrp`/`es_rebar` 0 条 check/numeric（后者只列
+  `narrative_only`）。只读，不写 staging/最终书；改参数仍须整册重建 + 重验。
+  详见 `docs/r2-book-impact.md`。
+
 ## 5. 四项判据（实测 2026-11-25）
 
 | # | 判据 | 实测 | 结论 |

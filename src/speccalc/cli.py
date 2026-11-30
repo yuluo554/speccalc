@@ -29,6 +29,7 @@ from pathlib import Path
 from speccalc import __version__
 from speccalc.core import book as book_core
 from speccalc.core import book_verify as book_verify_core
+from speccalc.core import impact as impact_core
 from speccalc.core.basis import Basis, ClauseMissing
 from speccalc.core.ledger import EXIT_CONTRACT, EXIT_INPUT, EXIT_OK, ContractError, Report
 from speccalc.core.registry import PackMissing, all_packs, get
@@ -85,6 +86,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--book", help="待验书；缺省=<out>/.staging/<case_id>.book.json，其次最终书")
     book_verify.add_argument("--out", required=True, help="发布目录")
     book_verify.add_argument("--json", action="store_true", help="机器可读输出")
+    book_impact = book_sub.add_parser(
+        "impact", help="只读：某参数变更影响的 book 行（按 IR 实际求值依赖）")
+    book_impact.add_argument("--case", required=True, help="calculation-case JSON")
+    book_impact.add_argument("--book", required=True,
+                             help="待分析书（staging 或最终 book.json）")
+    book_impact.add_argument("--param", required=True, help="case 参数 ID")
+    book_impact.add_argument("--json", action="store_true", help="机器可读输出")
     return parser
 
 
@@ -182,8 +190,11 @@ def _cmd_book(args) -> int:
         return _cmd_book_build(args)
     if args.book_command == "verify":
         return _cmd_book_verify(args)
+    if args.book_command == "impact":
+        return _cmd_book_impact(args)
     print("用法：speccalc book build --case <file> --out <dir> [--basis <file>]\n"
-          "      speccalc book verify --case <file> --out <dir> [--book <file>]",
+          "      speccalc book verify --case <file> --out <dir> [--book <file>]\n"
+          "      speccalc book impact --case <file> --book <file> --param <id>",
           file=sys.stderr)
     return EXIT_INPUT
 
@@ -210,6 +221,31 @@ def _cmd_book_build(args) -> int:
             print("暂存: %s" % staged)
         print(result.message)
     return result.exit_code
+
+
+def _cmd_book_impact(args) -> int:
+    report = impact_core.impact_report(args.case, args.book, args.param)
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return EXIT_OK
+    print("book impact :: %s · param=%s"
+          % (report.get("book_id"), report.get("param_id")))
+    print("affected（%d）: %s"
+          % (len(report["affected_line_keys"]),
+             "；".join(report["affected_line_keys"]) or "（无）"))
+    print("direct（%d）: %s"
+          % (len(report["direct_line_keys"]),
+             "；".join(report["direct_line_keys"]) or "（无）"))
+    print("via_upstream（%d）: %s"
+          % (len(report["via_upstream"]),
+             "；".join(report["via_upstream"]) or "（无）"))
+    skipped = ["%s:%s" % (item["scenario_id"], item["param_id"])
+               for item in report["skipped_overrides"]]
+    print("skipped_overrides: %s" % ("；".join(skipped) or "（无）"))
+    print("narrative_only: %s"
+          % ("；".join(report["narrative_only"]) or "（无）"))
+    print("只读报告：不改书；改参数仍须整册重建 + 重验。")
+    return EXIT_OK
 
 
 def _cmd_book_verify(args) -> int:

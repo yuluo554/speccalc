@@ -1,24 +1,26 @@
 # speccalc R2 · 计算书契约（R2.0 目标契约 + R2.1 实现状态）
 
-> 状态：**R2.0 设计交付 + R2.1 实现 + R2.2a 第二模块切片**。本页 §0–§9 定义
+> 状态：**R2.0 设计交付 + R2.1 实现 + R2.2a/R2.2b 第二模块切片**。本页 §0–§9 定义
 > `calculation-case` / `calculation-book` / `book-verify`
 > 三类核心对象、稳定 ID、单位与精度、公式 IR、依赖、规范版本集合、控制工况、逐行重算
 > 与失败传播。R2.1a 已实现 `speccalc case init` / `book build`（仅 M-1），
 > R2.1b 已实现 `speccalc book verify`（独立重算 + 四门 + 最终发布），
-> R2.2a 只追加 `member-strengthening` 的 CFRP `CF-001-P` 单场景 4 行切片，见上方
+> R2.2a 追加 `member-strengthening` 的 CFRP `CF-001-P` 单场景 4 行切片，
+> R2.2b 追加双工况 `CF-001-P-2S`（工况 overrides）与只读 `book impact`，见上方
 > 「实现状态」；`book export`/DOCX 仍未实现。
 >
 > 现有 `speccalc list` / `speccalc check` 的语义**不因本页改变**（见 §5.3 实测）。
 
-## 实现状态（R2.1 + R2.2a，2026-11-30）
+## 实现状态（R2.1 + R2.2a + R2.2b，2026-11-30）
 
-本页 §0–§9 是**目标契约**；R2.1a/R2.1b/R2.2a 的实现只覆盖下列最小垂直切片，不新增承诺：
+本页 §0–§9 是**目标契约**；R2.1a/R2.1b/R2.2a/R2.2b 的实现只覆盖下列最小垂直切片，不新增承诺：
 
 | 能力 | 状态 | 边界 |
 |---|---|---|
-| `case init` | **已实现（M-1 + CFRP）** | M-1：从参数卡生成 SI-mm-kN case（m→mm、section `M-1`、scenario `C1`）；R2.2a 追加 `member-strengthening` / `cfrp_beam_flexure` / `CF-001-P`（`CF-1` + `CF-2`、`C1`，样本本身已是 SI-mm-kN）；其余模块/模式 rc 2 |
-| `book build` | **已实现（M-1 + CFRP 单场景）** | `formwork-scaffold` M-1 与 `member-strengthening` CFRP `CF-001-P`；读 case + basis（缺省=器官 data 条款表，MS 已提供 `default_basis()`）；只写 `<out>/.staging/<case_id>.book.json` |
-| `book verify` | **已实现（R2.1b，多行泛化）** | 独立白名单 IR 求值器 + integrity + recompute + 四门；支持多行/多章节与每行 `governing`；通过后发布最终 book（status=verified）/verify/book.md；失败只写失败 verify |
+| `case init` | **已实现（M-1 + CFRP）** | M-1：从参数卡生成 SI-mm-kN case（m→mm、section `M-1`、scenario `C1`）；R2.2a 追加 `member-strengthening` / `cfrp_beam_flexure` / `CF-001-P`（`CF-1` + `CF-2`、`C1`，样本本身已是 SI-mm-kN）；R2.2b 支持 `calc.scenarios`（按工况生成 `C<n>-CF1`/`C<n>-CF2` 章节与 `overrides`；缺省仍是单工况 `C1`）；其余模块/模式 rc 2 |
+| `book build` | **已实现（M-1 + CFRP 单/双工况）** | `formwork-scaffold` M-1 与 `member-strengthening` CFRP；读 case + basis（缺省=器官 data 条款表，MS 已提供 `default_basis()`）；逐工况套 `overrides`、逐工况章节与同工况 `line` 引用；只写 `<out>/.staging/<case_id>.book.json` |
+| `book verify` | **已实现（R2.1b，多行/多工况泛化）** | 独立白名单 IR 求值器 + integrity + recompute + 四门；支持多行/多章节/多工况，按行 `governing.scenario_id` 套该工况 `overrides` 后重算；跨工况 `line` 引用为 `contract_violation`；通过后发布最终 book（status=verified）/verify/book.md；失败只写失败 verify |
+| `book impact` | **已实现（R2.2b，只读）** | `book impact --case --book --param`：按 IR result/limit 子树 + 上游 result 传递闭包报受影响行；override 工况跳过；不写文件、不做局部更新 |
 | `book export` | **未实现**（Markdown 由 verify 直接发布） | 本切片不出 DOCX；`<case_id>.book.md` 是 R2.1b 人读渲染，不参与哈希 |
 
 R2.2a 的 CFRP 切片**只覆盖** `cfrp_beam_flexure` 的 `CF-001-P` 单场景（4 行 =
@@ -89,6 +91,25 @@ R2.2a 的 CFRP 切片**只覆盖** `cfrp_beam_flexure` 的 `CF-001-P` 单场景�
 12. **Markdown**：由最终 book + verify 同源确定性渲染，至少含算例/模块/版本、
     章节、每行输入/公式/代入/中间量/结果/限值/比较符/依据+复核状态/结论、
     控制工况、汇总、warnings、verify 结论与 not_checks；无运行时间戳、无绝对路径。
+13. **多工况（R2.2b）**：case 有 `scenarios` 时按给定顺序逐工况生成章节
+    `<scenario_id>-CF1`（check）与 `<scenario_id>-CF2`（narrative）；
+    `overrides` 只覆盖已声明参数、数量参数必须为有限 number（selector 才允许
+    字符串），未知键/非数值/非有限值 → rc 2，器官参数范围越界 → build rc 2。
+    `case.params` 保留基础值；build/verify 均按行所属工况套同一 override 求值。
+    每工况的 capacity 行 `line` 节点只引用同工况 flexure 行；跨工况引用为
+    `contract_violation`（rc 3）。控制行与控制工况由**产品层**按各工况最大
+    越限比选出（并列按 `line_key`/`scenario_id` 排序），`book.scenarios` 只列
+    `active=true` 的工况；`verify.scenarios` 用重算值复核控制行/max_ratio/verdict
+    与唯一 `governing` 标记。无 `scenarios` 的旧卡仍是单工况 `C1` + `CF-1`/`CF-2`，
+    R2.2a 的 `CF-001-P` 产物逐字节不变。
+14. **只读 `book impact`（R2.2b）**：`--case --book --param`，按行 `formula.ir` 与
+    `intermediates[].expr` 的实际求值子树统计（check 的 `lhs`=result、`rhs`=limit；
+    `line` 节点只传导上游 result 子树，支持传递闭包）；override 命中的工况整体
+    跳过并记 `skipped_overrides`；narrative 只列 `narrative_only`。不按
+    `depends_on`/`inputs` 全表，不写文件、不构成局部更新许可。
+15. **既有切片不回归**：M-1 的 case/book/verify/md 与 R2.2a 的 `CF-001-P` 四文件
+    哈希、`book_hash`、`case_content_hash`、`verify_id` 均不变；R2.2a 的 24 项测试
+    原样保留。
 
 > 本状态段说明「做到哪」，不替代独立审计。R2.1b 只覆盖 M-1 单册；`book build`
 > 的产出仍只能是「可复核计算书原型」，只有 `book verify` 通过并发布

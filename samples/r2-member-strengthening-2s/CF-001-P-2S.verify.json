@@ -1,0 +1,231 @@
+{
+  "schema_version": "speccalc.r2.verify/1",
+  "verify_id": "verify:CF-001-P-2S@sha256:96e728c25691",
+  "book_ref": {
+    "book_id": "book:CF-001-P-2S",
+    "book_hash": "sha256:96e728c25691eefec97888d1be84af6f6628240d8b2c5b356198ce048513a248",
+    "status_at_verify": "computed"
+  },
+  "case_ref": {
+    "case_id": "CF-001-P-2S",
+    "case_content_hash": "sha256:9cf86a44c8ae6011c0c063212c788a89a78873dc72d4acf13a4fdafd219f7f8e",
+    "current_case_hash": "sha256:9cf86a44c8ae6011c0c063212c788a89a78873dc72d4acf13a4fdafd219f7f8e"
+  },
+  "verifier": {
+    "version": "0.2.0",
+    "method": "independent_evaluator",
+    "tolerance": {
+      "abs": 1e-09,
+      "rel": 1e-09
+    },
+    "trusted_book_numbers": false
+  },
+  "integrity": {
+    "status": "match",
+    "book_hash_expected": "sha256:96e728c25691eefec97888d1be84af6f6628240d8b2c5b356198ce048513a248",
+    "book_hash_actual": "sha256:96e728c25691eefec97888d1be84af6f6628240d8b2c5b356198ce048513a248",
+    "lines_checked": 8,
+    "mismatched_line_keys": [],
+    "scope": "tamper_detection_only"
+  },
+  "recompute": {
+    "status": "match",
+    "lines_checked": 6,
+    "tolerance": {
+      "abs": 1e-09,
+      "rel": 1e-09
+    },
+    "rows": [
+      {
+        "line_key": "C1-CF1.cfrp_capacity_increase@GB 50367-2013:10.2.10",
+        "book_value": 0.14796815274905795,
+        "recomputed_value": 0.14796815274905817,
+        "abs_diff": 2.220446049250313e-16,
+        "rel_diff": 1.5006242951589773e-15,
+        "within_tolerance": true,
+        "intermediates_checked": [
+          "a_fc_b",
+          "h0",
+          "increase",
+          "mu0",
+          "mu0_knm",
+          "mu_upstream",
+          "t_net",
+          "x0"
+        ]
+      },
+      {
+        "line_key": "C1-CF1.cfrp_flexure@GB 50367-2013:10.2.3",
+        "book_value": 244.02356775216916,
+        "recomputed_value": 244.02356775216919,
+        "abs_diff": 2.842170943040401e-14,
+        "rel_diff": 1.16471165847674e-16,
+        "within_tolerance": true,
+        "intermediates_checked": [
+          "a_fc_b",
+          "b_coef",
+          "b_coef_scaled",
+          "c_coef",
+          "c_coef_scaled",
+          "disc",
+          "eps_design",
+          "f_full",
+          "h0",
+          "k_coupling",
+          "mu",
+          "psi_f",
+          "psi_raw",
+          "t_net",
+          "x",
+          "x_uncapped"
+        ]
+      },
+      {
+        "line_key": "C1-CF1.cfrp_xi_limit@GB 50367-2013:10.2.2",
+        "book_value": 179.42409144534952,
+        "recomputed_value": 179.42409144534955,
+        "abs_diff": 2.842170943040401e-14,
+        "rel_diff": 1.5840520189598355e-16,
+        "within_tolerance": true,
+        "intermediates_checked": [
+          "a_fc_b",
+          "b_coef",
+          "b_coef_scaled",
+          "c_coef",
+          "c_coef_scaled",
+          "disc",
+          "h0",
+          "k_coupling",
+          "t_net",
+          "x",
+          "x_uncapped",
+          "xi_bf",
+          "xi_limit"
+        ]
+      },
+      {
+        "line_key": "C2-CF1.cfrp_capacity_increase@GB 50367-2013:10.2.10",
+        "book_value": 0.14796815274905795,
+        "recomputed_value": 0.14796815274905817,
+        "abs_diff": 2.220446049250313e-16,
+        "rel_diff": 1.5006242951589773e-15,
+        "within_tolerance": true,
+        "intermediates_checked": [
+          "a_fc_b",
+          "h0",
+          "increase",
+          "mu0",
+          "mu0_knm",
+          "mu_upstream",
+          "t_net",
+          "x0"
+        ]
+      },
+      {
+        "line_key": "C2-CF1.cfrp_flexure@GB 50367-2013:10.2.3",
+        "book_value": 244.02356775216916,
+        "recomputed_value": 244.02356775216919,
+        "abs_diff": 2.842170943040401e-14,
+        "rel_diff": 1.16471165847674e-16,
+        "within_tolerance": true,
+        "intermediates_checked": [
+          "a_fc_b",
+          "b_coef",
+          "b_coef_scaled",
+          "c_coef",
+          "c_coef_scaled",
+          "disc",
+          "eps_design",
+          "f_full",
+          "h0",
+          "k_coupling",
+          "mu",
+          "psi_f",
+          "psi_raw",
+          "t_net",
+          "x",
+          "x_uncapped"
+        ]
+      },
+      {
+        "line_key": "C2-CF1.cfrp_xi_limit@GB 50367-2013:10.2.2",
+        "book_value": 179.42409144534952,
+        "recomputed_value": 179.42409144534955,
+        "abs_diff": 2.842170943040401e-14,
+        "rel_diff": 1.5840520189598355e-16,
+        "within_tolerance": true,
+        "intermediates_checked": [
+          "a_fc_b",
+          "b_coef",
+          "b_coef_scaled",
+          "c_coef",
+          "c_coef_scaled",
+          "disc",
+          "h0",
+          "k_coupling",
+          "t_net",
+          "x",
+          "x_uncapped",
+          "xi_bf",
+          "xi_limit"
+        ]
+      }
+    ],
+    "mismatched_line_keys": []
+  },
+  "clauses": {
+    "status": "pass",
+    "lines_checked": 8,
+    "missing": [],
+    "version_mismatch": [],
+    "unverified_numeric_ok": []
+  },
+  "units": {
+    "status": "pass",
+    "lines_checked": 6,
+    "violations": []
+  },
+  "coverage": {
+    "status": "pass",
+    "requested_sections": [
+      "C1-CF1",
+      "C1-CF2",
+      "C2-CF1",
+      "C2-CF2"
+    ],
+    "produced_sections": [
+      "C1-CF1",
+      "C1-CF2",
+      "C2-CF1",
+      "C2-CF2"
+    ],
+    "missing_sections": []
+  },
+  "scenarios": {
+    "status": "pass",
+    "governing_expected": [
+      "C2"
+    ],
+    "governing_observed": [
+      "C2"
+    ],
+    "mismatches": []
+  },
+  "summary": {
+    "lines_total": 8,
+    "numeric": 0,
+    "check": 6,
+    "narrative": 2,
+    "ok": 8,
+    "rejected": 0,
+    "blocked": 0
+  },
+  "verdict": "passed",
+  "exit_code": 0,
+  "reasons": [],
+  "not_checks": [
+    "structural_safety",
+    "code_text_authenticity",
+    "engineering_judgement"
+  ]
+}
