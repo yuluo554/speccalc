@@ -174,3 +174,14 @@ book schema 的 `item_id` 仍为 `^[a-z][a-z0-9_]{1,63}$`。器官在
 `rhs` 为 limit；`line` 节点只传导上游 result）统计，不按 `inputs`/`depends_on`
 全表；override 命中的工况整体跳过；narrative 只列 `narrative_only`。
 只读，不写文件；改参数仍须整册重建 + 重验。
+
+## 8. 非作者复核（R2.2c）
+
+复核 `CF-001-P` / `CF-001-P-2S` 一律按 `docs/r2-book-review-manual.md` 执行：
+复现命令与四个文件期望哈希、独立数值工作表（源仓手工计算书 + 公式链）、
+条款/口径核对、篡改抽查与签字表都在该页。只读对账工具：
+`python tools/review_book.py --case … --book … --verify …`（期望值表
+`docs/r2-cfrp-expected-values.json`）。
+
+**手册完成不等于复核通过**：必须由未参与实现的复核人实际执行、记录并签署；
+作者不代签。

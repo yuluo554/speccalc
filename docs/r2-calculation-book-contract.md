@@ -11,9 +11,10 @@
 >
 > 现有 `speccalc list` / `speccalc check` 的语义**不因本页改变**（见 §5.3 实测）。
 
-## 实现状态（R2.1 + R2.2a + R2.2b，2026-11-30）
+## 实现状态（R2.1 + R2.2a + R2.2b + R2.2c 复核手册/工具，2026-11-30）
 
-本页 §0–§9 是**目标契约**；R2.1a/R2.1b/R2.2a/R2.2b 的实现只覆盖下列最小垂直切片，不新增承诺：
+本页 §0–§9 是**目标契约**；R2.1a/R2.1b/R2.2a/R2.2b 的实现只覆盖下列最小垂直切片，
+R2.2c 只追加**复核侧**的手册与只读工具（不改产品行为），均不新增承诺：
 
 | 能力 | 状态 | 边界 |
 |---|---|---|
@@ -22,6 +23,7 @@
 | `book verify` | **已实现（R2.1b，多行/多工况泛化）** | 独立白名单 IR 求值器 + integrity + recompute + 四门；支持多行/多章节/多工况，按行 `governing.scenario_id` 套该工况 `overrides` 后重算；跨工况 `line` 引用为 `contract_violation`；通过后发布最终 book（status=verified）/verify/book.md；失败只写失败 verify |
 | `book impact` | **已实现（R2.2b，只读）** | `book impact --case --book --param`：按 IR result/limit 子树 + 上游 result 传递闭包报受影响行；override 工况跳过；不写文件、不做局部更新 |
 | `book export` | **未实现**（Markdown 由 verify 直接发布） | 本切片不出 DOCX；`<case_id>.book.md` 是 R2.1b 人读渲染，不参与哈希 |
+| 非作者复核 | **手册 + 只读工具（R2.2c）** | `docs/r2-book-review-manual.md` + `tools/review_book.py`（36 项对账，rc 0/1/2，不写文件、不调用 build/verify/器官求值）+ `docs/r2-cfrp-expected-values.json`（期望值来自源仓手工计算书与公式链）。**工具与手册本身不构成复核结论**，须由非作者实际执行并签署 |
 
 R2.2a 的 CFRP 切片**只覆盖** `cfrp_beam_flexure` 的 `CF-001-P` 单场景（4 行 =
 3 条 `check` + 1 条 `narrative`），`summary.numeric=0` 是**诚实结果**：本切片没有
@@ -32,8 +34,10 @@ R2.2a 的 CFRP 切片**只覆盖** `cfrp_beam_flexure` 的 `CF-001-P` 单场景�
 
 1. 公式 readable + IR 在**器官内**构造（`formwork-scaffold` M-1 与
    `member-strengthening` CFRP 的 `CalculationRecord.evidence.book_line`）；
-   产品层只搬移，不做器官公式/数值计算。R2.2a 的 `member-strengthening`
-   还负责 item_id 别名与 case 参数别名（见 `docs/r2-member-strengthening-book.md`）。
+   产品层只搬移，不做器官公式/数值计算。别名分工：**case 参数别名在
+   `core/book.py` 产品层**（`b`→`b_width` 等稳定的 case 参数 ID），**item_id
+   别名在器官**（`cfrp.flexure`→`cfrp_flexure`），见
+   `docs/r2-member-strengthening-book.md`。
 2. `case init` 的 case 内容哈希、`book build` 的 `book_hash` / `line_hashes`
    使用 §2.7 / §3.3 的 canonical JSON；同输入双跑字节一致。
 3. M-1 的 `basis.review_status` 只能来自器官 `data/formwork-scaffold.json`
@@ -110,6 +114,17 @@ R2.2a 的 CFRP 切片**只覆盖** `cfrp_beam_flexure` 的 `CF-001-P` 单场景�
 15. **既有切片不回归**：M-1 的 case/book/verify/md 与 R2.2a 的 `CF-001-P` 四文件
     哈希、`book_hash`、`case_content_hash`、`verify_id` 均不变；R2.2a 的 24 项测试
     原样保留。
+16. **R2.2c 复核侧（不新增产品承诺）**：`docs/r2-book-review-manual.md` 给出非作者
+    可执行的复现命令、独立数值工作表（手工计算书真值 + 公式链）、条款/口径/篡改
+    抽查步骤与签字表；`tools/review_book.py` 独立重实现 canonical JSON 与
+    `case_content_hash`/`book_hash`/`line_hash`，与
+    `docs/r2-cfrp-expected-values.json` 逐项对账（36 项，容差 abs=rel=1e-9），
+    只读自证且**不 import 产品包、不调用 `book build`/`book verify`/器官求值**；
+    `docs/r2-cfrp-expected-values.json` 的数值来自源仓手工计算书
+    （`flexure_workings.md` §一 CF-001 与 `flexure_cases.json` 的
+    244.02/179.42/0.4057/tol=0.005）与式(10.2.3-1~4)/(10.2.2)/(10.2.10) 公式链，
+    不是从已发布书反抄。复核是否通过仍由**非作者**实际执行并签署，工具退出码
+    不代表复核结论。
 
 > 本状态段说明「做到哪」，不替代独立审计。R2.1b 只覆盖 M-1 单册；`book build`
 > 的产出仍只能是「可复核计算书原型」，只有 `book verify` 通过并发布

@@ -1,0 +1,525 @@
+{
+  "schema": "speccalc.r2.expected-values/1",
+  "case_id": "CF-001-P-2S",
+  "module": "member-strengthening",
+  "module_version": "0.1.0",
+  "book_id": "book:CF-001-P-2S",
+  "standard": {
+    "code": "GB 50367-2013",
+    "version": "2013"
+  },
+  "tolerance": {
+    "abs": 1e-09,
+    "rel": 1e-09,
+    "compare_epsilon": 1e-09
+  },
+  "values_source": {
+    "kind": "independent_derivation",
+    "statement": "本表的发布期望值由源仓手工计算书（5 位有效数字真值）+ GB 50367-2013 式(10.2.3-1~4)/(10.2.2)/(10.2.10) 公式链推导，不是从任何已发布 book/verify 反抄。derivation.computed 记录按公式链独立求值（float64）的全精度结果；二者在 ≤5 ULP 内一致，容差 1e-9 覆盖求值顺序差异。",
+    "manual_calc_book": {
+      "repo": "10-06-structural-strengthening-checker（源仓）",
+      "path": "data/cases/workings/flexure_workings.md",
+      "section": "一、CFRP 布加固三例 · CF-001 一次受力正向例（M0=0）",
+      "values": {
+        "h0_mm": 465,
+        "A_N_per_mm": 3575,
+        "T_N": 547200,
+        "K_N": 23230000,
+        "x_mm": 179.42,
+        "psi_f": 0.4057,
+        "Mu_kNm": 244.02,
+        "xi_bf_h0_mm": 204.74,
+        "Mu0_kNm": 212.57,
+        "increase_ratio": 0.148
+      },
+      "note": "手工计算书将 b_coef 记作 470541（=T−K·εcu）、c_coef 记作 3.06636×10⁷（=0.8·K·εcu·h，N·mm），并以 3575x²−470541x−3.06636×10⁷=0 求 x；步骤 6 给出 x≤0.85ξb·h0=204.74mm 与提高幅度 14.8%≤40%。"
+    },
+    "case_data": {
+      "repo": "10-06-structural-strengthening-checker（源仓）",
+      "path": "data/cases/flexure_cases.json",
+      "case_id": "CF-001-P",
+      "expected": {
+        "verdict": "满足",
+        "Mu_kNm": 244.02,
+        "x_mm": 179.42,
+        "psi_f": 0.4057,
+        "tolerance": 0.005
+      },
+      "note": "tolerance=0.005 为源仓对 5 位有效数字真值的相对容差（±0.5%）。CF-001-P-2S 的 C1 与 CF-001-P 参数完全相同；C2 只把 m_design 由 180 改为 240，不改变 Mu/x/ψf/Mu0/increase。"
+    },
+    "clause_data": {
+      "repo": "10-06-structural-strengthening-checker（源仓）",
+      "path": "data/knowledge/clauses/gb50367-2013.json",
+      "clauses": [
+        "GB50367-2013-10.2.1",
+        "GB50367-2013-10.2.2",
+        "GB50367-2013-10.2.3",
+        "GB50367-2013-10.2.4",
+        "GB50367-2013-10.2.8",
+        "GB50367-2013-10.2.10"
+      ],
+      "status": "已核对",
+      "checked_date": "2026-10-05",
+      "channel_contains": "建标库(jianbiaoku.com)"
+    },
+    "organ_data": {
+      "path": "src/speccalc/data/member-strengthening.json",
+      "note": "常量 eps_cu=0.0033（GB50367-10.2.3-eps_cu）与 cap=0.4（式10.2.10）由器官 data 解析，不在本表另立。"
+    }
+  },
+  "inputs": {
+    "b_width": 250.0,
+    "h_depth": 500.0,
+    "fc_design": 14.3,
+    "as_rebar": 1520.0,
+    "fy_rebar": 360.0,
+    "afe_cfrp": 101.0,
+    "ecf_cfrp": 240000.0,
+    "m0_preload": 0.0,
+    "m_design": 180.0,
+    "ff_cfrp": 2300.0,
+    "ef_cfrp": 0.01,
+    "as_cover": 35.0,
+    "xi_b": 0.518,
+    "es_rebar": 200000.0
+  },
+  "manual_check": {
+    "Mu_kNm": 244.02,
+    "x_mm": 179.42,
+    "psi_f": 0.4057,
+    "Mu0_kNm": 212.57,
+    "increase": 0.148,
+    "xi_bf_h0_mm": 204.74,
+    "rel_tolerance": 0.005,
+    "note": "复核人须用独立计算器/手算复算 Mu、x、ψf 与两个 ratio，并与本表比对；本表 5 位真值与全精度值之差须 ≤0.5%（源仓 tolerance=0.005），全精度值之间按 1e-9 对账。"
+  },
+  "derivation": {
+    "constants": {
+      "alpha1": 1.0,
+      "eps_cu": 0.0033,
+      "xi_b": 0.518,
+      "xi_bf_factor": 0.85,
+      "capacity_increase_max": 0.4,
+      "eps_f0": 0.0
+    },
+    "formulas": {
+      "h0": "h0 = h − as",
+      "a_fc_b": "a = α1·fc0·b（式10.2.3-2 左侧轴力系数）",
+      "t_net": "T = fy0·As0（受拉钢筋合力，受压钢筋项为 0）",
+      "k_coupling": "K = ff·Afe/εf（式10.2.3-2/3 联解的耦合系数）",
+      "quadratic": "a·x² − (T − K·(εcu+εf0))·x − 0.8·K·εcu·h = 0（式10.2.3-2 + 10.2.3-3 联立）",
+      "b_coef": "b_coef = T − K·(εcu+εf0)",
+      "c_coef": "c_coef = 0.8·K·εcu·h（N·mm）",
+      "disc": "disc = (b_coef/a)² + 4·(c_coef/a)",
+      "x": "x = ((b_coef/a) + √disc) / 2（取正根；本算例未封顶）",
+      "psi_f": "ψf = (0.8·εcu·h/x − εcu − εf0)/εf（≤1.0，本算例 0.4057 未封顶）",
+      "mu": "Mu = a·x·(h − x/2) − fy0·As0·(h − h0)（式10.2.3-1，受压钢筋项为 0；单位 N·mm，1e-6 → kN·m）",
+      "xi_bf": "ξb,f = 0.85·ξb（式10.2.2）",
+      "xi_limit": "ξb,f·h0（C1/C2 相同）",
+      "mu0": "Mu0 = a·x0·(h0 − x0/2)，x0 = T/a（式10.2.3-1 去 FRP 项与受压钢筋项）",
+      "increase": "increase = Mu/Mu0 − 1（式10.2.10，≤0.4）",
+      "ratio_ge": "比较符 \">=\" 的越限比 ratio = 限值/结果（需求/能力）",
+      "ratio_le": "比较符 \"<=\" 的越限比 ratio = 结果/限值"
+    },
+    "computed": {
+      "h0": 465.0,
+      "a_fc_b": 3575.0,
+      "t_net": 547200.0,
+      "k_coupling": 23230000.0,
+      "f_full": 232300.0,
+      "b_coef": 470541.0,
+      "c_coef": 30663600.0,
+      "b_coef_scaled": 131.61986013986015,
+      "c_coef_scaled": 8577.23076923077,
+      "disc": 51632.71066015943,
+      "x": 179.42409144534955,
+      "psi_f": 0.40568715848955905,
+      "mu_Nmm": 244023567.75216919,
+      "mu_kNm": 244.02356775216919,
+      "xi_bf": 0.4403,
+      "xi_limit": 204.73950000000002,
+      "x0": 153.06293706293707,
+      "mu0_Nmm": 212569980.41958043,
+      "mu0_kNm": 212.56998041958042,
+      "increase": 0.14796815274905817,
+      "ratio_flexure_C1": 0.7376336706248322,
+      "ratio_flexure_C2": 0.9835115608331096,
+      "ratio_xi": 0.8763530801108215,
+      "ratio_increase": 0.3699203818726454
+    },
+    "note": "computed 为按上列公式以 float64 独立求值的结果（输入取自源仓手工计算书，常量取自器官 data）；与 lines 中发布期望值的差 ≤5 ULP（相对 ≈1e-16），在 1e-9 容差内。复核人若用不同求值顺序得到末位差异，不构成不一致。"
+  },
+  "lines": [
+    {
+      "line_key": "C1-CF1.cfrp_flexure@GB 50367-2013:10.2.3",
+      "section_id": "C1-CF1",
+      "item_id": "cfrp_flexure",
+      "scenario_id": "C1",
+      "kind": "check",
+      "result": {
+        "value": 244.02356775216916,
+        "unit": "kN.m"
+      },
+      "limit": {
+        "value": 180.0,
+        "unit": "kN.m",
+        "comparator": ">="
+      },
+      "ratio": 0.7376336706248323,
+      "verdict": "ok",
+      "governing": {
+        "scenario_id": "C1",
+        "is_governing": false
+      },
+      "intermediates": {
+        "h0": 465.0,
+        "a_fc_b": 3575.0,
+        "t_net": 547200.0,
+        "k_coupling": 23230000.0,
+        "b_coef": 470541.0,
+        "c_coef": 30663600.0,
+        "b_coef_scaled": 131.61986013986015,
+        "c_coef_scaled": 8577.23076923077,
+        "disc": 51632.71066015943,
+        "x_uncapped": 179.42409144534952,
+        "x": 179.42409144534952,
+        "psi_raw": 0.4056871584895591,
+        "psi_f": 0.4056871584895591,
+        "mu": 244023567.75216916
+      }
+    },
+    {
+      "line_key": "C1-CF1.cfrp_xi_limit@GB 50367-2013:10.2.2",
+      "section_id": "C1-CF1",
+      "item_id": "cfrp_xi_limit",
+      "scenario_id": "C1",
+      "kind": "check",
+      "result": {
+        "value": 179.42409144534952,
+        "unit": "mm"
+      },
+      "limit": {
+        "value": 204.73950000000002,
+        "unit": "mm",
+        "comparator": "<="
+      },
+      "ratio": 0.8763530801108214,
+      "verdict": "ok",
+      "governing": {
+        "scenario_id": "C1",
+        "is_governing": true
+      },
+      "intermediates": {
+        "h0": 465.0,
+        "a_fc_b": 3575.0,
+        "t_net": 547200.0,
+        "k_coupling": 23230000.0,
+        "disc": 51632.71066015943,
+        "x": 179.42409144534952,
+        "xi_bf": 0.4403,
+        "xi_limit": 204.73950000000002
+      }
+    },
+    {
+      "line_key": "C1-CF1.cfrp_capacity_increase@GB 50367-2013:10.2.10",
+      "section_id": "C1-CF1",
+      "item_id": "cfrp_capacity_increase",
+      "scenario_id": "C1",
+      "kind": "check",
+      "result": {
+        "value": 0.14796815274905795,
+        "unit": "-"
+      },
+      "limit": {
+        "value": 0.4,
+        "unit": "-",
+        "comparator": "<="
+      },
+      "ratio": 0.36992038187264487,
+      "verdict": "ok",
+      "governing": {
+        "scenario_id": "C1",
+        "is_governing": false
+      },
+      "intermediates": {
+        "h0": 465.0,
+        "a_fc_b": 3575.0,
+        "t_net": 547200.0,
+        "x0": 153.06293706293707,
+        "mu0": 212569980.41958043,
+        "mu0_knm": 212.56998041958042,
+        "mu_upstream": 244.02356775216916,
+        "increase": 0.14796815274905795
+      }
+    },
+    {
+      "line_key": "C1-CF2.cfrp_secondary_strain@GB 50367-2013:10.2.8",
+      "section_id": "C1-CF2",
+      "item_id": "cfrp_secondary_strain",
+      "scenario_id": "C1",
+      "kind": "narrative",
+      "forbid_fields": [
+        "result",
+        "limit",
+        "ratio"
+      ],
+      "warnings_contains": "activated=false",
+      "governing": {
+        "scenario_id": "C1",
+        "is_governing": false
+      }
+    },
+    {
+      "line_key": "C2-CF1.cfrp_flexure@GB 50367-2013:10.2.3",
+      "section_id": "C2-CF1",
+      "item_id": "cfrp_flexure",
+      "scenario_id": "C2",
+      "kind": "check",
+      "result": {
+        "value": 244.02356775216916,
+        "unit": "kN.m"
+      },
+      "limit": {
+        "value": 240.0,
+        "unit": "kN.m",
+        "comparator": ">="
+      },
+      "ratio": 0.9835115608331098,
+      "verdict": "ok",
+      "governing": {
+        "scenario_id": "C2",
+        "is_governing": true
+      },
+      "intermediates": {
+        "h0": 465.0,
+        "a_fc_b": 3575.0,
+        "t_net": 547200.0,
+        "k_coupling": 23230000.0,
+        "disc": 51632.71066015943,
+        "x": 179.42409144534952,
+        "psi_f": 0.4056871584895591,
+        "mu": 244023567.75216916
+      }
+    },
+    {
+      "line_key": "C2-CF1.cfrp_xi_limit@GB 50367-2013:10.2.2",
+      "section_id": "C2-CF1",
+      "item_id": "cfrp_xi_limit",
+      "scenario_id": "C2",
+      "kind": "check",
+      "result": {
+        "value": 179.42409144534952,
+        "unit": "mm"
+      },
+      "limit": {
+        "value": 204.73950000000002,
+        "unit": "mm",
+        "comparator": "<="
+      },
+      "ratio": 0.8763530801108214,
+      "verdict": "ok",
+      "governing": {
+        "scenario_id": "C2",
+        "is_governing": false
+      },
+      "intermediates": {
+        "h0": 465.0,
+        "a_fc_b": 3575.0,
+        "t_net": 547200.0,
+        "k_coupling": 23230000.0,
+        "disc": 51632.71066015943,
+        "x": 179.42409144534952,
+        "xi_bf": 0.4403,
+        "xi_limit": 204.73950000000002
+      }
+    },
+    {
+      "line_key": "C2-CF1.cfrp_capacity_increase@GB 50367-2013:10.2.10",
+      "section_id": "C2-CF1",
+      "item_id": "cfrp_capacity_increase",
+      "scenario_id": "C2",
+      "kind": "check",
+      "result": {
+        "value": 0.14796815274905795,
+        "unit": "-"
+      },
+      "limit": {
+        "value": 0.4,
+        "unit": "-",
+        "comparator": "<="
+      },
+      "ratio": 0.36992038187264487,
+      "verdict": "ok",
+      "governing": {
+        "scenario_id": "C2",
+        "is_governing": false
+      },
+      "intermediates": {
+        "h0": 465.0,
+        "a_fc_b": 3575.0,
+        "t_net": 547200.0,
+        "x0": 153.06293706293707,
+        "mu0": 212569980.41958043,
+        "mu0_knm": 212.56998041958042,
+        "mu_upstream": 244.02356775216916,
+        "increase": 0.14796815274905795
+      }
+    },
+    {
+      "line_key": "C2-CF2.cfrp_secondary_strain@GB 50367-2013:10.2.8",
+      "section_id": "C2-CF2",
+      "item_id": "cfrp_secondary_strain",
+      "scenario_id": "C2",
+      "kind": "narrative",
+      "forbid_fields": [
+        "result",
+        "limit",
+        "ratio"
+      ],
+      "warnings_contains": "activated=false",
+      "governing": {
+        "scenario_id": "C2",
+        "is_governing": false
+      }
+    }
+  ],
+  "sections": [
+    {
+      "section_id": "C1-CF1",
+      "kind": "check",
+      "line_keys": [
+        "C1-CF1.cfrp_flexure@GB 50367-2013:10.2.3",
+        "C1-CF1.cfrp_xi_limit@GB 50367-2013:10.2.2",
+        "C1-CF1.cfrp_capacity_increase@GB 50367-2013:10.2.10"
+      ]
+    },
+    {
+      "section_id": "C1-CF2",
+      "kind": "narrative",
+      "line_keys": [
+        "C1-CF2.cfrp_secondary_strain@GB 50367-2013:10.2.8"
+      ]
+    },
+    {
+      "section_id": "C2-CF1",
+      "kind": "check",
+      "line_keys": [
+        "C2-CF1.cfrp_flexure@GB 50367-2013:10.2.3",
+        "C2-CF1.cfrp_xi_limit@GB 50367-2013:10.2.2",
+        "C2-CF1.cfrp_capacity_increase@GB 50367-2013:10.2.10"
+      ]
+    },
+    {
+      "section_id": "C2-CF2",
+      "kind": "narrative",
+      "line_keys": [
+        "C2-CF2.cfrp_secondary_strain@GB 50367-2013:10.2.8"
+      ]
+    }
+  ],
+  "summary": {
+    "lines_total": 8,
+    "numeric": 0,
+    "check": 6,
+    "narrative": 2,
+    "ok": 8,
+    "rejected": 0,
+    "blocked": 0
+  },
+  "scenarios": [
+    {
+      "scenario_id": "C1",
+      "label": "一次受力基准（M=180）",
+      "active": true,
+      "governing": false,
+      "controlling_line_key": "C1-CF1.cfrp_xi_limit@GB 50367-2013:10.2.2",
+      "max_ratio": 0.8763530801108214,
+      "verdict": "ok"
+    },
+    {
+      "scenario_id": "C2",
+      "label": "提高需求（M=240，override）",
+      "active": true,
+      "governing": true,
+      "controlling_line_key": "C2-CF1.cfrp_flexure@GB 50367-2013:10.2.3",
+      "max_ratio": 0.9835115608331098,
+      "verdict": "ok"
+    }
+  ],
+  "governing_scenario_ids": [
+    "C2"
+  ],
+  "governing_line_keys": [
+    "C1-CF1.cfrp_xi_limit@GB 50367-2013:10.2.2",
+    "C2-CF1.cfrp_flexure@GB 50367-2013:10.2.3"
+  ],
+  "clause_reviews": {
+    "cfrp.10.2.1": {
+      "clause_id": "GB50367-2013-10.2.1",
+      "clause": "10.2.1",
+      "review_status": "verified",
+      "reviewed_on": "2026-10-05",
+      "review_ref_contains": "gb50367-2013.json#GB50367-2013-10.2.1"
+    },
+    "cfrp.10.2.2": {
+      "clause_id": "GB50367-2013-10.2.2",
+      "clause": "10.2.2",
+      "review_status": "verified",
+      "reviewed_on": "2026-10-05",
+      "review_ref_contains": "gb50367-2013.json#GB50367-2013-10.2.2"
+    },
+    "cfrp.10.2.3": {
+      "clause_id": "GB50367-2013-10.2.3",
+      "clause": "10.2.3",
+      "review_status": "verified",
+      "reviewed_on": "2026-10-05",
+      "review_ref_contains": "gb50367-2013.json#GB50367-2013-10.2.3"
+    },
+    "cfrp.10.2.4": {
+      "clause_id": "GB50367-2013-10.2.4",
+      "clause": "10.2.4",
+      "review_status": "verified",
+      "reviewed_on": "2026-10-05",
+      "review_ref_contains": "gb50367-2013.json#GB50367-2013-10.2.4"
+    },
+    "cfrp.10.2.8": {
+      "clause_id": "GB50367-2013-10.2.8",
+      "clause": "10.2.8",
+      "review_status": "verified",
+      "reviewed_on": "2026-10-05",
+      "review_ref_contains": "gb50367-2013.json#GB50367-2013-10.2.8"
+    },
+    "cfrp.10.2.10": {
+      "clause_id": "GB50367-2013-10.2.10",
+      "clause": "10.2.10",
+      "review_status": "verified",
+      "reviewed_on": "2026-10-05",
+      "review_ref_contains": "gb50367-2013.json#GB50367-2013-10.2.10"
+    }
+  },
+  "clause_ids_in_book": [
+    "GB50367-2013-10.2.1",
+    "GB50367-2013-10.2.2",
+    "GB50367-2013-10.2.3",
+    "GB50367-2013-10.2.4",
+    "GB50367-2013-10.2.8",
+    "GB50367-2013-10.2.10"
+  ],
+  "forbidden_clause_ids": [
+    "JGJ145-2013-6.3"
+  ],
+  "not_checks": [
+    "structural_safety",
+    "code_text_authenticity",
+    "engineering_judgement"
+  ],
+  "artifacts": {
+    "case_sha256": "e25cf48149da24dd1b9c1c2338dab632bbcd35f79b8630bc4020ce8459963308",
+    "book_sha256": "98cc75e716e3bbbf830d544c56e4cfba8b27995cda92c655a649777711af658e",
+    "verify_sha256": "29dd16beba3406c19fc00c1b10d56c2b611cc77df9de259d3ccd26f33a5989af",
+    "markdown_sha256": "6eb2f2fe3eb5899f3b81c4edbd9a588fc224110aadec1ba14851961e6677879a",
+    "case_content_hash": "sha256:9cf86a44c8ae6011c0c063212c788a89a78873dc72d4acf13a4fdafd219f7f8e",
+    "book_hash": "sha256:96e728c25691eefec97888d1be84af6f6628240d8b2c5b356198ce048513a248",
+    "verify_id": "verify:CF-001-P-2S@sha256:96e728c25691"
+  }
+}

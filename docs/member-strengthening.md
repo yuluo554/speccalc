@@ -275,6 +275,9 @@ D1/D18 是按文件名的子串规则，`datagen` 不匹配 `generat`，`lazy_de
   条文库 `samples/member-strengthening/basis.json`（40 个唯一 `code+clause`）。
 - 其余样例：`post-rebar-case-pr-001.json` / `scheme-example.json` / `checklist-example.json`。
 - 包内数据：`src/speccalc/data/member-strengthening.json`（43638 B，见 §5 判据 4）。
+- R2 计算册侧的复核（CFRP `CF-001-P` / `CF-001-P-2S`）与非作者复核流程见
+  `docs/r2-book-review-manual.md`（只读对账工具 `tools/review_book.py`、
+  期望值表 `docs/r2-cfrp-expected-values.json`）。**手册完成不等于复核通过**。
 
 > **本批偏差（D16）**：本器官在 `01-运维-2611` 会话里进入产品仓/来源仓完成（**仓外编辑**），
 > 与轨AD §九.1 同类；宿主 `MIMOSA_GIT_GATE_MODE=warn` 不阻断，按 D16 要求在此登记供审计复核。
