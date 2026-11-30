@@ -100,10 +100,15 @@ docs/<slug>.md                            # 输入 / 规则 / 算式 / 输出示
 
 | 项 | 现状 | 过渡安排 |
 |---|---|---|
-| 新包 | `src/speccalc/` | 本页所写的新内核 |
-| 旧包 | `code/backend/app` | 原样保留，器官逐个迁出后再删 |
+| 新包 | `src/speccalc/` | 本页所写的新内核；**产品主体** |
+| 旧包 | `code/backend/app`（28 个 `.py` / 2593 行） | **legacy：不代表产品主体**。原样保留，器官逐个迁出后再删；与 `src/speccalc` **零依赖关系**（双向 `grep` 实测无命中）。清单、依赖边界与退场前置条件见 `docs/r2-legacy-app-retirement.md` |
 | 打包 | `pyproject.toml` 双根：`"" -> code/backend`、`"speccalc" -> src/speccalc` | setuptools 的 `get_package_dir` 按最长前缀回溯，子包解析正确（`pip wheel` 实测：`speccalc/` 下 21 个文件条目，其中 `data/` 6 个器官数据文件 `excavation-monitor.json` / `formwork-scaffold.json` / `hazard-scheme-check.json` / `member-strengthening.json` / `pavement-mqi.json` / `steel-member.json`，解包后 `speccalc list` 能列出 6 个器官 = 数据确实来自包内） |
-| `setup.py` | 仍在，`build_py` 钩子把运行期资产铺进 `app/_data/` | **保留一版过渡**；新器官的 `data/` 由 `package-data` 的 `speccalc = ["py.typed", "data/*.json"]` 收 |
+| `setup.py` | 仍在，`build_py` 钩子把运行期资产铺进 `app/_data/` | **保留一版过渡**（只服务 legacy 旧包）；新器官的 `data/` 由 `package-data` 的 `speccalc = ["py.typed", "data/*.json"]` 收 |
+
+> **legacy 标注（R2.3e）**：`code/backend/app` 及 `python -m app.cli` 是过渡期遗留的旧产品，
+> 保留是为了让旧链路仍可运行、旧测试仍可复跑，**不代表 speccalc 的能力范围或交付形态**。
+> 新入口只有 `speccalc`；本页 §1–§6 描述的契约只适用于 `src/speccalc/`。
+> 退场需单独授权、单独提交/CI/审计（前置条件见 `docs/r2-legacy-app-retirement.md` §5）。
 
 ## 8. 示例（已迁入 6 个器官）
 

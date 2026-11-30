@@ -12,8 +12,10 @@
 输出**每条都挂着 `code + clause + version`** 的计算书；`ok` 与 `rejected` 都必须有依据，
 凭空算出的「合格」和不合格一样不可复核。
 
-内核骨架已就位（`src/speccalc/`）。旧包 `app`（`code/backend/app`）与 `setup.py` 的资产钩子保留；
+内核骨架已就位（`src/speccalc/`）。**旧包 `app`（`code/backend/app`）是 legacy，不代表产品主体**：
+它保留只为过渡期兼容，与 `speccalc` 无任何依赖关系（新内核零引用旧包，旧包零引用新内核）。
 旧入口 `construction-check` 已于 2026-11-25 退役，旧包仍可用模块方式 `python -m app.cli …` 运行。
+退场清单与前置条件见 [`docs/r2-legacy-app-retirement.md`](docs/r2-legacy-app-retirement.md)。
 
 ```console
 $ speccalc list
@@ -167,6 +169,7 @@ flowchart LR
 > - **发行包名：`speccalc`**（原 `construction-drawing-plan-checker`；PyPI 旧名实测 404、未发布，改名无迁移包袱）
 > - **旧 CLI `construction-check` 已于 2026-11-25 退役**（`[project.scripts]` 只剩 `speccalc`）；
 >   旧包 `code/backend/app` 仍保留，可用模块方式 `python -m app.cli …` 运行，但不再有可执行入口。
+>   **旧包是 legacy，不代表产品主体**（详见 [`docs/r2-legacy-app-retirement.md`](docs/r2-legacy-app-retirement.md)）。
 > - 本 README 下文的 `construction-check …` 示例是**旧包历史示例**，已改为 `python -m app.cli …` 模块方式；
 >   新入口 `speccalc` 只提供 `list` / `check`，不迁旧子命令
 

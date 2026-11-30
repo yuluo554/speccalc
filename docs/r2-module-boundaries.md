@@ -5,8 +5,10 @@
 > R2.1a 已实现 `case init` + `book build`（**仅** `formwork-scaffold` M-1 + calc）；
 > R2.1b 已实现 `book verify`（独立重算 + 四门 + 最终发布，仍**仅** M-1）；
 > R2.2a 只追加 `member-strengthening` 的 CFRP `CF-001-P` 单场景 4 行切片；
+> R2.3e 落定扩展 2 册边界（§3.1–§3.3）：两册**均不启用**，逐册写明缺什么；
 > 其余模块/模式尚未接入主链路；本页与
 > `docs/r2-calculation-book-contract.md` §2.3 的单专业约束互为引用。
+> 旧 app 退场清单见 `docs/r2-legacy-app-retirement.md`。
 
 ## 0. 结论
 
@@ -90,7 +92,65 @@
 3. **不得包装成公式计算**：监测报警不是「验算合格」，方案合规不是「结构安全」。
    两册的 `not_checks` 同样含 `structural_safety`。
 
-启用时机：R2.3「扩展与退场」阶段，按真实演示需要接；R2.0/R2.1/R2.2 不注册进主链路。
+### 3.1 册型硬边界（`kind` 级，不是措辞级）
+
+两册进册后**只允许**这两类行，且 `not_checks` 固定含 `structural_safety`：
+
+| 允许 | `check`：带 `result` / `limit` / `comparator` / `ratio` 的判定行 |
+| 允许 | `narrative`：说明性文字行（频率时效、缺失项），不参与聚合判定 |
+| **禁止** | `numeric`：没有「算一个值再比限值」的语义，不得凑数 |
+| **禁止** | `intermediates`：不产中间量树，verify 无中间量可逐项重算 |
+| **禁止** | 公式 IR（`book_line.formula_ir`）：不产 IR，`book verify` 的独立 IR 求值器对这两册**无输入** |
+| **禁止** | 与核心 4 册合并成一本（`discipline` 单值约束，见 §4.1） |
+| **禁止** | 作为核心册的门：扩展册 `refused` / `rejected` 不得改变核心册 `status` |
+
+配套事实（实测，非推断）：
+
+- `book.py::build_book` 对 `excavation-monitor` / `hazard-scheme-check` 直接
+  `raise ContractError("本切片只支持 formwork-scaffold/member-strengthening")`；
+- `case init --module excavation-monitor` 实测返回 rc 2
+  「本切片只支持 module=formwork-scaffold/member-strengthening」；
+- 两器官的 `evidence` 只有 `formula`（人类可读字符串）与判定字段，
+  **没有** `book_line` / `formula_ir` / `intermediates` —— 因此即使强行进册，
+  `book verify` 也没有可独立重算的对象。
+
+### 3.2 启用条件（三条同时满足才可接入主链路）
+
+只有当以下三条**同时**成立，才允许把某一册接进 `book build/verify`：
+
+1. **有真实演示需求**：存在一个真实项目场景（非合成夹具）确实需要该册出件，
+   且该场景的输入是**已核对来源**（控制值/参数卡带 `status=verified` 与 `evidence`）；
+2. **规则/条款已逐条核对**：该册引用的每条 `code + clause + version` 都已取得
+   官方条文原文并核对条号，`threshold_status` / `status` 不再是「待核对」；
+3. **不污染核心链路**：接入后核心 4 册的 `book build/verify` 产物哈希不变，
+   全量测试数不下降，扩展册失败不影响核心册 `status`。
+
+**未核对规范不得包装成可出件。** 缺任一条即维持「不注册进主链路」，
+并在下文逐册写明缺什么——不得写成「已验证 / 可用」。
+
+### 3.3 本批结论：两册均不启用（R2.3e）
+
+R2.3e 只落边界与清单，**不注册任何一册进主链路**。逐册理由如下。
+
+#### `excavation-monitor` — 不启用
+
+| 缺什么 | 具体事实（可核对） |
+|---|---|
+| 缺真实场景 | 仓内唯一样例 `samples/excavation-monitor/zhdq.json` 是**合成夹具**：`project=SYN-ZHDQ`、196 个测点 × 20 轮、控制值 `evidence` 全部标 `FIXTURE-GRADE:…（测试夹具档位：非设计文件值、非规范条文值）`。`data/` 下无任何真实监测数据（`find data -iname "*监测*"` 为空）。 |
+| 缺已核对条款 | `src/speccalc/data/excavation-monitor.json` 的 `clause_no_discipline` 明写：`clause` 取的是旧仓 `register.json` 的**登记键**（`alarm-values` / `monitoring-frequency` / `MOHURD-37`），**不是条号**；旧仓 5 条登记项 `clause_no` 全为 `null`。GB 50497-2019 未取得官方可直连条文原文页，条号未逐字核对。 |
+| 因此 | 只能 `check`（判读已核对的输入），不能出「验算合格」；没有真实控制值来源时，任何出件都是把夹具当结论。 |
+
+#### `hazard-scheme-check` — 不启用
+
+| 缺什么 | 具体事实（可核对） |
+|---|---|
+| 缺真实场景 | 仓内样例 `gen-0001-deep-pit.json` / `formwork-high.json` 均为**合成/手写**（前者原文自述「合成样例项目 G0001（虚构，仅用于测试）」，后者文档标注「手写合成」）。无真实专项施工方案 + 真实参数卡配对。 |
+| 缺已核对条款 | `src/speccalc/data/hazard-scheme-check.json` 的 `clause_inventory.pending_review = 29`（29/29 条规则 `status=待核对`）；23 条标准依据的 label 原样保留「（条号待核对）」字样，6 条为 `basis_kind=sanity`（工程合理性校核，非规范条款）。 |
+| 因此 | 规则命中 ≠ 结构安全，也 ≠ 条款已核对；在 29 条全部转为已核对之前，该册出件只能标 `needs_confirm`，不能作为可交付合规结论。 |
+
+**共性结论**：两册的器官实现（`check` 判定层）已完成且测试覆盖，
+但「真实场景 + 已核对条款」两项均缺 —— 缺的是**出件前提**，不是代码。
+R2.3e 因此只锁边界，不启用；启用需另开批次并按 §3.2 三条逐项举证。
 
 ## 4. 六条硬规则（写进 schema / verify，不只写在文档）
 
