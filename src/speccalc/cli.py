@@ -12,6 +12,8 @@
 ``book build`` 只写暂存区；``book verify`` 独立重算通过后发布最终
 ``<case_id>.book.json``（status=verified）+ ``<case_id>.verify.json`` +
 ``<case_id>.book.md``；失败只写失败 verify，不留最终 book/md。
+``case init`` 支持 ``formwork-scaffold``（M-1）与 ``member-strengthening``
+（CFRP ``CF-001-P`` 单场景）两种剖面。
 
 退出码见 :mod:`speccalc.core.ledger`：0 无阻断 / 1 有阻断 / 2 输入不合法 / 3 契约违约。
 """
@@ -59,12 +61,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     case_parser = subparsers.add_parser("case", help="R2 计算算例（calculation-case）")
     case_sub = case_parser.add_subparsers(dest="case_command")
-    case_init = case_sub.add_parser("init", help="从 M-1 参数卡生成 calculation-case")
+    case_init = case_sub.add_parser(
+        "init", help="从 M-1 / CFRP 参数卡生成 calculation-case")
     case_init.add_argument("--from", dest="source",
                            help="输入参数卡 JSON；缺省=samples/formwork-scaffold/calc-example.json")
     case_init.add_argument("--case-id", help="显式算例 ID（缺省取输入卡 case_id）")
     case_init.add_argument("--module", default=book_core.SUPPORTED_SLUG,
-                           help="器官 slug（本切片只支持 formwork-scaffold）")
+                           help="器官 slug（本切片支持 formwork-scaffold / member-strengthening）")
     case_init.add_argument("--module-version", help="钉死器官版本（缺省取已注册版本）")
     case_init.add_argument("--out", required=True, help="calculation-case 输出文件")
 

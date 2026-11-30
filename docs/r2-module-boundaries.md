@@ -1,11 +1,12 @@
 # speccalc R2 · 六模块边界（核心 4 / 扩展 2）
 
-> R2.0 设计交付 + R2.1 实现状态。本页锁定「哪六个模块进主体、各自算什么、
+> R2.0 设计交付 + R2.1/R2.2a 实现状态。本页锁定「哪六个模块进主体、各自算什么、
 > 为什么不能拼成一本册」。
 > R2.1a 已实现 `case init` + `book build`（**仅** `formwork-scaffold` M-1 + calc）；
 > R2.1b 已实现 `book verify`（独立重算 + 四门 + 最终发布，仍**仅** M-1）；
-> 其余模块/模式尚未接入主链路，只发布 M-1 算例的书/verify/md；
-> 本页与 `docs/r2-calculation-book-contract.md` §2.3 的单专业约束互为引用。
+> R2.2a 只追加 `member-strengthening` 的 CFRP `CF-001-P` 单场景 4 行切片；
+> 其余模块/模式尚未接入主链路；本页与
+> `docs/r2-calculation-book-contract.md` §2.3 的单专业约束互为引用。
 
 ## 0. 结论
 
@@ -47,8 +48,13 @@
 - **算**：CFRP / 粘钢 / 增大截面的受弯承载力提高，植筋锚固深度与胶粘剂指标；
   `scheme.*` 是方案规则核查，`checklist.*`（GB 55021）是检查单。
 - **不做什么**：不重新设计原构件；不做施工阶段验算；不做造价/工序。
-- **分界要点**：`scheme.*` 行是 `check`（规则命中/未命中），`cfrp.flexure` 等才是 `numeric`；
-  册内必须用 `kind` 区分，不能拿规则条数充数值行。
+- **分界要点**：`scheme.*` 行是规则判定；`cfrp.flexure` 等是数值判定行。
+  R2.2a 把 CFRP 三条数值判定以 `check`（带 result/limit/comparator/ratio）入册，
+  `numeric=0` 是**诚实结果**，不得为了凑 `numeric` 改写行或虚构行。
+- **R2.2a 接入范围**：本阶段只接 `cfrp_beam_flexure` 的 `CF-001-P` 单场景
+  （4 行 = 3 `check` + 1 `narrative`）；**不接** `steel_plate` /
+  `section_enlarge` / `post_rebar`，也不接 `scheme` / `checklist` 入册。
+  一本册只含 `member-strengthening` 一个 discipline；CF 行不得塞进 M-1 书。
 
 ### 2.3 `pavement-mqi`
 

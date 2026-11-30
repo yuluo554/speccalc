@@ -37,241 +37,341 @@
       "code": "GB/T 50010-2010（2024年版，混凝土结构设计标准）",
       "clause": "4.2.3",
       "status": "已核对",
-      "topic": "普通钢筋强度设计值（表4.2.3-1）"
+      "topic": "普通钢筋强度设计值（表4.2.3-1）",
+      "version": "2024"
     },
     "cfrp.10.2.1": {
       "code": "GB 50367-2013",
       "clause": "10.2.1",
       "status": "已核对",
-      "topic": "粘贴纤维复合材加固受弯构件的基本假定"
+      "topic": "粘贴纤维复合材加固受弯构件的基本假定",
+      "version": "2013",
+      "review_status": "verified",
+      "review_ref": "gb50367-2013.json#GB50367-2013-10.2.1（status=已核对，checked_date=2026-10-05，channel=建标库(jianbiaoku.com)）",
+      "reviewed_on": "2026-10-05",
+      "review_source": {
+        "path": "data/knowledge/clauses/gb50367-2013.json",
+        "clause_id": "GB50367-2013-10.2.1",
+        "status": "已核对",
+        "checked_date": "2026-10-05",
+        "channel": "建标库(jianbiaoku.com)在线全文[附条文说明]"
+      }
     },
     "cfrp.10.2.2": {
       "code": "GB 50367-2013",
       "clause": "10.2.2",
       "status": "已核对",
-      "topic": "相对界限受压区高度 ξb,f = 0.85ξb"
+      "topic": "相对界限受压区高度 ξb,f = 0.85ξb",
+      "version": "2013",
+      "review_status": "verified",
+      "review_ref": "gb50367-2013.json#GB50367-2013-10.2.2（status=已核对，checked_date=2026-10-05，channel=建标库(jianbiaoku.com)）",
+      "reviewed_on": "2026-10-05",
+      "review_source": {
+        "path": "data/knowledge/clauses/gb50367-2013.json",
+        "clause_id": "GB50367-2013-10.2.2",
+        "status": "已核对",
+        "checked_date": "2026-10-05",
+        "channel": "建标库(jianbiaoku.com)在线全文[附条文说明]"
+      }
     },
     "cfrp.10.2.3": {
       "code": "GB 50367-2013",
       "clause": "10.2.3",
       "status": "已核对",
-      "topic": "正截面受弯承载力（式10.2.3-1~4）"
+      "topic": "正截面受弯承载力（式10.2.3-1~4）",
+      "version": "2013",
+      "review_status": "verified",
+      "review_ref": "gb50367-2013.json#GB50367-2013-10.2.3（status=已核对，checked_date=2026-10-05，channel=建标库(jianbiaoku.com)）",
+      "reviewed_on": "2026-10-05",
+      "review_source": {
+        "path": "data/knowledge/clauses/gb50367-2013.json",
+        "clause_id": "GB50367-2013-10.2.3",
+        "status": "已核对",
+        "checked_date": "2026-10-05",
+        "channel": "建标库(jianbiaoku.com)在线全文[附条文说明]"
+      }
     },
     "cfrp.10.2.4": {
       "code": "GB 50367-2013",
       "clause": "10.2.4",
       "status": "已核对",
-      "topic": "多层粘贴厚度折减（式10.2.4-2）"
+      "topic": "多层粘贴厚度折减（式10.2.4-2）",
+      "version": "2013",
+      "review_status": "verified",
+      "review_ref": "gb50367-2013.json#GB50367-2013-10.2.4（status=已核对，checked_date=2026-10-05，channel=建标库(jianbiaoku.com)）",
+      "reviewed_on": "2026-10-05",
+      "review_source": {
+        "path": "data/knowledge/clauses/gb50367-2013.json",
+        "clause_id": "GB50367-2013-10.2.4",
+        "status": "已核对",
+        "checked_date": "2026-10-05",
+        "channel": "建标库(jianbiaoku.com)在线全文[附条文说明]"
+      }
     },
     "cfrp.10.2.8": {
       "code": "GB 50367-2013",
       "clause": "10.2.8",
       "status": "已核对",
-      "topic": "滞后应变 εf0（式10.2.8）与表10.2.8"
+      "topic": "滞后应变 εf0（式10.2.8）与表10.2.8",
+      "version": "2013",
+      "review_status": "verified",
+      "review_ref": "gb50367-2013.json#GB50367-2013-10.2.8（status=已核对，checked_date=2026-10-05，channel=建标库(jianbiaoku.com)）",
+      "reviewed_on": "2026-10-05",
+      "review_source": {
+        "path": "data/knowledge/clauses/gb50367-2013.json",
+        "clause_id": "GB50367-2013-10.2.8",
+        "status": "已核对",
+        "checked_date": "2026-10-05",
+        "channel": "建标库(jianbiaoku.com)在线全文[附条文说明]"
+      }
     },
     "cfrp.10.2.10": {
       "code": "GB 50367-2013",
       "clause": "10.2.10",
       "status": "已核对",
-      "topic": "受弯承载力提高幅度 ≤ 40%"
+      "topic": "受弯承载力提高幅度 ≤ 40%",
+      "version": "2013",
+      "review_status": "verified",
+      "review_ref": "gb50367-2013.json#GB50367-2013-10.2.10（status=已核对，checked_date=2026-10-05，channel=建标库(jianbiaoku.com)）",
+      "reviewed_on": "2026-10-05",
+      "review_source": {
+        "path": "data/knowledge/clauses/gb50367-2013.json",
+        "clause_id": "GB50367-2013-10.2.10",
+        "status": "已核对",
+        "checked_date": "2026-10-05",
+        "channel": "建标库(jianbiaoku.com)在线全文[附条文说明]"
+      }
     },
     "cfrp.10.2.11": {
       "code": "GB 50367-2013",
       "clause": "10.2.11",
       "status": "已核对",
-      "topic": "加固后受剪承载力验算要求"
+      "topic": "加固后受剪承载力验算要求",
+      "version": "2013"
     },
     "plate.9.2.1": {
       "code": "GB 50367-2013",
       "clause": "9.2.1",
       "status": "已核对",
-      "topic": "粘贴钢板加固受弯构件的基本假定"
+      "topic": "粘贴钢板加固受弯构件的基本假定",
+      "version": "2013"
     },
     "plate.9.2.2": {
       "code": "GB 50367-2013",
       "clause": "9.2.2",
       "status": "已核对",
-      "topic": "相对界限受压区高度 ξb,sp = 0.85ξb"
+      "topic": "相对界限受压区高度 ξb,sp = 0.85ξb",
+      "version": "2013"
     },
     "plate.9.2.3": {
       "code": "GB 50367-2013",
       "clause": "9.2.3",
       "status": "已核对",
-      "topic": "正截面受弯承载力（式9.2.3-1~4）"
+      "topic": "正截面受弯承载力（式9.2.3-1~4）",
+      "version": "2013"
     },
     "plate.9.2.5": {
       "code": "GB 50367-2013",
       "clause": "9.2.5",
       "status": "已核对",
-      "topic": "钢板与混凝土之间粘结构造要求"
+      "topic": "钢板与混凝土之间粘结构造要求",
+      "version": "2013"
     },
     "plate.9.2.6": {
       "code": "GB 50367-2013",
       "clause": "9.2.6",
       "status": "已核对",
-      "topic": "粘贴钢板加固构造要求"
+      "topic": "粘贴钢板加固构造要求",
+      "version": "2013"
     },
     "plate.9.2.9": {
       "code": "GB 50367-2013",
       "clause": "9.2.9",
       "status": "已核对",
-      "topic": "滞后应变 εsp,0（式9.2.9）与表9.2.9"
+      "topic": "滞后应变 εsp,0（式9.2.9）与表9.2.9",
+      "version": "2013"
     },
     "plate.9.2.11": {
       "code": "GB 50367-2013",
       "clause": "9.2.11",
       "status": "已核对",
-      "topic": "受弯承载力提高幅度 ≤ 40%"
+      "topic": "受弯承载力提高幅度 ≤ 40%",
+      "version": "2013"
     },
     "plate.9.2.12": {
       "code": "GB 50367-2013",
       "clause": "9.2.12",
       "status": "已核对",
-      "topic": "加固后受剪承载力验算要求"
+      "topic": "加固后受剪承载力验算要求",
+      "version": "2013"
     },
     "enlarge.5.2.3": {
       "code": "GB 50367-2013",
       "clause": "5.2.3",
       "status": "已核对",
-      "topic": "增大截面受弯承载力（式5.2.3-1~3）"
+      "topic": "增大截面受弯承载力（式5.2.3-1~3）",
+      "version": "2013"
     },
     "enlarge.5.2.4": {
       "code": "GB 50367-2013",
       "clause": "5.2.4",
       "status": "已核对",
-      "topic": "相对界限受压区高度 ξb 与初始应变（式5.2.4-1~3）"
+      "topic": "相对界限受压区高度 ξb 与初始应变（式5.2.4-1~3）",
+      "version": "2013"
     },
     "enlarge.5.2.5": {
       "code": "GB 50367-2013",
       "clause": "5.2.5",
       "status": "已核对",
-      "topic": "原截面超筋时以 σs0 替代 fy0（式5.2.5）"
+      "topic": "原截面超筋时以 σs0 替代 fy0（式5.2.5）",
+      "version": "2013"
     },
     "anchor.15.2.1": {
       "code": "GB 50367-2013",
       "clause": "15.2.1",
       "status": "已核对",
-      "topic": "植筋锚固设计的一般规定"
+      "topic": "植筋锚固设计的一般规定",
+      "version": "2013"
     },
     "anchor.15.2.2": {
       "code": "GB 50367-2013",
       "clause": "15.2.2",
       "status": "已核对",
-      "topic": "锚固深度设计值 ld ≥ ψN·ψae·ls（式15.2.2-2）"
+      "topic": "锚固深度设计值 ld ≥ ψN·ψae·ls（式15.2.2-2）",
+      "version": "2013"
     },
     "anchor.15.2.3": {
       "code": "GB 50367-2013",
       "clause": "15.2.3",
       "status": "已核对",
-      "topic": "基本锚固深度 ls = 0.2·αspt·d·fy/fbd（式15.2.3）"
+      "topic": "基本锚固深度 ls = 0.2·αspt·d·fy/fbd（式15.2.3）",
+      "version": "2013"
     },
     "anchor.15.2.4": {
       "code": "GB 50367-2013",
       "clause": "15.2.4",
       "status": "已核对",
-      "topic": "粘结抗剪强度设计值 fbd（表15.2.4）"
+      "topic": "粘结抗剪强度设计值 fbd（表15.2.4）",
+      "version": "2013"
     },
     "anchor.15.2.5": {
       "code": "GB 50367-2013",
       "clause": "15.2.5",
       "status": "已核对",
-      "topic": "锚固深度修正系数 ψN = ψbr·ψw·ψT（式15.2.5）"
+      "topic": "锚固深度修正系数 ψN = ψbr·ψw·ψT（式15.2.5）",
+      "version": "2013"
     },
     "anchor.15.2.6": {
       "code": "GB 50367-2013",
       "clause": "15.2.6",
       "status": "已核对",
-      "topic": "锚固深度必须经设计计算确定，不得按拉拔试验值或厂商推荐值采用"
+      "topic": "锚固深度必须经设计计算确定，不得按拉拔试验值或厂商推荐值采用",
+      "version": "2013"
     },
     "enlarge.5.1.5": {
       "code": "GB 50367-2013",
       "clause": "5.1.5",
       "status": "已核对",
-      "topic": "增大截面加固时卸除活荷载的构造要求"
+      "topic": "增大截面加固时卸除活荷载的构造要求",
+      "version": "2013"
     },
     "cfrp.4.3.4": {
       "code": "GB 50367-2013",
       "clause": "4.3.4",
       "status": "已核对",
-      "topic": "碳纤维复合材抗拉强度设计值（表4.3.4-1）"
+      "topic": "碳纤维复合材抗拉强度设计值（表4.3.4-1）",
+      "version": "2013"
     },
     "cfrp.4.3.5": {
       "code": "GB 50367-2013",
       "clause": "4.3.5",
       "status": "已核对",
-      "topic": "碳纤维复合材弹性模量及拉应变设计值（表4.3.5）"
+      "topic": "碳纤维复合材弹性模量及拉应变设计值（表4.3.5）",
+      "version": "2013"
     },
     "gb55021.1.0.3": {
       "code": "GB 55021-2021",
       "clause": "1.0.3",
       "status": "已核对",
-      "topic": "先检测、鉴定，后加固设计、施工与验收"
+      "topic": "先检测、鉴定，后加固设计、施工与验收",
+      "version": "2021"
     },
     "gb55021.2.0.2": {
       "code": "GB 55021-2021",
       "clause": "2.0.2",
       "status": "已核对",
-      "topic": "应进行鉴定的七种情形"
+      "topic": "应进行鉴定的七种情形",
+      "version": "2021"
     },
     "gb55021.2.0.3": {
       "code": "GB 55021-2021",
       "clause": "2.0.3",
       "status": "已核对",
-      "topic": "应进行加固的情形"
+      "topic": "应进行加固的情形",
+      "version": "2021"
     },
     "gb55021.2.0.4": {
       "code": "GB 55021-2021",
       "clause": "2.0.4",
       "status": "已核对",
-      "topic": "鉴定应同时进行安全性鉴定和抗震鉴定"
+      "topic": "鉴定应同时进行安全性鉴定和抗震鉴定",
+      "version": "2021"
     },
     "gb55021.2.0.6": {
       "code": "GB 55021-2021",
       "clause": "2.0.6",
       "status": "已核对",
-      "topic": "加固必须按程序设计，鉴定报告不得直接用于施工"
+      "topic": "加固必须按程序设计，鉴定报告不得直接用于施工",
+      "version": "2021"
     },
     "gb55021.2.0.7": {
       "code": "GB 55021-2021",
       "clause": "2.0.7",
       "status": "已核对",
-      "topic": "加固施工必须进行质量检验和竣工验收"
+      "topic": "加固施工必须进行质量检验和竣工验收",
+      "version": "2021"
     },
     "gb55021.6.1.2": {
       "code": "GB 55021-2021",
       "clause": "6.1.2",
       "status": "已核对",
-      "topic": "加固设计应明确用途、使用环境与设计工作年限"
+      "topic": "加固设计应明确用途、使用环境与设计工作年限",
+      "version": "2021"
     },
     "gb55021.6.1.5": {
       "code": "GB 55021-2021",
       "clause": "6.1.5",
       "status": "已核对",
-      "topic": "加固前应卸除或部分卸除作用在结构上的荷载"
+      "topic": "加固前应卸除或部分卸除作用在结构上的荷载",
+      "version": "2021"
     },
     "gb55021.6.1.8": {
       "code": "GB 55021-2021",
       "clause": "6.1.8",
       "status": "已核对",
-      "topic": "被加固构件混凝土强度与正拉粘结强度下限"
+      "topic": "被加固构件混凝土强度与正拉粘结强度下限",
+      "version": "2021"
     },
     "gb55021.6.1.9": {
       "code": "GB 55021-2021",
       "clause": "6.1.9",
       "status": "已核对",
-      "topic": "结构胶粘结加固应验算受弯与受剪承载力"
+      "topic": "结构胶粘结加固应验算受弯与受剪承载力",
+      "version": "2021"
     },
     "gb55021.6.2.3": {
       "code": "GB 55021-2021",
       "clause": "6.2.3",
       "status": "已核对",
-      "topic": "植筋与锚栓的钢材构造要求"
+      "topic": "植筋与锚栓的钢材构造要求",
+      "version": "2021"
     },
     "gb55021.B.0.2": {
       "code": "GB 55021-2021",
       "clause": "B.0.2",
       "status": "已核对",
-      "topic": "结构胶粘剂钢对钢拉伸抗剪强度标准值（表B.0.2）"
+      "topic": "结构胶粘剂钢对钢拉伸抗剪强度标准值（表B.0.2）",
+      "version": "2021"
     }
   },
   "constants": {

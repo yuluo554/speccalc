@@ -603,8 +603,26 @@ class _EvalContext:
         if exponent.dimension not in ("ratio", "count"):
             raise _ContractError(path, "pow 指数必须无量纲")
         power = exponent.value
+        if abs(power - 0.5) <= 1e-9:
+            if base.value < 0:
+                raise _DomainError("pow(x,0.5) 的底数不得为负")
+            vector = (_dim_vector(base.dimension)[0] * 0.5,
+                      _dim_vector(base.dimension)[1] * 0.5)
+            if vector != (0, 0):
+                if (abs(vector[0] - round(vector[0])) > 1e-9
+                        or abs(vector[1] - round(vector[1])) > 1e-9):
+                    raise _DomainError("pow(x,0.5) 结果量纲不在支持表内：%s"
+                                       % base.dimension)
+                dimension = _vector_dimension(vector)
+                if dimension is None:
+                    raise _DomainError("pow(x,0.5) 结果量纲不在支持表内：%s"
+                                       % base.dimension)
+                unit = _canonical_unit(dimension)
+            else:
+                dimension, unit = "ratio", "-"
+            return _Q(math.sqrt(base.value), unit, dimension)
         if abs(power - round(power)) > 1e-9:
-            raise _ContractError(path, "pow 指数必须为整数：%r" % (power,))
+            raise _ContractError(path, "pow 指数必须为整数或 0.5：%r" % (power,))
         power = int(round(power))
         vector = (_dim_vector(base.dimension)[0] * power,
                   _dim_vector(base.dimension)[1] * power)
@@ -737,6 +755,15 @@ def _const_steel(data):
             "N/mm2", "stress")
 
 
+def _const_eps_cu(data):
+    return (float((data.get("constants") or {})["eps_cu"]), "-", "ratio")
+
+
+def _const_capacity_increase_max(data):
+    return (float((data.get("constants") or {})["capacity_increase_max"]),
+            "-", "ratio")
+
+
 _CONST_RESOLVERS = {
     ("k", "JGJ130-5.2.8"): _const_k,
     ("A", "JGJ130-B.0.1"): _const_section("A", "A_mm2"),
@@ -744,6 +771,9 @@ _CONST_RESOLVERS = {
     ("γG", "JGJ130-5.1.2"): _const_partial("永久荷载"),
     ("γQ", "JGJ130-5.1.2"): _const_partial("可变荷载"),
     ("f", "JGJ130-5.1.6"): _const_steel,
+    ("eps_cu", "GB50367-10.2.3-eps_cu"): _const_eps_cu,
+    ("capacity_increase_max", "GB50367-10.2.10-limit"):
+        _const_capacity_increase_max,
 }
 
 
@@ -1803,6 +1833,16 @@ def _scenario_gate(case: Mapping, book: Mapping, lines: Sequence[Mapping],
         governing = line.get("governing") if isinstance(line.get("governing"), Mapping) else {}
         scenario_id = governing.get("scenario_id")
         if scenario_id not in active:
+            structural_fail = True
+            mismatches.append({
+                "scenario_id": _safe_section(scenario_id),
+                "expected": "declared_active_scenario",
+                "observed": str(scenario_id),
+            })
+            reasons.append(_reason(
+                "governing_mismatch", _safe_line_key(line.get("line_key")),
+                "行 governing.scenario_id 不是 case 的 active 工况：%r"
+                % (scenario_id,)))
             continue
         scenario_lines.setdefault(scenario_id, []).append(line)
 
@@ -1834,6 +1874,23 @@ def _scenario_gate(case: Mapping, book: Mapping, lines: Sequence[Mapping],
         best_ratio, best_line = sorted(
             ratios, key=lambda item: (-item[0], item[1]))[0]
         max_by_scenario[scenario_id] = (best_ratio, best_line)
+        for line in candidates:
+            governing = (line.get("governing")
+                         if isinstance(line.get("governing"), Mapping) else {})
+            line_key = str(line.get("line_key"))
+            should_govern = line_key == best_line
+            if bool(governing.get("is_governing")) != should_govern:
+                structural_fail = True
+                mismatches.append({
+                    "scenario_id": scenario_id,
+                    "expected": "is_governing=%s" % should_govern,
+                    "observed": "is_governing=%s"
+                                % bool(governing.get("is_governing")),
+                })
+                reasons.append(_reason(
+                    "governing_mismatch", _safe_line_key(line_key),
+                    "行 governing.is_governing 与控制行不一致（控制行 %s）"
+                    % best_line))
         row = by_id.get(scenario_id) or {}
         if not _within(_as_float(row.get("max_ratio")), best_ratio):
             mismatches.append({

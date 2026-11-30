@@ -36,9 +36,33 @@ CASE_SCHEMA_VERSION = "speccalc.r2.case/1"
 BOOK_SCHEMA_VERSION = "speccalc.r2.book/1"
 
 SUPPORTED_SLUG = "formwork-scaffold"
+SUPPORTED_SLUGS = ("formwork-scaffold", "member-strengthening")
 SUPPORTED_SECTION = "M-1"
 SUPPORTED_SCENARIO = "C1"
 SUPPORTED_MODULES = ("M-1",)
+
+MEMBER_PARAM_ALIASES = {
+    "b": "b_width",
+    "h": "h_depth",
+    "fc": "fc_design",
+    "As": "as_rebar",
+    "fy": "fy_rebar",
+    "Afe": "afe_cfrp",
+    "Ecf": "ecf_cfrp",
+    "M0": "m0_preload",
+    "M": "m_design",
+    "ff": "ff_cfrp",
+    "ef": "ef_cfrp",
+    "as": "as_cover",
+    "xi_b": "xi_b",
+    "Es": "es_rebar",
+}
+MEMBER_REQUIRED_PARAMS = tuple(MEMBER_PARAM_ALIASES.values())
+MEMBER_SECTIONS = {
+    "CF-1": "check",
+    "CF-2": "narrative",
+}
+MEMBER_MODULE = "cfrp_beam_flexure"
 
 DIMENSIONS = (
     "length", "area", "force", "stress", "moment",
@@ -172,9 +196,9 @@ def validate_case(case: Any) -> None:
     _validate_case_id(case.get("case_id"), "case.case_id")
 
     discipline = case.get("discipline")
-    if discipline != SUPPORTED_SLUG:
+    if discipline not in SUPPORTED_SLUGS:
         _fail("本切片只支持 discipline=%s，得到 %r"
-              % (SUPPORTED_SLUG, discipline))
+              % ("/".join(SUPPORTED_SLUGS), discipline))
     module = _require_mapping(case.get("module"), "case.module")
     if module.get("slug") != discipline:
         _fail("case.module.slug 必须等于 discipline")
@@ -268,24 +292,51 @@ def validate_case(case: Any) -> None:
                       % (param_id, value))
         param_by_id[param_id] = param
 
-    missing = [name for name in M1_REQUIRED_PARAMS if name not in param_by_id]
+    required = (M1_REQUIRED_PARAMS if discipline == "formwork-scaffold"
+                else MEMBER_REQUIRED_PARAMS)
+    missing = [name for name in required if name not in param_by_id]
     if missing:
-        _fail("M-1 缺少参数：%s" % ", ".join(missing))
+        _fail("%s 缺少参数：%s"
+              % ("M-1" if discipline == "formwork-scaffold" else discipline,
+                 ", ".join(missing)))
 
     sections = _require_list(case.get("sections"), "case.sections")
-    if len(sections) != 1:
-        _fail("本切片只支持 1 个章节（M-1），得到 %d 个" % len(sections))
-    section = _require_mapping(sections[0], "sections[0]")
-    section_id = section.get("section_id")
-    if not isinstance(section_id, str) or not SECTION_RE.match(section_id):
-        _fail("sections[0].section_id 非法：%r" % (section_id,))
-    if section_id != SUPPORTED_SECTION:
-        _fail("本切片只支持章节 %s，得到 %r"
-              % (SUPPORTED_SECTION, section_id))
-    if section.get("kind") != "check":
-        _fail("M-1 章节 kind 必须为 check")
-    if not isinstance(section.get("title"), str) or not section["title"].strip():
-        _fail("sections[0].title 不得为空")
+    if discipline == "formwork-scaffold":
+        if len(sections) != 1:
+            _fail("本切片只支持 1 个章节（M-1），得到 %d 个" % len(sections))
+        section = _require_mapping(sections[0], "sections[0]")
+        section_id = section.get("section_id")
+        if not isinstance(section_id, str) or not SECTION_RE.match(section_id):
+            _fail("sections[0].section_id 非法：%r" % (section_id,))
+        if section_id != SUPPORTED_SECTION:
+            _fail("本切片只支持章节 %s，得到 %r"
+                  % (SUPPORTED_SECTION, section_id))
+        if section.get("kind") != "check":
+            _fail("M-1 章节 kind 必须为 check")
+        if not isinstance(section.get("title"), str) or not section["title"].strip():
+            _fail("sections[0].title 不得为空")
+    else:
+        if len(sections) != len(MEMBER_SECTIONS):
+            _fail("member-strengthening 必须恰有 %d 个章节（CF-1/CF-2），得到 %d 个"
+                  % (len(MEMBER_SECTIONS), len(sections)))
+        seen_sections = set()
+        for index, section in enumerate(sections):
+            section = _require_mapping(section, "sections[%d]" % index)
+            section_id = section.get("section_id")
+            if not isinstance(section_id, str) or not SECTION_RE.match(section_id):
+                _fail("sections[%d].section_id 非法：%r" % (index, section_id))
+            if section_id not in MEMBER_SECTIONS:
+                _fail("本切片只支持章节 CF-1/CF-2，得到 %r" % (section_id,))
+            if section_id in seen_sections:
+                _fail("sections.section_id 重复：%s" % section_id)
+            seen_sections.add(section_id)
+            if section.get("kind") != MEMBER_SECTIONS[section_id]:
+                _fail("章节 %s kind 必须为 %s"
+                      % (section_id, MEMBER_SECTIONS[section_id]))
+            if not isinstance(section.get("title"), str) or not section["title"].strip():
+                _fail("sections[%d].title 不得为空" % index)
+        if seen_sections != set(MEMBER_SECTIONS):
+            _fail("member-strengthening 章节必须为 CF-1 与 CF-2")
 
     scenarios = _require_list(case.get("scenarios"), "case.scenarios")
     if len(scenarios) != 1:
@@ -344,7 +395,14 @@ def case_from_card(card_payload: Any, *, case_id: Optional[str] = None,
                    module: str = SUPPORTED_SLUG,
                    module_version: Optional[str] = None,
                    source_label: str = "calc-example.json") -> dict:
-    """把 M-1 参数卡（m 制）转成 SI-mm-kN 的 calculation-case。"""
+    """把参数卡转成 SI-mm-kN 的 calculation-case（M-1 / CFRP 两种剖面）。"""
+    if module == "member-strengthening":
+        return _case_from_card_member(
+            card_payload, case_id=case_id, module_version=module_version,
+            source_label=source_label)
+    if module != SUPPORTED_SLUG:
+        _fail("本切片只支持 module=%s，得到 %r"
+              % ("/".join(SUPPORTED_SLUGS), module))
     payload = _require_mapping(card_payload, "输入参数卡")
     if payload.get("mode") != "calc":
         _fail("本切片只支持 mode=calc，得到 %r" % (payload.get("mode"),))
@@ -468,6 +526,130 @@ def case_from_card(card_payload: Any, *, case_id: Optional[str] = None,
     }
 
 
+def _case_from_card_member(card_payload: Any, *, case_id: Optional[str],
+                           module_version: Optional[str],
+                           source_label: str) -> dict:
+    """把 ``cfrp_beam_flexure`` 参数卡（样本已是 SI-mm-kN）转成 case。"""
+    payload = _require_mapping(card_payload, "输入参数卡")
+    if payload.get("mode") != "calc":
+        _fail("member-strengthening 只支持 mode=calc，得到 %r"
+              % (payload.get("mode"),))
+    calc = _require_mapping(payload.get("calc"), "输入参数卡.calc")
+    module_id = calc.get("module") or "auto"
+    if module_id not in ("auto", MEMBER_MODULE):
+        _fail("本切片只支持 calc.module=%s，得到 %r"
+              % (MEMBER_MODULE, module_id))
+    raw_params = _require_mapping(calc.get("params"), "输入参数卡.calc.params")
+    extra = sorted(set(raw_params) - set(MEMBER_PARAM_ALIASES))
+    if extra:
+        _fail("member-strengthening 参数卡含本切片未支持字段：%s"
+              % ", ".join(extra))
+    missing = [name for name in MEMBER_PARAM_ALIASES
+               if name not in raw_params]
+    if missing:
+        _fail("member-strengthening 参数卡缺少：%s" % ", ".join(missing))
+
+    if module_version is None:
+        module_version = get("member-strengthening").version
+    if not SEMVER_RE.match(str(module_version)):
+        _fail("module_version 必须是 semver：%r" % (module_version,))
+    if case_id is None:
+        case_id = payload.get("case_id")
+    case_id = _validate_case_id(case_id, "case.case_id")
+    label = _source_label(source_label)
+
+    specs = {
+        "b": ("b", "length", "mm"),
+        "h": ("h", "length", "mm"),
+        "fc": ("fc0", "stress", "N/mm2"),
+        "As": ("As0", "area", "mm2"),
+        "fy": ("fy0", "stress", "N/mm2"),
+        "Afe": ("Afe", "area", "mm2"),
+        "Ecf": ("Ecf", "stress", "N/mm2"),
+        "M0": ("M0k", "moment", "kN.m"),
+        "M": ("M", "moment", "kN.m"),
+        "ff": ("ff", "stress", "N/mm2"),
+        "ef": ("εf", "ratio", "-"),
+        "as": ("as", "length", "mm"),
+        "xi_b": ("ξb", "ratio", "-"),
+        "Es": ("Es", "stress", "N/mm2"),
+    }
+    params = []
+    for source_id, case_param_id in MEMBER_PARAM_ALIASES.items():
+        symbol, dimension, unit = specs[source_id]
+        number = _finite_number(raw_params[source_id],
+                                "calc.params.%s" % source_id)
+        if dimension == "length":
+            note = ("%s#calc.params.%s=%s mm（样本按 SI-mm-kN 提供；"
+                    "长度单位 mm，m→mm 无需换算）"
+                    % (label, source_id, number))
+        else:
+            note = ("%s#calc.params.%s=%s %s（样本按 SI-mm-kN 提供）"
+                    % (label, source_id, number, unit))
+        params.append({
+            "id": case_param_id, "type": "quantity", "symbol": symbol,
+            "value": number, "unit": unit, "dimension": dimension,
+            "source": {"kind": "input", "ref": note},
+        })
+
+    return {
+        "schema_version": CASE_SCHEMA_VERSION,
+        "case_id": case_id,
+        "title": "CFRP 受弯加固（%s）· %s" % (MEMBER_MODULE, case_id),
+        "provenance": {
+            "synthetic": True,
+            "notice": "自编算例/手工计算书，非真实工程，仅作 R2.2 契约示例",
+            "derived_from": label,
+        },
+        "discipline": "member-strengthening",
+        "module": {"slug": "member-strengthening",
+                   "version": module_version},
+        "standard_versions": [
+            {
+                "code": "GB 50367-2013",
+                "version": "2013",
+                "edition_date": "2013",
+                "source_ref": "gb50367-2013.json#GB50367-2013-10.2.3"
+                              "（checked_date=2026-10-05）",
+            }
+        ],
+        "units": {
+            "system": "SI-mm-kN",
+            "dimension_units": dict(DIMENSION_UNITS),
+            "compare_epsilon": 1e-9,
+        },
+        "precision": {
+            "rounding": "half_up",
+            "dimension_decimals": {
+                "length": 1, "area": 1, "force": 4, "stress": 3,
+                "moment": 2, "line_load": 4, "surface_load": 4,
+                "ratio": 4, "count": 0,
+            },
+            "display_only": True,
+        },
+        "params": params,
+        "sections": [
+            {
+                "section_id": "CF-1",
+                "title": "CFRP 受弯承载力判定",
+                "kind": "check",
+            },
+            {
+                "section_id": "CF-2",
+                "title": "二次受力滞后应变说明",
+                "kind": "narrative",
+            },
+        ],
+        "scenarios": [
+            {
+                "scenario_id": SUPPORTED_SCENARIO,
+                "label": "一次受力（M0=0）正向工况",
+                "active": True,
+            }
+        ],
+    }
+
+
 def write_case(case: Mapping, out_path: str) -> Path:
     path = Path(out_path)
     if path.exists() and path.is_dir():
@@ -583,7 +765,10 @@ def _collect_param_ids(node: Any, output: set) -> None:
             _collect_param_ids(item, output)
 
 
-def _line_from_book_line(book_line: Mapping, case: Mapping) -> dict:
+def _line_from_book_line(book_line: Mapping, case: Mapping, *,
+                         allowed_sections: Sequence[str],
+                         scenario_id: str,
+                         is_governing: bool = False) -> dict:
     basis_payload = _require_mapping(book_line.get("basis"), "book_line.basis")
     for field in ("code", "clause", "version", "text"):
         if not isinstance(basis_payload.get(field), str) or not basis_payload[field].strip():
@@ -597,8 +782,9 @@ def _line_from_book_line(book_line: Mapping, case: Mapping) -> dict:
 
     section_id = book_line.get("section_id")
     item_id = book_line.get("item_id")
-    if section_id != SUPPORTED_SECTION:
-        raise ContractError("book_line.section_id 非本切片支持：%r" % (section_id,))
+    if section_id not in allowed_sections:
+        raise ContractError("book_line.section_id 非本切片支持：%r"
+                            % (section_id,))
     if not isinstance(item_id, str) or not PARAM_ID_RE.match(item_id):
         raise ContractError("book_line.item_id 非法：%r" % (item_id,))
 
@@ -607,9 +793,13 @@ def _line_from_book_line(book_line: Mapping, case: Mapping) -> dict:
     if not line_key.strip():
         raise ContractError("line_key 为空")
 
+    kind = book_line.get("kind")
+    if kind not in ("numeric", "check", "narrative"):
+        raise ContractError("book_line.kind 非法：%r" % (kind,))
+
     param_by_id = _param_by_id(case)
     inputs = book_line.get("inputs")
-    if not isinstance(inputs, list) or not inputs:
+    if not isinstance(inputs, list) or (not inputs and kind != "narrative"):
         raise ContractError("book_line.inputs 为空")
     for input_entry in inputs:
         input_entry = _require_mapping(input_entry, "book_line.inputs[]")
@@ -624,10 +814,11 @@ def _line_from_book_line(book_line: Mapping, case: Mapping) -> dict:
                                 % param["id"])
 
     formula = _require_mapping(book_line.get("formula"), "book_line.formula")
-    if "ir" not in formula:
+    if kind in ("numeric", "check") and "ir" not in formula:
         raise ContractError("book_line.formula 缺 ir")
     referenced = set()
-    _collect_param_ids(formula["ir"], referenced)
+    if "ir" in formula:
+        _collect_param_ids(formula["ir"], referenced)
     for intermediate in book_line.get("intermediates") or []:
         if isinstance(intermediate, Mapping):
             _collect_param_ids(intermediate.get("expr"), referenced)
@@ -639,39 +830,44 @@ def _line_from_book_line(book_line: Mapping, case: Mapping) -> dict:
     if unknown:
         raise ContractError("book_line 引用未知参数：%s" % ", ".join(unknown))
 
-    result = _require_mapping(book_line.get("result"), "book_line.result")
-    decimals = case["precision"]["dimension_decimals"].get(
-        result.get("dimension"), 0)
     line = {
         "line_key": line_key,
         "section_id": section_id,
         "item_id": item_id,
         "title": book_line.get("title") or item_id,
-        "kind": book_line.get("kind"),
+        "kind": kind,
         "basis": dict(basis_payload),
         "inputs": [dict(item) for item in inputs],
         "formula": dict(formula),
         "intermediates": [dict(item) for item in book_line.get("intermediates") or []],
-        "result": {
+    }
+    if kind in ("numeric", "check"):
+        result = _require_mapping(book_line.get("result"), "book_line.result")
+        decimals = case["precision"]["dimension_decimals"].get(
+            result.get("dimension"), 0)
+        line["result"] = {
             "value": result["value"],
             "unit": result["unit"],
             "dimension": result["dimension"],
             "decimals": int(decimals),
-        },
-        "limit": dict(_require_mapping(book_line.get("limit"), "book_line.limit")),
-        "ratio": _finite_number(book_line.get("ratio"), "book_line.ratio"),
-        "verdict": book_line.get("verdict"),
-        "depends_on": list(book_line.get("depends_on") or []),
-        "governing": {
-            "scenario_id": SUPPORTED_SCENARIO,
-            "is_governing": True,
-        },
-        "clause_refs": list(book_line.get("clause_refs") or []),
+        }
+    if kind == "check":
+        line["limit"] = dict(_require_mapping(book_line.get("limit"),
+                                              "book_line.limit"))
+        line["ratio"] = _finite_number(book_line.get("ratio"), "book_line.ratio")
+    if kind == "narrative":
+        for field in ("result", "limit", "ratio"):
+            if field in book_line:
+                raise ContractError("book_line narrative 行不得带 %s" % field)
+    line["verdict"] = book_line.get("verdict")
+    line["depends_on"] = list(book_line.get("depends_on") or [])
+    line["governing"] = {
+        "scenario_id": scenario_id,
+        "is_governing": bool(is_governing),
     }
+    line["clause_refs"] = list(book_line.get("clause_refs") or [])
     if book_line.get("warnings"):
         line["warnings"] = list(book_line["warnings"])
-    if line["kind"] not in ("numeric", "check", "narrative"):
-        raise ContractError("book_line.kind 非法：%r" % (line["kind"],))
     if line["verdict"] not in ("ok", "rejected", "blocked"):
         raise ContractError("book_line.verdict 非法：%r" % (line["verdict"],))
     return line
@@ -774,6 +970,110 @@ def _assemble_book(case: Mapping, line: dict, clause_reviews: Sequence[Mapping])
     return book
 
 
+def _assemble_book_multi(case: Mapping, lines: Sequence[dict],
+                         clause_reviews: Sequence[Mapping]) -> dict:
+    summary = {
+        "lines_total": len(lines),
+        "numeric": 0,
+        "check": 0,
+        "narrative": 0,
+        "ok": 0,
+        "rejected": 0,
+        "blocked": 0,
+    }
+    for line in lines:
+        summary[line["kind"]] += 1
+        summary[line["verdict"]] += 1
+
+    scenario_rows = []
+    controls = {}
+    for scenario in case["scenarios"]:
+        scenario_id = scenario["scenario_id"]
+        candidates = [line for line in lines
+                      if line["governing"]["scenario_id"] == scenario_id]
+        if not candidates:
+            raise ContractError("工况 %s 没有任何计算行" % scenario_id)
+        ratio_lines = [line for line in candidates if "ratio" in line]
+        if not ratio_lines:
+            raise ContractError("工况 %s 无可比越限比" % scenario_id)
+        controlling = sorted(ratio_lines,
+                             key=lambda item: (-float(item["ratio"]),
+                                               item["line_key"]))[0]
+        controls[scenario_id] = controlling["line_key"]
+        for line in candidates:
+            line["governing"]["is_governing"] = (
+                line["line_key"] == controlling["line_key"])
+        max_ratio = float(controlling["ratio"])
+        scenario_rows.append({
+            "scenario_id": scenario_id,
+            "label": scenario["label"],
+            "active": True,
+            "governing": False,
+            "controlling_line_key": controlling["line_key"],
+            "max_ratio": max_ratio,
+            "verdict": "ok" if max_ratio <= 1.0 else "rejected",
+        })
+    if scenario_rows:
+        top = sorted(scenario_rows,
+                     key=lambda row: (-float(row["max_ratio"]),
+                                      row["scenario_id"]))[0]
+        top["governing"] = True
+
+    line_by_section = {}
+    for line in lines:
+        line_by_section.setdefault(line["section_id"], []).append(line)
+    sections = []
+    for section in case["sections"]:
+        section_id = section["section_id"]
+        sections.append({
+            "section_id": section_id,
+            "title": section["title"],
+            "kind": section["kind"],
+            "line_keys": [line["line_key"] for line in
+                          line_by_section.get(section_id, [])],
+        })
+    orphans = sorted(set(line_by_section) - {section["section_id"]
+                                             for section in sections})
+    if orphans:
+        raise ContractError("行章节不在 case.sections：%s" % ", ".join(orphans))
+
+    status = "failed" if (summary["rejected"] or summary["blocked"]) else "computed"
+    book = {
+        "schema_version": BOOK_SCHEMA_VERSION,
+        "book_id": "book:%s" % case["case_id"],
+        "case_ref": {
+            "case_id": case["case_id"],
+            "case_content_hash": case_content_hash(case),
+        },
+        "module": dict(case["module"]),
+        "standard_versions": _standard_versions(case, clause_reviews),
+        "precision": {
+            "rounding": case["precision"]["rounding"],
+            "dimension_decimals": dict(case["precision"]["dimension_decimals"]),
+            "compare_epsilon": case["units"]["compare_epsilon"],
+            "display_only": True,
+        },
+        "sections": sections,
+        "lines": list(lines),
+        "scenarios": scenario_rows,
+        "summary": summary,
+        "integrity": {
+            "algorithm": "sha256",
+            "canonicalization": "utf8-json-sorted-keys-no-whitespace",
+            "book_hash": "",
+            "line_hashes": [
+                {"line_key": line["line_key"], "sha256": line_hash(line)}
+                for line in lines
+            ],
+            "scope": "tamper_detection_only",
+        },
+        "status": status,
+        "refusals": [],
+    }
+    book["integrity"]["book_hash"] = book_hash(book)
+    return book
+
+
 def _staging_path(out_dir: str, case_id: str) -> Path:
     out = Path(out_dir)
     if out.exists() and not out.is_dir():
@@ -799,15 +1099,8 @@ def _write_json_atomic(path: Path, payload: Mapping) -> None:
                 pass
 
 
-def build_book(case_path: str, out_dir: str,
-               basis_path: Optional[str] = None) -> BuildResult:
-    case = load_case(case_path)
-    pack = get(case["module"]["slug"])
-    if pack.version != case["module"]["version"]:
-        raise ContractError(
-            "case 钉死器官版本 %s，已安装 %s；不得静默换算法"
-            % (case["module"]["version"], pack.version))
-
+def _build_book_formwork(case: Mapping, pack, out_dir: str,
+                         basis_path: Optional[str]) -> BuildResult:
     basis = Basis.from_json(basis_path) if basis_path else _default_basis(pack)
     card = _card_from_case(case)
     param_views = _book_params(case)
@@ -840,7 +1133,9 @@ def build_book(case_path: str, out_dir: str,
     if not isinstance(discovered, list) or not discovered:
         raise ContractError("book_line.clause_reviews 为空")
     try:
-        line = _line_from_book_line(book_line, case)
+        line = _line_from_book_line(
+            book_line, case, allowed_sections=(SUPPORTED_SECTION,),
+            scenario_id=SUPPORTED_SCENARIO, is_governing=True)
         book = _assemble_book(case, line, discovered)
     except BookDeliveryFailed as exc:
         return BuildResult(EXIT_BLOCKED, None, None, str(exc))
@@ -851,6 +1146,77 @@ def build_book(case_path: str, out_dir: str,
     message = ("M-1 计算行 %s；book status=%s；仅暂存，未发布"
                % (line["verdict"], book["status"]))
     return BuildResult(code, book, staged, message)
+
+
+def _build_book_member(case: Mapping, pack, out_dir: str,
+                       basis_path: Optional[str]) -> BuildResult:
+    basis = Basis.from_json(basis_path) if basis_path else _default_basis(pack)
+    case_params = _param_by_id(case)
+    params = {source_id: case_params[case_param_id]["value"]
+              for source_id, case_param_id in MEMBER_PARAM_ALIASES.items()}
+    subject = {
+        "mode": "calc",
+        "case_id": case["case_id"],
+        "calc": {
+            "module": MEMBER_MODULE,
+            "params": params,
+            "book_params": _book_params(case),
+        },
+    }
+    records = tuple(pack.evaluate(subject, basis))
+    if len(records) != 4:
+        raise ContractError("book build 期望 4 条 CFRP 记录，得到 %d 条"
+                            % len(records))
+    lines = []
+    reviews = []
+    for record in records:
+        book_line = record.evidence.get("book_line")
+        if not isinstance(book_line, Mapping):
+            raise ContractError("器官未提供 book_line（module=%s）"
+                                % case["module"]["slug"])
+        expected_verdict = "ok" if record.verdict == "ok" else "rejected"
+        if book_line.get("verdict") != expected_verdict:
+            raise ContractError("book_line.verdict 与器官记录不一致：%s"
+                                % record.item_id)
+        if book_line.get("verdict") == "blocked":
+            return BuildResult(EXIT_BLOCKED, None, None,
+                               "计算行 blocked，本切片不写半本")
+        discovered = book_line.get("clause_reviews")
+        if not isinstance(discovered, list) or not discovered:
+            raise ContractError("book_line.clause_reviews 为空：%s"
+                                % record.item_id)
+        line = _line_from_book_line(
+            book_line, case, allowed_sections=tuple(MEMBER_SECTIONS),
+            scenario_id=SUPPORTED_SCENARIO)
+        lines.append(line)
+        reviews.extend(discovered)
+    book = _assemble_book_multi(case, lines, reviews)
+    staged = _staging_path(out_dir, case["case_id"])
+    _write_json_atomic(staged, book)
+    code = EXIT_BLOCKED if (book["summary"]["rejected"]
+                            or book["summary"]["blocked"]) else EXIT_OK
+    message = ("CFRP 计算行 %d 条（ok=%d/rejected=%d）；book status=%s；仅暂存，未发布"
+               % (len(lines), book["summary"]["ok"],
+                  book["summary"]["rejected"], book["status"]))
+    return BuildResult(code, book, staged, message)
+
+
+def build_book(case_path: str, out_dir: str,
+               basis_path: Optional[str] = None) -> BuildResult:
+    case = load_case(case_path)
+    pack = get(case["module"]["slug"])
+    if pack.version != case["module"]["version"]:
+        raise ContractError(
+            "case 钉死器官版本 %s，已安装 %s；不得静默换算法"
+            % (case["module"]["version"], pack.version))
+
+    if case["module"]["slug"] == "formwork-scaffold":
+        return _build_book_formwork(case, pack, out_dir, basis_path)
+    if case["module"]["slug"] == "member-strengthening":
+        return _build_book_member(case, pack, out_dir, basis_path)
+    raise ContractError("本切片只支持 %s，得到 %r"
+                        % ("/".join(SUPPORTED_SLUGS),
+                           case["module"]["slug"]))
 
 
 __all__ = [

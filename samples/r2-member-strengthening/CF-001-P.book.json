@@ -1,0 +1,2028 @@
+{
+  "schema_version": "speccalc.r2.book/1",
+  "book_id": "book:CF-001-P",
+  "case_ref": {
+    "case_id": "CF-001-P",
+    "case_content_hash": "sha256:7a18b546cd438817230029f79642a102cc28ada88477502edbe939239ef6d8f9"
+  },
+  "module": {
+    "slug": "member-strengthening",
+    "version": "0.1.0"
+  },
+  "standard_versions": [
+    {
+      "code": "GB 50367-2013",
+      "version": "2013",
+      "clause_count": 6,
+      "verified_clause_count": 6
+    }
+  ],
+  "precision": {
+    "rounding": "half_up",
+    "dimension_decimals": {
+      "length": 1,
+      "area": 1,
+      "force": 4,
+      "stress": 3,
+      "moment": 2,
+      "line_load": 4,
+      "surface_load": 4,
+      "ratio": 4,
+      "count": 0
+    },
+    "compare_epsilon": 1e-09,
+    "display_only": true
+  },
+  "sections": [
+    {
+      "section_id": "CF-1",
+      "title": "CFRP 受弯承载力判定",
+      "kind": "check",
+      "line_keys": [
+        "CF-1.cfrp_flexure@GB 50367-2013:10.2.3",
+        "CF-1.cfrp_xi_limit@GB 50367-2013:10.2.2",
+        "CF-1.cfrp_capacity_increase@GB 50367-2013:10.2.10"
+      ]
+    },
+    {
+      "section_id": "CF-2",
+      "title": "二次受力滞后应变说明",
+      "kind": "narrative",
+      "line_keys": [
+        "CF-2.cfrp_secondary_strain@GB 50367-2013:10.2.8"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "line_key": "CF-1.cfrp_flexure@GB 50367-2013:10.2.3",
+      "section_id": "CF-1",
+      "item_id": "cfrp_flexure",
+      "title": "CFRP 布加固梁正截面受弯承载力",
+      "kind": "check",
+      "basis": {
+        "code": "GB 50367-2013",
+        "clause": "10.2.3",
+        "version": "2013",
+        "text": "正截面受弯承载力（式10.2.3-1~4）",
+        "review_status": "verified",
+        "review_ref": "gb50367-2013.json#GB50367-2013-10.2.3（status=已核对，checked_date=2026-10-05，channel=建标库(jianbiaoku.com)）",
+        "reviewed_on": "2026-10-05"
+      },
+      "inputs": [
+        {
+          "param_id": "b_width",
+          "symbol": "b",
+          "value": 250.0,
+          "unit": "mm",
+          "dimension": "length",
+          "source": "case"
+        },
+        {
+          "param_id": "h_depth",
+          "symbol": "h",
+          "value": 500.0,
+          "unit": "mm",
+          "dimension": "length",
+          "source": "case"
+        },
+        {
+          "param_id": "fc_design",
+          "symbol": "fc0",
+          "value": 14.3,
+          "unit": "N/mm2",
+          "dimension": "stress",
+          "source": "case"
+        },
+        {
+          "param_id": "as_rebar",
+          "symbol": "As0",
+          "value": 1520.0,
+          "unit": "mm2",
+          "dimension": "area",
+          "source": "case"
+        },
+        {
+          "param_id": "fy_rebar",
+          "symbol": "fy0",
+          "value": 360.0,
+          "unit": "N/mm2",
+          "dimension": "stress",
+          "source": "case"
+        },
+        {
+          "param_id": "afe_cfrp",
+          "symbol": "Afe",
+          "value": 101.0,
+          "unit": "mm2",
+          "dimension": "area",
+          "source": "case"
+        },
+        {
+          "param_id": "ecf_cfrp",
+          "symbol": "Ecf",
+          "value": 240000.0,
+          "unit": "N/mm2",
+          "dimension": "stress",
+          "source": "case"
+        },
+        {
+          "param_id": "m0_preload",
+          "symbol": "M0k",
+          "value": 0.0,
+          "unit": "kN.m",
+          "dimension": "moment",
+          "source": "case"
+        },
+        {
+          "param_id": "m_design",
+          "symbol": "M",
+          "value": 180.0,
+          "unit": "kN.m",
+          "dimension": "moment",
+          "source": "case"
+        },
+        {
+          "param_id": "ff_cfrp",
+          "symbol": "ff",
+          "value": 2300.0,
+          "unit": "N/mm2",
+          "dimension": "stress",
+          "source": "case"
+        },
+        {
+          "param_id": "ef_cfrp",
+          "symbol": "εf",
+          "value": 0.01,
+          "unit": "-",
+          "dimension": "ratio",
+          "source": "case"
+        },
+        {
+          "param_id": "as_cover",
+          "symbol": "as",
+          "value": 35.0,
+          "unit": "mm",
+          "dimension": "length",
+          "source": "case"
+        },
+        {
+          "param_id": "xi_b",
+          "symbol": "ξb",
+          "value": 0.518,
+          "unit": "-",
+          "dimension": "ratio",
+          "source": "case"
+        },
+        {
+          "param_id": "es_rebar",
+          "symbol": "Es",
+          "value": 200000.0,
+          "unit": "N/mm2",
+          "dimension": "stress",
+          "source": "case"
+        }
+      ],
+      "formula": {
+        "readable": "Mu = α1·fc0·b·x·(h−x/2) + f'y0·A's0·(h−a′) − fy0·As0·(h−h0)；x 由式(10.2.3-2/3)求解，ψf=(0.8εcu·h/x−εcu−εf0)/εf（本算例 εf0=0）",
+        "ir": {
+          "kind": "compare",
+          "comparator": ">=",
+          "lhs": {
+            "kind": "convert",
+            "value": {
+              "kind": "op",
+              "op": "-",
+              "args": [
+                {
+                  "kind": "op",
+                  "op": "*",
+                  "args": [
+                    {
+                      "kind": "intermediate",
+                      "id": "a_fc_b"
+                    },
+                    {
+                      "kind": "intermediate",
+                      "id": "x"
+                    },
+                    {
+                      "kind": "op",
+                      "op": "-",
+                      "args": [
+                        {
+                          "kind": "param",
+                          "param_id": "h_depth"
+                        },
+                        {
+                          "kind": "op",
+                          "op": "/",
+                          "args": [
+                            {
+                              "kind": "intermediate",
+                              "id": "x"
+                            },
+                            {
+                              "kind": "num",
+                              "value": 2.0,
+                              "unit": "-",
+                              "dimension": "count"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "op",
+                  "op": "*",
+                  "args": [
+                    {
+                      "kind": "param",
+                      "param_id": "fy_rebar"
+                    },
+                    {
+                      "kind": "param",
+                      "param_id": "as_rebar"
+                    },
+                    {
+                      "kind": "op",
+                      "op": "-",
+                      "args": [
+                        {
+                          "kind": "param",
+                          "param_id": "h_depth"
+                        },
+                        {
+                          "kind": "intermediate",
+                          "id": "h0"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "from_unit": "N.mm",
+            "to_unit": "kN.m",
+            "factor": 1e-06
+          },
+          "rhs": {
+            "kind": "param",
+            "param_id": "m_design"
+          }
+        }
+      },
+      "intermediates": [
+        {
+          "id": "h0",
+          "symbol": "h0",
+          "expr": {
+            "kind": "op",
+            "op": "-",
+            "args": [
+              {
+                "kind": "param",
+                "param_id": "h_depth"
+              },
+              {
+                "kind": "param",
+                "param_id": "as_cover"
+              }
+            ]
+          },
+          "value": 465.0,
+          "unit": "mm",
+          "dimension": "length"
+        },
+        {
+          "id": "a_fc_b",
+          "symbol": "α1·fc0·b",
+          "expr": {
+            "kind": "convert",
+            "value": {
+              "kind": "op",
+              "op": "*",
+              "args": [
+                {
+                  "kind": "num",
+                  "value": 1.0,
+                  "unit": "-",
+                  "dimension": "ratio"
+                },
+                {
+                  "kind": "param",
+                  "param_id": "fc_design"
+                },
+                {
+                  "kind": "param",
+                  "param_id": "b_width"
+                }
+              ]
+            },
+            "from_unit": "kN/m",
+            "to_unit": "N/mm",
+            "factor": 1.0
+          },
+          "value": 3575.0,
+          "unit": "N/mm",
+          "dimension": "line_load"
+        },
+        {
+          "id": "t_net",
+          "symbol": "fy0·As0",
+          "expr": {
+            "kind": "op",
+            "op": "-",
+            "args": [
+              {
+                "kind": "op",
+                "op": "*",
+                "args": [
+                  {
+                    "kind": "param",
+                    "param_id": "fy_rebar"
+                  },
+                  {
+                    "kind": "param",
+                    "param_id": "as_rebar"
+                  }
+                ]
+              },
+              {
+                "kind": "num",
+                "value": 0.0,
+                "unit": "N",
+                "dimension": "force"
+              }
+            ]
+          },
+          "value": 547200.0,
+          "unit": "N",
+          "dimension": "force"
+        },
+        {
+          "id": "k_coupling",
+          "symbol": "k",
+          "expr": {
+            "kind": "op",
+            "op": "/",
+            "args": [
+              {
+                "kind": "op",
+                "op": "*",
+                "args": [
+                  {
+                    "kind": "param",
+                    "param_id": "ff_cfrp"
+                  },
+                  {
+                    "kind": "param",
+                    "param_id": "afe_cfrp"
+                  }
+                ]
+              },
+              {
+                "kind": "param",
+                "param_id": "ef_cfrp"
+              }
+            ]
+          },
+          "value": 23230000.0,
+          "unit": "N",
+          "dimension": "force"
+        },
+        {
+          "id": "f_full",
+          "symbol": "ff·Afe",
+          "expr": {
+            "kind": "op",
+            "op": "*",
+            "args": [
+              {
+                "kind": "param",
+                "param_id": "ff_cfrp"
+              },
+              {
+                "kind": "param",
+                "param_id": "afe_cfrp"
+              }
+            ]
+          },
+          "value": 232300.0,
+          "unit": "N",
+          "dimension": "force"
+        },
+        {
+          "id": "b_coef",
+          "symbol": "b",
+          "expr": {
+            "kind": "op",
+            "op": "-",
+            "args": [
+              {
+                "kind": "intermediate",
+                "id": "t_net"
+              },
+              {
+                "kind": "op",
+                "op": "*",
+                "args": [
+                  {
+                    "kind": "intermediate",
+                    "id": "k_coupling"
+                  },
+                  {
+                    "kind": "op",
+                    "op": "+",
+                    "args": [
+                      {
+                        "kind": "const",
+                        "name": "eps_cu",
+                        "value": 0.0033,
+                        "unit": "-",
+                        "dimension": "ratio",
+                        "source_ref": "GB50367-10.2.3-eps_cu"
+                      },
+                      {
+                        "kind": "num",
+                        "value": 0.0,
+                        "unit": "-",
+                        "dimension": "ratio"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "value": 470541.0,
+          "unit": "N",
+          "dimension": "force"
+        },
+        {
+          "id": "c_coef",
+          "symbol": "c",
+          "expr": {
+            "kind": "op",
+            "op": "*",
+            "args": [
+              {
+                "kind": "num",
+                "value": 0.8,
+                "unit": "-",
+                "dimension": "ratio"
+              },
+              {
+                "kind": "intermediate",
+                "id": "k_coupling"
+              },
+              {
+                "kind": "const",
+                "name": "eps_cu",
+                "value": 0.0033,
+                "unit": "-",
+                "dimension": "ratio",
+                "source_ref": "GB50367-10.2.3-eps_cu"
+              },
+              {
+                "kind": "param",
+                "param_id": "h_depth"
+              }
+            ]
+          },
+          "value": 30663600.0,
+          "unit": "N.mm",
+          "dimension": "moment"
+        },
+        {
+          "id": "b_coef_scaled",
+          "symbol": "b/a",
+          "expr": {
+            "kind": "op",
+            "op": "/",
+            "args": [
+              {
+                "kind": "intermediate",
+                "id": "b_coef"
+              },
+              {
+                "kind": "intermediate",
+                "id": "a_fc_b"
+              }
+            ]
+          },
+          "value": 131.61986013986015,
+          "unit": "mm",
+          "dimension": "length"
+        },
+        {
+          "id": "c_coef_scaled",
+          "symbol": "c/a",
+          "expr": {
+            "kind": "op",
+            "op": "/",
+            "args": [
+              {
+                "kind": "intermediate",
+                "id": "c_coef"
+              },
+              {
+                "kind": "intermediate",
+                "id": "a_fc_b"
+              }
+            ]
+          },
+          "value": 8577.23076923077,
+          "unit": "mm2",
+          "dimension": "area"
+        },
+        {
+          "id": "disc",
+          "symbol": "Δ",
+          "expr": {
+            "kind": "op",
+            "op": "+",
+            "args": [
+              {
+                "kind": "op",
+                "op": "*",
+                "args": [
+                  {
+                    "kind": "intermediate",
+                    "id": "b_coef_scaled"
+                  },
+                  {
+                    "kind": "intermediate",
+                    "id": "b_coef_scaled"
+                  }
+                ]
+              },
+              {
+                "kind": "op",
+                "op": "*",
+                "args": [
+                  {
+                    "kind": "num",
+                    "value": 4.0,
+                    "unit": "-",
+                    "dimension": "count"
+                  },
+                  {
+                    "kind": "intermediate",
+                    "id": "c_coef_scaled"
+                  }
+                ]
+              }
+            ]
+          },
+          "value": 51632.71066015943,
+          "unit": "mm2",
+          "dimension": "area"
+        },
+        {
+          "id": "x_uncapped",
+          "symbol": "x",
+          "expr": {
+            "kind": "op",
+            "op": "/",
+            "args": [
+              {
+                "kind": "op",
+                "op": "+",
+                "args": [
+                  {
+                    "kind": "intermediate",
+                    "id": "b_coef_scaled"
+                  },
+                  {
+                    "kind": "op",
+                    "op": "pow",
+                    "args": [
+                      {
+                        "kind": "intermediate",
+                        "id": "disc"
+                      },
+                      {
+                        "kind": "num",
+                        "value": 0.5,
+                        "unit": "-",
+                        "dimension": "ratio"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "num",
+                "value": 2.0,
+                "unit": "-",
+                "dimension": "count"
+              }
+            ]
+          },
+          "value": 179.42409144534952,
+          "unit": "mm",
+          "dimension": "length"
+        },
+        {
+          "id": "eps_design",
+          "symbol": "εf_design",
+          "expr": {
+            "kind": "op",
+            "op": "/",
+            "args": [
+              {
+                "kind": "intermediate",
+                "id": "f_full"
+              },
+              {
+                "kind": "intermediate",
+                "id": "k_coupling"
+              }
+            ]
+          },
+          "value": 0.01,
+          "unit": "-",
+          "dimension": "ratio"
+        },
+        {
+          "id": "psi_raw",
+          "symbol": "ψf,raw",
+          "expr": {
+            "kind": "op",
+            "op": "/",
+            "args": [
+              {
+                "kind": "op",
+                "op": "-",
+                "args": [
+                  {
+                    "kind": "op",
+                    "op": "-",
+                    "args": [
+                      {
+                        "kind": "op",
+                        "op": "/",
+                        "args": [
+                          {
+                            "kind": "op",
+                            "op": "*",
+                            "args": [
+                              {
+                                "kind": "num",
+                                "value": 0.8,
+                                "unit": "-",
+                                "dimension": "ratio"
+                              },
+                              {
+                                "kind": "const",
+                                "name": "eps_cu",
+                                "value": 0.0033,
+                                "unit": "-",
+                                "dimension": "ratio",
+                                "source_ref": "GB50367-10.2.3-eps_cu"
+                              },
+                              {
+                                "kind": "param",
+                                "param_id": "h_depth"
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "intermediate",
+                            "id": "x_uncapped"
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "const",
+                        "name": "eps_cu",
+                        "value": 0.0033,
+                        "unit": "-",
+                        "dimension": "ratio",
+                        "source_ref": "GB50367-10.2.3-eps_cu"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "num",
+                    "value": 0.0,
+                    "unit": "-",
+                    "dimension": "ratio"
+                  }
+                ]
+              },
+              {
+                "kind": "intermediate",
+                "id": "eps_design"
+              }
+            ]
+          },
+          "value": 0.4056871584895591,
+          "unit": "-",
+          "dimension": "ratio"
+        },
+        {
+          "id": "x",
+          "symbol": "x",
+          "expr": {
+            "kind": "intermediate",
+            "id": "x_uncapped"
+          },
+          "value": 179.42409144534952,
+          "unit": "mm",
+          "dimension": "length"
+        },
+        {
+          "id": "psi_f",
+          "symbol": "ψf",
+          "expr": {
+            "kind": "intermediate",
+            "id": "psi_raw"
+          },
+          "value": 0.4056871584895591,
+          "unit": "-",
+          "dimension": "ratio"
+        },
+        {
+          "id": "mu",
+          "symbol": "Mu",
+          "expr": {
+            "kind": "op",
+            "op": "-",
+            "args": [
+              {
+                "kind": "op",
+                "op": "*",
+                "args": [
+                  {
+                    "kind": "intermediate",
+                    "id": "a_fc_b"
+                  },
+                  {
+                    "kind": "intermediate",
+                    "id": "x"
+                  },
+                  {
+                    "kind": "op",
+                    "op": "-",
+                    "args": [
+                      {
+                        "kind": "param",
+                        "param_id": "h_depth"
+                      },
+                      {
+                        "kind": "op",
+                        "op": "/",
+                        "args": [
+                          {
+                            "kind": "intermediate",
+                            "id": "x"
+                          },
+                          {
+                            "kind": "num",
+                            "value": 2.0,
+                            "unit": "-",
+                            "dimension": "count"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "op",
+                "op": "*",
+                "args": [
+                  {
+                    "kind": "param",
+                    "param_id": "fy_rebar"
+                  },
+                  {
+                    "kind": "param",
+                    "param_id": "as_rebar"
+                  },
+                  {
+                    "kind": "op",
+                    "op": "-",
+                    "args": [
+                      {
+                        "kind": "param",
+                        "param_id": "h_depth"
+                      },
+                      {
+                        "kind": "intermediate",
+                        "id": "h0"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "value": 244023567.75216916,
+          "unit": "N.mm",
+          "dimension": "moment"
+        }
+      ],
+      "result": {
+        "value": 244.02356775216916,
+        "unit": "kN.m",
+        "dimension": "moment",
+        "decimals": 2
+      },
+      "limit": {
+        "value": 180.0,
+        "unit": "kN.m",
+        "dimension": "moment",
+        "comparator": ">=",
+        "source": {
+          "kind": "clause",
+          "ref": "GB50367-2013-10.2.3"
+        }
+      },
+      "ratio": 0.7376336706248323,
+      "verdict": "ok",
+      "depends_on": [
+        "b_width",
+        "h_depth",
+        "fc_design",
+        "as_rebar",
+        "fy_rebar",
+        "afe_cfrp",
+        "ecf_cfrp",
+        "m0_preload",
+        "m_design",
+        "ff_cfrp",
+        "ef_cfrp",
+        "as_cover",
+        "xi_b",
+        "es_rebar"
+      ],
+      "governing": {
+        "scenario_id": "C1",
+        "is_governing": false
+      },
+      "clause_refs": [
+        "GB50367-2013-10.2.1",
+        "GB50367-2013-10.2.3",
+        "GB50367-2013-10.2.4",
+        "GB50367-2013-10.2.8"
+      ]
+    },
+    {
+      "line_key": "CF-1.cfrp_xi_limit@GB 50367-2013:10.2.2",
+      "section_id": "CF-1",
+      "item_id": "cfrp_xi_limit",
+      "title": "CFRP 加固后相对界限受压区高度校核",
+      "kind": "check",
+      "basis": {
+        "code": "GB 50367-2013",
+        "clause": "10.2.2",
+        "version": "2013",
+        "text": "相对界限受压区高度 ξb,f = 0.85ξb",
+        "review_status": "verified",
+        "review_ref": "gb50367-2013.json#GB50367-2013-10.2.2（status=已核对，checked_date=2026-10-05，channel=建标库(jianbiaoku.com)）",
+        "reviewed_on": "2026-10-05"
+      },
+      "inputs": [
+        {
+          "param_id": "b_width",
+          "symbol": "b",
+          "value": 250.0,
+          "unit": "mm",
+          "dimension": "length",
+          "source": "case"
+        },
+        {
+          "param_id": "h_depth",
+          "symbol": "h",
+          "value": 500.0,
+          "unit": "mm",
+          "dimension": "length",
+          "source": "case"
+        },
+        {
+          "param_id": "fc_design",
+          "symbol": "fc0",
+          "value": 14.3,
+          "unit": "N/mm2",
+          "dimension": "stress",
+          "source": "case"
+        },
+        {
+          "param_id": "as_rebar",
+          "symbol": "As0",
+          "value": 1520.0,
+          "unit": "mm2",
+          "dimension": "area",
+          "source": "case"
+        },
+        {
+          "param_id": "fy_rebar",
+          "symbol": "fy0",
+          "value": 360.0,
+          "unit": "N/mm2",
+          "dimension": "stress",
+          "source": "case"
+        },
+        {
+          "param_id": "afe_cfrp",
+          "symbol": "Afe",
+          "value": 101.0,
+          "unit": "mm2",
+          "dimension": "area",
+          "source": "case"
+        },
+        {
+          "param_id": "ecf_cfrp",
+          "symbol": "Ecf",
+          "value": 240000.0,
+          "unit": "N/mm2",
+          "dimension": "stress",
+          "source": "case"
+        },
+        {
+          "param_id": "m0_preload",
+          "symbol": "M0k",
+          "value": 0.0,
+          "unit": "kN.m",
+          "dimension": "moment",
+          "source": "case"
+        },
+        {
+          "param_id": "m_design",
+          "symbol": "M",
+          "value": 180.0,
+          "unit": "kN.m",
+          "dimension": "moment",
+          "source": "case"
+        },
+        {
+          "param_id": "ff_cfrp",
+          "symbol": "ff",
+          "value": 2300.0,
+          "unit": "N/mm2",
+          "dimension": "stress",
+          "source": "case"
+        },
+        {
+          "param_id": "ef_cfrp",
+          "symbol": "εf",
+          "value": 0.01,
+          "unit": "-",
+          "dimension": "ratio",
+          "source": "case"
+        },
+        {
+          "param_id": "as_cover",
+          "symbol": "as",
+          "value": 35.0,
+          "unit": "mm",
+          "dimension": "length",
+          "source": "case"
+        },
+        {
+          "param_id": "xi_b",
+          "symbol": "ξb",
+          "value": 0.518,
+          "unit": "-",
+          "dimension": "ratio",
+          "source": "case"
+        },
+        {
+          "param_id": "es_rebar",
+          "symbol": "Es",
+          "value": 200000.0,
+          "unit": "N/mm2",
+          "dimension": "stress",
+          "source": "case"
+        }
+      ],
+      "formula": {
+        "readable": "x ≤ ξb,f·h0，ξb,f=0.85ξb；x 由式(10.2.3-2/3)的二次方程自含求解（不引用上游行中间量）",
+        "ir": {
+          "kind": "compare",
+          "comparator": "<=",
+          "lhs": {
+            "kind": "intermediate",
+            "id": "x"
+          },
+          "rhs": {
+            "kind": "intermediate",
+            "id": "xi_limit"
+          }
+        }
+      },
+      "intermediates": [
+        {
+          "id": "h0",
+          "symbol": "h0",
+          "expr": {
+            "kind": "op",
+            "op": "-",
+            "args": [
+              {
+                "kind": "param",
+                "param_id": "h_depth"
+              },
+              {
+                "kind": "param",
+                "param_id": "as_cover"
+              }
+            ]
+          },
+          "value": 465.0,
+          "unit": "mm",
+          "dimension": "length"
+        },
+        {
+          "id": "a_fc_b",
+          "symbol": "α1·fc0·b",
+          "expr": {
+            "kind": "convert",
+            "value": {
+              "kind": "op",
+              "op": "*",
+              "args": [
+                {
+                  "kind": "num",
+                  "value": 1.0,
+                  "unit": "-",
+                  "dimension": "ratio"
+                },
+                {
+                  "kind": "param",
+                  "param_id": "fc_design"
+                },
+                {
+                  "kind": "param",
+                  "param_id": "b_width"
+                }
+              ]
+            },
+            "from_unit": "kN/m",
+            "to_unit": "N/mm",
+            "factor": 1.0
+          },
+          "value": 3575.0,
+          "unit": "N/mm",
+          "dimension": "line_load"
+        },
+        {
+          "id": "t_net",
+          "symbol": "fy0·As0",
+          "expr": {
+            "kind": "op",
+            "op": "-",
+            "args": [
+              {
+                "kind": "op",
+                "op": "*",
+                "args": [
+                  {
+                    "kind": "param",
+                    "param_id": "fy_rebar"
+                  },
+                  {
+                    "kind": "param",
+                    "param_id": "as_rebar"
+                  }
+                ]
+              },
+              {
+                "kind": "num",
+                "value": 0.0,
+                "unit": "N",
+                "dimension": "force"
+              }
+            ]
+          },
+          "value": 547200.0,
+          "unit": "N",
+          "dimension": "force"
+        },
+        {
+          "id": "k_coupling",
+          "symbol": "k",
+          "expr": {
+            "kind": "op",
+            "op": "/",
+            "args": [
+              {
+                "kind": "op",
+                "op": "*",
+                "args": [
+                  {
+                    "kind": "param",
+                    "param_id": "ff_cfrp"
+                  },
+                  {
+                    "kind": "param",
+                    "param_id": "afe_cfrp"
+                  }
+                ]
+              },
+              {
+                "kind": "param",
+                "param_id": "ef_cfrp"
+              }
+            ]
+          },
+          "value": 23230000.0,
+          "unit": "N",
+          "dimension": "force"
+        },
+        {
+          "id": "b_coef",
+          "symbol": "b",
+          "expr": {
+            "kind": "op",
+            "op": "-",
+            "args": [
+              {
+                "kind": "intermediate",
+                "id": "t_net"
+              },
+              {
+                "kind": "op",
+                "op": "*",
+                "args": [
+                  {
+                    "kind": "intermediate",
+                    "id": "k_coupling"
+                  },
+                  {
+                    "kind": "op",
+                    "op": "+",
+                    "args": [
+                      {
+                        "kind": "const",
+                        "name": "eps_cu",
+                        "value": 0.0033,
+                        "unit": "-",
+                        "dimension": "ratio",
+                        "source_ref": "GB50367-10.2.3-eps_cu"
+                      },
+                      {
+                        "kind": "num",
+                        "value": 0.0,
+                        "unit": "-",
+                        "dimension": "ratio"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "value": 470541.0,
+          "unit": "N",
+          "dimension": "force"
+        },
+        {
+          "id": "c_coef",
+          "symbol": "c",
+          "expr": {
+            "kind": "op",
+            "op": "*",
+            "args": [
+              {
+                "kind": "num",
+                "value": 0.8,
+                "unit": "-",
+                "dimension": "ratio"
+              },
+              {
+                "kind": "intermediate",
+                "id": "k_coupling"
+              },
+              {
+                "kind": "const",
+                "name": "eps_cu",
+                "value": 0.0033,
+                "unit": "-",
+                "dimension": "ratio",
+                "source_ref": "GB50367-10.2.3-eps_cu"
+              },
+              {
+                "kind": "param",
+                "param_id": "h_depth"
+              }
+            ]
+          },
+          "value": 30663600.0,
+          "unit": "N.mm",
+          "dimension": "moment"
+        },
+        {
+          "id": "b_coef_scaled",
+          "symbol": "b/a",
+          "expr": {
+            "kind": "op",
+            "op": "/",
+            "args": [
+              {
+                "kind": "intermediate",
+                "id": "b_coef"
+              },
+              {
+                "kind": "intermediate",
+                "id": "a_fc_b"
+              }
+            ]
+          },
+          "value": 131.61986013986015,
+          "unit": "mm",
+          "dimension": "length"
+        },
+        {
+          "id": "c_coef_scaled",
+          "symbol": "c/a",
+          "expr": {
+            "kind": "op",
+            "op": "/",
+            "args": [
+              {
+                "kind": "intermediate",
+                "id": "c_coef"
+              },
+              {
+                "kind": "intermediate",
+                "id": "a_fc_b"
+              }
+            ]
+          },
+          "value": 8577.23076923077,
+          "unit": "mm2",
+          "dimension": "area"
+        },
+        {
+          "id": "disc",
+          "symbol": "Δ",
+          "expr": {
+            "kind": "op",
+            "op": "+",
+            "args": [
+              {
+                "kind": "op",
+                "op": "*",
+                "args": [
+                  {
+                    "kind": "intermediate",
+                    "id": "b_coef_scaled"
+                  },
+                  {
+                    "kind": "intermediate",
+                    "id": "b_coef_scaled"
+                  }
+                ]
+              },
+              {
+                "kind": "op",
+                "op": "*",
+                "args": [
+                  {
+                    "kind": "num",
+                    "value": 4.0,
+                    "unit": "-",
+                    "dimension": "count"
+                  },
+                  {
+                    "kind": "intermediate",
+                    "id": "c_coef_scaled"
+                  }
+                ]
+              }
+            ]
+          },
+          "value": 51632.71066015943,
+          "unit": "mm2",
+          "dimension": "area"
+        },
+        {
+          "id": "x_uncapped",
+          "symbol": "x",
+          "expr": {
+            "kind": "op",
+            "op": "/",
+            "args": [
+              {
+                "kind": "op",
+                "op": "+",
+                "args": [
+                  {
+                    "kind": "intermediate",
+                    "id": "b_coef_scaled"
+                  },
+                  {
+                    "kind": "op",
+                    "op": "pow",
+                    "args": [
+                      {
+                        "kind": "intermediate",
+                        "id": "disc"
+                      },
+                      {
+                        "kind": "num",
+                        "value": 0.5,
+                        "unit": "-",
+                        "dimension": "ratio"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "num",
+                "value": 2.0,
+                "unit": "-",
+                "dimension": "count"
+              }
+            ]
+          },
+          "value": 179.42409144534952,
+          "unit": "mm",
+          "dimension": "length"
+        },
+        {
+          "id": "x",
+          "symbol": "x",
+          "expr": {
+            "kind": "intermediate",
+            "id": "x_uncapped"
+          },
+          "value": 179.42409144534952,
+          "unit": "mm",
+          "dimension": "length"
+        },
+        {
+          "id": "xi_bf",
+          "symbol": "ξb,f",
+          "expr": {
+            "kind": "op",
+            "op": "*",
+            "args": [
+              {
+                "kind": "num",
+                "value": 0.85,
+                "unit": "-",
+                "dimension": "ratio"
+              },
+              {
+                "kind": "param",
+                "param_id": "xi_b"
+              }
+            ]
+          },
+          "value": 0.4403,
+          "unit": "-",
+          "dimension": "ratio"
+        },
+        {
+          "id": "xi_limit",
+          "symbol": "ξb,f·h0",
+          "expr": {
+            "kind": "op",
+            "op": "*",
+            "args": [
+              {
+                "kind": "intermediate",
+                "id": "xi_bf"
+              },
+              {
+                "kind": "intermediate",
+                "id": "h0"
+              }
+            ]
+          },
+          "value": 204.73950000000002,
+          "unit": "mm",
+          "dimension": "length"
+        }
+      ],
+      "result": {
+        "value": 179.42409144534952,
+        "unit": "mm",
+        "dimension": "length",
+        "decimals": 1
+      },
+      "limit": {
+        "value": 204.73950000000002,
+        "unit": "mm",
+        "dimension": "length",
+        "comparator": "<=",
+        "source": {
+          "kind": "clause",
+          "ref": "GB50367-2013-10.2.2"
+        }
+      },
+      "ratio": 0.8763530801108214,
+      "verdict": "ok",
+      "depends_on": [
+        "b_width",
+        "h_depth",
+        "fc_design",
+        "as_rebar",
+        "fy_rebar",
+        "afe_cfrp",
+        "ff_cfrp",
+        "ef_cfrp",
+        "as_cover",
+        "xi_b"
+      ],
+      "governing": {
+        "scenario_id": "C1",
+        "is_governing": true
+      },
+      "clause_refs": [
+        "GB50367-2013-10.2.2",
+        "GB50367-2013-10.2.3"
+      ]
+    },
+    {
+      "line_key": "CF-1.cfrp_capacity_increase@GB 50367-2013:10.2.10",
+      "section_id": "CF-1",
+      "item_id": "cfrp_capacity_increase",
+      "title": "CFRP 受弯承载力提高幅度校核",
+      "kind": "check",
+      "basis": {
+        "code": "GB 50367-2013",
+        "clause": "10.2.10",
+        "version": "2013",
+        "text": "受弯承载力提高幅度 ≤ 40%",
+        "review_status": "verified",
+        "review_ref": "gb50367-2013.json#GB50367-2013-10.2.10（status=已核对，checked_date=2026-10-05，channel=建标库(jianbiaoku.com)）",
+        "reviewed_on": "2026-10-05"
+      },
+      "inputs": [
+        {
+          "param_id": "b_width",
+          "symbol": "b",
+          "value": 250.0,
+          "unit": "mm",
+          "dimension": "length",
+          "source": "case"
+        },
+        {
+          "param_id": "h_depth",
+          "symbol": "h",
+          "value": 500.0,
+          "unit": "mm",
+          "dimension": "length",
+          "source": "case"
+        },
+        {
+          "param_id": "fc_design",
+          "symbol": "fc0",
+          "value": 14.3,
+          "unit": "N/mm2",
+          "dimension": "stress",
+          "source": "case"
+        },
+        {
+          "param_id": "as_rebar",
+          "symbol": "As0",
+          "value": 1520.0,
+          "unit": "mm2",
+          "dimension": "area",
+          "source": "case"
+        },
+        {
+          "param_id": "fy_rebar",
+          "symbol": "fy0",
+          "value": 360.0,
+          "unit": "N/mm2",
+          "dimension": "stress",
+          "source": "case"
+        },
+        {
+          "param_id": "afe_cfrp",
+          "symbol": "Afe",
+          "value": 101.0,
+          "unit": "mm2",
+          "dimension": "area",
+          "source": "case"
+        },
+        {
+          "param_id": "ecf_cfrp",
+          "symbol": "Ecf",
+          "value": 240000.0,
+          "unit": "N/mm2",
+          "dimension": "stress",
+          "source": "case"
+        },
+        {
+          "param_id": "m0_preload",
+          "symbol": "M0k",
+          "value": 0.0,
+          "unit": "kN.m",
+          "dimension": "moment",
+          "source": "case"
+        },
+        {
+          "param_id": "m_design",
+          "symbol": "M",
+          "value": 180.0,
+          "unit": "kN.m",
+          "dimension": "moment",
+          "source": "case"
+        },
+        {
+          "param_id": "ff_cfrp",
+          "symbol": "ff",
+          "value": 2300.0,
+          "unit": "N/mm2",
+          "dimension": "stress",
+          "source": "case"
+        },
+        {
+          "param_id": "ef_cfrp",
+          "symbol": "εf",
+          "value": 0.01,
+          "unit": "-",
+          "dimension": "ratio",
+          "source": "case"
+        },
+        {
+          "param_id": "as_cover",
+          "symbol": "as",
+          "value": 35.0,
+          "unit": "mm",
+          "dimension": "length",
+          "source": "case"
+        },
+        {
+          "param_id": "xi_b",
+          "symbol": "ξb",
+          "value": 0.518,
+          "unit": "-",
+          "dimension": "ratio",
+          "source": "case"
+        },
+        {
+          "param_id": "es_rebar",
+          "symbol": "Es",
+          "value": 200000.0,
+          "unit": "N/mm2",
+          "dimension": "stress",
+          "source": "case"
+        }
+      ],
+      "formula": {
+        "readable": "提高幅度 = Mu/Mu0 − 1 ≤ 40%；Mu 引用上游 cfrp_flexure 行结果，Mu0 由原截面 x0 链本地重算",
+        "ir": {
+          "kind": "compare",
+          "comparator": "<=",
+          "lhs": {
+            "kind": "op",
+            "op": "-",
+            "args": [
+              {
+                "kind": "op",
+                "op": "/",
+                "args": [
+                  {
+                    "kind": "line",
+                    "line_key": "CF-1.cfrp_flexure@GB 50367-2013:10.2.3"
+                  },
+                  {
+                    "kind": "intermediate",
+                    "id": "mu0_knm"
+                  }
+                ]
+              },
+              {
+                "kind": "num",
+                "value": 1.0,
+                "unit": "-",
+                "dimension": "ratio"
+              }
+            ]
+          },
+          "rhs": {
+            "kind": "const",
+            "name": "capacity_increase_max",
+            "value": 0.4,
+            "unit": "-",
+            "dimension": "ratio",
+            "source_ref": "GB50367-10.2.10-limit"
+          }
+        }
+      },
+      "intermediates": [
+        {
+          "id": "h0",
+          "symbol": "h0",
+          "expr": {
+            "kind": "op",
+            "op": "-",
+            "args": [
+              {
+                "kind": "param",
+                "param_id": "h_depth"
+              },
+              {
+                "kind": "param",
+                "param_id": "as_cover"
+              }
+            ]
+          },
+          "value": 465.0,
+          "unit": "mm",
+          "dimension": "length"
+        },
+        {
+          "id": "a_fc_b",
+          "symbol": "α1·fc0·b",
+          "expr": {
+            "kind": "convert",
+            "value": {
+              "kind": "op",
+              "op": "*",
+              "args": [
+                {
+                  "kind": "num",
+                  "value": 1.0,
+                  "unit": "-",
+                  "dimension": "ratio"
+                },
+                {
+                  "kind": "param",
+                  "param_id": "fc_design"
+                },
+                {
+                  "kind": "param",
+                  "param_id": "b_width"
+                }
+              ]
+            },
+            "from_unit": "kN/m",
+            "to_unit": "N/mm",
+            "factor": 1.0
+          },
+          "value": 3575.0,
+          "unit": "N/mm",
+          "dimension": "line_load"
+        },
+        {
+          "id": "t_net",
+          "symbol": "fy0·As0",
+          "expr": {
+            "kind": "op",
+            "op": "-",
+            "args": [
+              {
+                "kind": "op",
+                "op": "*",
+                "args": [
+                  {
+                    "kind": "param",
+                    "param_id": "fy_rebar"
+                  },
+                  {
+                    "kind": "param",
+                    "param_id": "as_rebar"
+                  }
+                ]
+              },
+              {
+                "kind": "num",
+                "value": 0.0,
+                "unit": "N",
+                "dimension": "force"
+              }
+            ]
+          },
+          "value": 547200.0,
+          "unit": "N",
+          "dimension": "force"
+        },
+        {
+          "id": "x0",
+          "symbol": "x0",
+          "expr": {
+            "kind": "op",
+            "op": "/",
+            "args": [
+              {
+                "kind": "intermediate",
+                "id": "t_net"
+              },
+              {
+                "kind": "intermediate",
+                "id": "a_fc_b"
+              }
+            ]
+          },
+          "value": 153.06293706293707,
+          "unit": "mm",
+          "dimension": "length"
+        },
+        {
+          "id": "mu0",
+          "symbol": "Mu0",
+          "expr": {
+            "kind": "op",
+            "op": "*",
+            "args": [
+              {
+                "kind": "intermediate",
+                "id": "a_fc_b"
+              },
+              {
+                "kind": "intermediate",
+                "id": "x0"
+              },
+              {
+                "kind": "op",
+                "op": "-",
+                "args": [
+                  {
+                    "kind": "intermediate",
+                    "id": "h0"
+                  },
+                  {
+                    "kind": "op",
+                    "op": "/",
+                    "args": [
+                      {
+                        "kind": "intermediate",
+                        "id": "x0"
+                      },
+                      {
+                        "kind": "num",
+                        "value": 2.0,
+                        "unit": "-",
+                        "dimension": "count"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "value": 212569980.41958043,
+          "unit": "N.mm",
+          "dimension": "moment"
+        },
+        {
+          "id": "mu0_knm",
+          "symbol": "Mu0(kN·m)",
+          "expr": {
+            "kind": "convert",
+            "value": {
+              "kind": "op",
+              "op": "*",
+              "args": [
+                {
+                  "kind": "intermediate",
+                  "id": "a_fc_b"
+                },
+                {
+                  "kind": "intermediate",
+                  "id": "x0"
+                },
+                {
+                  "kind": "op",
+                  "op": "-",
+                  "args": [
+                    {
+                      "kind": "intermediate",
+                      "id": "h0"
+                    },
+                    {
+                      "kind": "op",
+                      "op": "/",
+                      "args": [
+                        {
+                          "kind": "intermediate",
+                          "id": "x0"
+                        },
+                        {
+                          "kind": "num",
+                          "value": 2.0,
+                          "unit": "-",
+                          "dimension": "count"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "from_unit": "N.mm",
+            "to_unit": "kN.m",
+            "factor": 1e-06
+          },
+          "value": 212.56998041958042,
+          "unit": "kN.m",
+          "dimension": "moment"
+        },
+        {
+          "id": "mu_upstream",
+          "symbol": "Mu",
+          "expr": {
+            "kind": "line",
+            "line_key": "CF-1.cfrp_flexure@GB 50367-2013:10.2.3"
+          },
+          "value": 244.02356775216916,
+          "unit": "kN.m",
+          "dimension": "moment"
+        },
+        {
+          "id": "increase",
+          "symbol": "ΔMu/Mu0",
+          "expr": {
+            "kind": "op",
+            "op": "-",
+            "args": [
+              {
+                "kind": "op",
+                "op": "/",
+                "args": [
+                  {
+                    "kind": "line",
+                    "line_key": "CF-1.cfrp_flexure@GB 50367-2013:10.2.3"
+                  },
+                  {
+                    "kind": "intermediate",
+                    "id": "mu0_knm"
+                  }
+                ]
+              },
+              {
+                "kind": "num",
+                "value": 1.0,
+                "unit": "-",
+                "dimension": "ratio"
+              }
+            ]
+          },
+          "value": 0.14796815274905795,
+          "unit": "-",
+          "dimension": "ratio"
+        }
+      ],
+      "result": {
+        "value": 0.14796815274905795,
+        "unit": "-",
+        "dimension": "ratio",
+        "decimals": 4
+      },
+      "limit": {
+        "value": 0.4,
+        "unit": "-",
+        "dimension": "ratio",
+        "comparator": "<=",
+        "source": {
+          "kind": "constant",
+          "ref": "GB50367-2013-10.2.10/capacity_increase_max"
+        }
+      },
+      "ratio": 0.36992038187264487,
+      "verdict": "ok",
+      "depends_on": [
+        "CF-1.cfrp_flexure@GB 50367-2013:10.2.3",
+        "b_width",
+        "h_depth",
+        "fc_design",
+        "as_rebar",
+        "fy_rebar",
+        "afe_cfrp",
+        "ff_cfrp",
+        "ef_cfrp",
+        "as_cover",
+        "m_design"
+      ],
+      "governing": {
+        "scenario_id": "C1",
+        "is_governing": false
+      },
+      "clause_refs": [
+        "GB50367-2013-10.2.10",
+        "GB50367-2013-10.2.3"
+      ]
+    },
+    {
+      "line_key": "CF-2.cfrp_secondary_strain@GB 50367-2013:10.2.8",
+      "section_id": "CF-2",
+      "item_id": "cfrp_secondary_strain",
+      "title": "二次受力滞后应变说明",
+      "kind": "narrative",
+      "basis": {
+        "code": "GB 50367-2013",
+        "clause": "10.2.8",
+        "version": "2013",
+        "text": "滞后应变 εf0（式10.2.8）与表10.2.8",
+        "review_status": "verified",
+        "review_ref": "gb50367-2013.json#GB50367-2013-10.2.8（status=已核对，checked_date=2026-10-05，channel=建标库(jianbiaoku.com)）",
+        "reviewed_on": "2026-10-05"
+      },
+      "inputs": [
+        {
+          "param_id": "h_depth",
+          "symbol": "h",
+          "value": 500.0,
+          "unit": "mm",
+          "dimension": "length",
+          "source": "case"
+        },
+        {
+          "param_id": "as_rebar",
+          "symbol": "As0",
+          "value": 1520.0,
+          "unit": "mm2",
+          "dimension": "area",
+          "source": "case"
+        },
+        {
+          "param_id": "m0_preload",
+          "symbol": "M0k",
+          "value": 0.0,
+          "unit": "kN.m",
+          "dimension": "moment",
+          "source": "case"
+        },
+        {
+          "param_id": "es_rebar",
+          "symbol": "Es",
+          "value": 200000.0,
+          "unit": "N/mm2",
+          "dimension": "stress",
+          "source": "case"
+        }
+      ],
+      "formula": {
+        "readable": "εf0 = αf·M0k/(Es·As·h0)；本算例 M0k=0 → αf=0、εf0=0（activated=false，二次受力未激活）"
+      },
+      "intermediates": [],
+      "verdict": "ok",
+      "depends_on": [
+        "m0_preload",
+        "es_rebar",
+        "as_rebar",
+        "h_depth"
+      ],
+      "governing": {
+        "scenario_id": "C1",
+        "is_governing": false
+      },
+      "clause_refs": [
+        "GB50367-2013-10.2.8"
+      ],
+      "warnings": [
+        "activated=false：M0k=0，αf=0，εf0=0（二次受力未激活）"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario_id": "C1",
+      "label": "一次受力（M0=0）正向工况",
+      "active": true,
+      "governing": true,
+      "controlling_line_key": "CF-1.cfrp_xi_limit@GB 50367-2013:10.2.2",
+      "max_ratio": 0.8763530801108214,
+      "verdict": "ok"
+    }
+  ],
+  "summary": {
+    "lines_total": 4,
+    "numeric": 0,
+    "check": 3,
+    "narrative": 1,
+    "ok": 4,
+    "rejected": 0,
+    "blocked": 0
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "utf8-json-sorted-keys-no-whitespace",
+    "book_hash": "sha256:5a6ef7f312308c0d935fe0968ef6b2c249700c09196b1ce5c73bf912c25db865",
+    "line_hashes": [
+      {
+        "line_key": "CF-1.cfrp_flexure@GB 50367-2013:10.2.3",
+        "sha256": "73ae330253dd9d2b2b68330ddbac82067fc7726ee9101d146cdf89bc636cb39f"
+      },
+      {
+        "line_key": "CF-1.cfrp_xi_limit@GB 50367-2013:10.2.2",
+        "sha256": "0fc7085900d21749e039fcaba49844de26c37fe81a7260ea2ee4352837739c30"
+      },
+      {
+        "line_key": "CF-1.cfrp_capacity_increase@GB 50367-2013:10.2.10",
+        "sha256": "b0fe1c0a4bde7b36ef5703adeb47129d36ba91f8120eebcbccdcc890ccf279ee"
+      },
+      {
+        "line_key": "CF-2.cfrp_secondary_strain@GB 50367-2013:10.2.8",
+        "sha256": "e08718026aa4df85d78d19212b37cee50b15f84dc95a807201e135461b2af790"
+      }
+    ],
+    "scope": "tamper_detection_only"
+  },
+  "status": "verified",
+  "refusals": []
+}

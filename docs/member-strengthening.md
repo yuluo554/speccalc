@@ -3,7 +3,9 @@
 > 迁自 target-map ③ 行（仓库 #45：`10-06-structural-strengthening-checker`，HEAD `602dd7d`）。
 > 旧仓是「构件加固验算 + 方案文本核查 + GB 55021 检查单 + 报告/GUI/打包」桌面工具；
 > 本器官只保留**判定层**：公式引擎、方案规则引擎、检查单逐项判定。
-> 文档解析、报告排版、GUI、打包、合成数据生成、条款复核元数据全部舍弃（见 §6）。
+> 迁入时舍弃文档解析、报告排版、GUI、打包、合成数据生成与旧仓条款复核元数据；
+> R2.2a 只按源仓 `gb50367-2013.json` 为实际入册的 6 条 CFRP 条款补回书路径
+> 核对元数据（见 §4.1），其余条款未补。
 
 ## 1. 一句话语义
 
@@ -126,6 +128,41 @@ $ speccalc check member-strengthening --input samples/member-strengthening/schem
 [ok] scheme.R-CONST-001 — [通过] 方案写明加固前卸载/支撑构造措施
 合计 4 条，阻断 0 条                              # 退出码 0
 ```
+
+## 4.1 R2.2a 计算册切片（CFRP `CF-001-P` 单场景）
+
+本阶段只把 `cfrp_beam_flexure` 的 `CF-001-P` 接入 `case init` → `book build`
+（只写 staging）→ `book verify`（通过才发布）链路；**不接** `steel_plate` /
+`section_enlarge` / `post_rebar`，也不把 `scheme` / `checklist` 入册。
+
+- **case 参数别名**（case schema 要求 `^[a-z][a-z0-9_]{1,63}$`，器官仍用原符号）：
+  `b→b_width`、`h→h_depth`、`fc→fc_design`、`As→as_rebar`、`fy→fy_rebar`、
+  `Afe→afe_cfrp`、`Ecf→ecf_cfrp`、`M0→m0_preload`、`M→m_design`、
+  `ff→ff_cfrp`、`ef→ef_cfrp`、`as→as_cover`、`xi_b→xi_b`、`Es→es_rebar`。
+  样本本身按 SI-mm-kN 提供（长度 mm、弯矩 kN·m），`source.ref` 记录
+  “m→mm 无需换算”；器官 `check --json` 的 `id` 仍是原点号形式，不做别名。
+- **item_id 别名**（book schema 只允许 `^[a-z][a-z0-9_]{1,63}$`）：
+  `cfrp.flexure→cfrp_flexure`、`cfrp.xi-limit→cfrp_xi_limit`、
+  `cfrp.capacity-increase→cfrp_capacity_increase`、
+  `cfrp.secondary-strain→cfrp_secondary_strain`。
+  `line_key` 例：`CF-1.cfrp_flexure@GB 50367-2013:10.2.3`。
+- **行数与口径**：4 行（`CF-1` 3 条 `check` + `CF-2` 1 条 `narrative`），
+  `summary={lines_total:4,numeric:0,check:3,narrative:1,ok:4,rejected:0,blocked:0}`。
+  `numeric=0` 是诚实结果，不为凑数改写/虚构行。
+- **控制行**：`C1` 的 `controlling_line_key=CF-1.cfrp_xi_limit@GB 50367-2013:10.2.2`，
+  `max_ratio=0.8763530801108214`，`verdict=ok`；仅该行 `governing.is_governing=true`。
+- **关键数值**（与源仓 `data/cases/flexure_cases.json` 手工计算书一致）：
+  `Mu=244.02356775216916 kN·m`、`x=179.42409144534952 mm`、
+  `ψf=0.4056871584895591`、`ξb,f·h0=204.73950000000002 mm`、
+  `increase=0.14796815274905795`。
+- **条款核对**：入册条款 `cfrp.10.2.1 / 10.2.2 / 10.2.3 / 10.2.4 / 10.2.8 /
+  10.2.10` 的 `review_status/review_ref/reviewed_on/review_source` 来自器官 data，
+  上游为源仓 `data/knowledge/clauses/gb50367-2013.json` 的
+  `status=已核对`、`checked_date=2026-10-05`、`channel=建标库…` 记录；
+  代码不写「已核对/verified」常量。`JGJ145-2013-6.3` 仍待核对，保持不可进入计算路径。
+- **缺口 / not_checks**：不证明结构安全、规范原文真伪、工程判断；
+  不覆盖二次受力 `M0>0`（本切片 IR 固定 `εf0=0` 分支）、多层折减 `nf/tf`、
+  剪切加固与施工阶段；不把 `scheme`/`checklist` 结论混入数值册。
 
 ## 5. 四项判据（实测 2026-11-25）
 

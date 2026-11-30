@@ -1,29 +1,37 @@
 # speccalc R2 · 计算书契约（R2.0 目标契约 + R2.1 实现状态）
 
-> 状态：**R2.0 设计交付 + R2.1 实现**。本页 §0–§9 定义
+> 状态：**R2.0 设计交付 + R2.1 实现 + R2.2a 第二模块切片**。本页 §0–§9 定义
 > `calculation-case` / `calculation-book` / `book-verify`
 > 三类核心对象、稳定 ID、单位与精度、公式 IR、依赖、规范版本集合、控制工况、逐行重算
 > 与失败传播。R2.1a 已实现 `speccalc case init` / `book build`（仅 M-1），
-> R2.1b 已实现 `speccalc book verify`（独立重算 + 四门 + 最终发布），见上方
+> R2.1b 已实现 `speccalc book verify`（独立重算 + 四门 + 最终发布），
+> R2.2a 只追加 `member-strengthening` 的 CFRP `CF-001-P` 单场景 4 行切片，见上方
 > 「实现状态」；`book export`/DOCX 仍未实现。
 >
 > 现有 `speccalc list` / `speccalc check` 的语义**不因本页改变**（见 §5.3 实测）。
 
-## 实现状态（R2.1，2026-11-29）
+## 实现状态（R2.1 + R2.2a，2026-11-30）
 
-本页 §0–§9 是**目标契约**；R2.1a/R2.1b 的实现只覆盖下列最小垂直切片，不新增承诺：
+本页 §0–§9 是**目标契约**；R2.1a/R2.1b/R2.2a 的实现只覆盖下列最小垂直切片，不新增承诺：
 
 | 能力 | 状态 | 边界 |
 |---|---|---|
-| `case init` | **已实现** | 只从 M-1 参数卡生成 SI-mm-kN case（m→mm、section `M-1`、scenario `C1`）；`formwork-scaffold` / `0.1.0`；其余模块/模式 rc 2 |
-| `book build` | **已实现** | 只接 `formwork-scaffold` M-1 + `calc`；读 case + basis（缺省=器官 data 条款表）；只写 `<out>/.staging/<case_id>.book.json` |
-| `book verify` | **已实现（R2.1b）** | 独立白名单 IR 求值器 + integrity + recompute + 四门；通过后发布最终 book（status=verified）/verify/book.md；失败只写失败 verify |
+| `case init` | **已实现（M-1 + CFRP）** | M-1：从参数卡生成 SI-mm-kN case（m→mm、section `M-1`、scenario `C1`）；R2.2a 追加 `member-strengthening` / `cfrp_beam_flexure` / `CF-001-P`（`CF-1` + `CF-2`、`C1`，样本本身已是 SI-mm-kN）；其余模块/模式 rc 2 |
+| `book build` | **已实现（M-1 + CFRP 单场景）** | `formwork-scaffold` M-1 与 `member-strengthening` CFRP `CF-001-P`；读 case + basis（缺省=器官 data 条款表，MS 已提供 `default_basis()`）；只写 `<out>/.staging/<case_id>.book.json` |
+| `book verify` | **已实现（R2.1b，多行泛化）** | 独立白名单 IR 求值器 + integrity + recompute + 四门；支持多行/多章节与每行 `governing`；通过后发布最终 book（status=verified）/verify/book.md；失败只写失败 verify |
 | `book export` | **未实现**（Markdown 由 verify 直接发布） | 本切片不出 DOCX；`<case_id>.book.md` 是 R2.1b 人读渲染，不参与哈希 |
+
+R2.2a 的 CFRP 切片**只覆盖** `cfrp_beam_flexure` 的 `CF-001-P` 单场景（4 行 =
+3 条 `check` + 1 条 `narrative`），`summary.numeric=0` 是**诚实结果**：本切片没有
+`numeric` 行，不把 `check` 改写成 `numeric` 充数，也不虚构额外数值行。
+`steel_plate` / `section_enlarge` / `post_rebar` 仍未接入计算册。
 
 实现要点（与契约的对应关系，不新增承诺）：
 
-1. 公式 readable + IR 在**器官内**构造（`formwork-scaffold` M-1 的
-   `CalculationRecord.evidence.book_line`）；产品层只搬移，不做 M-1 公式/数值计算。
+1. 公式 readable + IR 在**器官内**构造（`formwork-scaffold` M-1 与
+   `member-strengthening` CFRP 的 `CalculationRecord.evidence.book_line`）；
+   产品层只搬移，不做器官公式/数值计算。R2.2a 的 `member-strengthening`
+   还负责 item_id 别名与 case 参数别名（见 `docs/r2-member-strengthening-book.md`）。
 2. `case init` 的 case 内容哈希、`book build` 的 `book_hash` / `line_hashes`
    使用 §2.7 / §3.3 的 canonical JSON；同输入双跑字节一致。
 3. M-1 的 `basis.review_status` 只能来自器官 `data/formwork-scaffold.json`
@@ -37,8 +45,15 @@
    逐字原文；本切片不宣称「原文已核对」或「送审级」。
 6. R2.0 §8 所列缺口（公式条款无 `status`）已在器官 data 的 6 个 M-1 条款
    （`m1.stability` / `m1.axial` / `m1.slenderness` / `m1.phi` / `m1.steel` /
-   `m1.section`）补 `review_status` / `review_ref` / `reviewed_on` / `review_source`。
-   其余模块的公式条款仍未补，仍是后续阶段的硬前置。
+   `m1.section`）补 `review_status` / `review_ref` / `reviewed_on` / `review_source`；
+   R2.2a 又为 `member-strengthening` 的 6 个实际入册条款（`cfrp.10.2.1` /
+   `10.2.2` / `10.2.3` / `10.2.4` / `10.2.8` / `10.2.10`）补同组字段，来源为
+   源仓 `gb50367-2013.json` 的 `checked_date=2026-10-05` / `status=已核对` 记录。
+   其余模块的公式条款仍未补（含 `JGJ145-2013-6.3` 待核对，保持不可进入计算路径），
+   仍是后续阶段的硬前置。
+   同时，`book_verify` 新增两个由 data 解析的 MS 常量（`eps_cu`、
+   `capacity_increase_max`），并对既有白名单 `pow` 增加 `x^0.5`（sqrt）分支；
+   未新增 IR 节点、未放宽四门/容差。
 7. **R2.1b 独立求值器**（`src/speccalc/core/book_verify.py`）只读 case 参数、
    行内 `formula.ir` / `intermediates[].expr` / `inputs` 元数据，以及模块 data 的
    `tables` / `constants` / `thresholds` / `clauses`。它 **不 import 任何器官、

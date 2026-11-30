@@ -1,0 +1,242 @@
+{
+  "schema_version": "speccalc.r2.case/1",
+  "case_id": "CF-001-P",
+  "title": "CFRP 受弯加固（cfrp_beam_flexure）· CF-001-P",
+  "provenance": {
+    "synthetic": true,
+    "notice": "自编算例/手工计算书，非真实工程，仅作 R2.2 契约示例",
+    "derived_from": "samples/member-strengthening/cfrp-case-cf-001-p.json"
+  },
+  "discipline": "member-strengthening",
+  "module": {
+    "slug": "member-strengthening",
+    "version": "0.1.0"
+  },
+  "standard_versions": [
+    {
+      "code": "GB 50367-2013",
+      "version": "2013",
+      "edition_date": "2013",
+      "source_ref": "gb50367-2013.json#GB50367-2013-10.2.3（checked_date=2026-10-05）"
+    }
+  ],
+  "units": {
+    "system": "SI-mm-kN",
+    "dimension_units": {
+      "length": "mm",
+      "area": "mm2",
+      "force": "kN",
+      "stress": "N/mm2",
+      "moment": "kN.m",
+      "line_load": "kN/m",
+      "surface_load": "kN/m2",
+      "ratio": "-",
+      "count": "-"
+    },
+    "compare_epsilon": 1e-09
+  },
+  "precision": {
+    "rounding": "half_up",
+    "dimension_decimals": {
+      "length": 1,
+      "area": 1,
+      "force": 4,
+      "stress": 3,
+      "moment": 2,
+      "line_load": 4,
+      "surface_load": 4,
+      "ratio": 4,
+      "count": 0
+    },
+    "display_only": true
+  },
+  "params": [
+    {
+      "id": "b_width",
+      "type": "quantity",
+      "symbol": "b",
+      "value": 250.0,
+      "unit": "mm",
+      "dimension": "length",
+      "source": {
+        "kind": "input",
+        "ref": "samples/member-strengthening/cfrp-case-cf-001-p.json#calc.params.b=250.0 mm（样本按 SI-mm-kN 提供；长度单位 mm，m→mm 无需换算）"
+      }
+    },
+    {
+      "id": "h_depth",
+      "type": "quantity",
+      "symbol": "h",
+      "value": 500.0,
+      "unit": "mm",
+      "dimension": "length",
+      "source": {
+        "kind": "input",
+        "ref": "samples/member-strengthening/cfrp-case-cf-001-p.json#calc.params.h=500.0 mm（样本按 SI-mm-kN 提供；长度单位 mm，m→mm 无需换算）"
+      }
+    },
+    {
+      "id": "fc_design",
+      "type": "quantity",
+      "symbol": "fc0",
+      "value": 14.3,
+      "unit": "N/mm2",
+      "dimension": "stress",
+      "source": {
+        "kind": "input",
+        "ref": "samples/member-strengthening/cfrp-case-cf-001-p.json#calc.params.fc=14.3 N/mm2（样本按 SI-mm-kN 提供）"
+      }
+    },
+    {
+      "id": "as_rebar",
+      "type": "quantity",
+      "symbol": "As0",
+      "value": 1520.0,
+      "unit": "mm2",
+      "dimension": "area",
+      "source": {
+        "kind": "input",
+        "ref": "samples/member-strengthening/cfrp-case-cf-001-p.json#calc.params.As=1520.0 mm2（样本按 SI-mm-kN 提供）"
+      }
+    },
+    {
+      "id": "fy_rebar",
+      "type": "quantity",
+      "symbol": "fy0",
+      "value": 360.0,
+      "unit": "N/mm2",
+      "dimension": "stress",
+      "source": {
+        "kind": "input",
+        "ref": "samples/member-strengthening/cfrp-case-cf-001-p.json#calc.params.fy=360.0 N/mm2（样本按 SI-mm-kN 提供）"
+      }
+    },
+    {
+      "id": "afe_cfrp",
+      "type": "quantity",
+      "symbol": "Afe",
+      "value": 101.0,
+      "unit": "mm2",
+      "dimension": "area",
+      "source": {
+        "kind": "input",
+        "ref": "samples/member-strengthening/cfrp-case-cf-001-p.json#calc.params.Afe=101.0 mm2（样本按 SI-mm-kN 提供）"
+      }
+    },
+    {
+      "id": "ecf_cfrp",
+      "type": "quantity",
+      "symbol": "Ecf",
+      "value": 240000.0,
+      "unit": "N/mm2",
+      "dimension": "stress",
+      "source": {
+        "kind": "input",
+        "ref": "samples/member-strengthening/cfrp-case-cf-001-p.json#calc.params.Ecf=240000.0 N/mm2（样本按 SI-mm-kN 提供）"
+      }
+    },
+    {
+      "id": "m0_preload",
+      "type": "quantity",
+      "symbol": "M0k",
+      "value": 0.0,
+      "unit": "kN.m",
+      "dimension": "moment",
+      "source": {
+        "kind": "input",
+        "ref": "samples/member-strengthening/cfrp-case-cf-001-p.json#calc.params.M0=0.0 kN.m（样本按 SI-mm-kN 提供）"
+      }
+    },
+    {
+      "id": "m_design",
+      "type": "quantity",
+      "symbol": "M",
+      "value": 180.0,
+      "unit": "kN.m",
+      "dimension": "moment",
+      "source": {
+        "kind": "input",
+        "ref": "samples/member-strengthening/cfrp-case-cf-001-p.json#calc.params.M=180.0 kN.m（样本按 SI-mm-kN 提供）"
+      }
+    },
+    {
+      "id": "ff_cfrp",
+      "type": "quantity",
+      "symbol": "ff",
+      "value": 2300.0,
+      "unit": "N/mm2",
+      "dimension": "stress",
+      "source": {
+        "kind": "input",
+        "ref": "samples/member-strengthening/cfrp-case-cf-001-p.json#calc.params.ff=2300.0 N/mm2（样本按 SI-mm-kN 提供）"
+      }
+    },
+    {
+      "id": "ef_cfrp",
+      "type": "quantity",
+      "symbol": "εf",
+      "value": 0.01,
+      "unit": "-",
+      "dimension": "ratio",
+      "source": {
+        "kind": "input",
+        "ref": "samples/member-strengthening/cfrp-case-cf-001-p.json#calc.params.ef=0.01 -（样本按 SI-mm-kN 提供）"
+      }
+    },
+    {
+      "id": "as_cover",
+      "type": "quantity",
+      "symbol": "as",
+      "value": 35.0,
+      "unit": "mm",
+      "dimension": "length",
+      "source": {
+        "kind": "input",
+        "ref": "samples/member-strengthening/cfrp-case-cf-001-p.json#calc.params.as=35.0 mm（样本按 SI-mm-kN 提供；长度单位 mm，m→mm 无需换算）"
+      }
+    },
+    {
+      "id": "xi_b",
+      "type": "quantity",
+      "symbol": "ξb",
+      "value": 0.518,
+      "unit": "-",
+      "dimension": "ratio",
+      "source": {
+        "kind": "input",
+        "ref": "samples/member-strengthening/cfrp-case-cf-001-p.json#calc.params.xi_b=0.518 -（样本按 SI-mm-kN 提供）"
+      }
+    },
+    {
+      "id": "es_rebar",
+      "type": "quantity",
+      "symbol": "Es",
+      "value": 200000.0,
+      "unit": "N/mm2",
+      "dimension": "stress",
+      "source": {
+        "kind": "input",
+        "ref": "samples/member-strengthening/cfrp-case-cf-001-p.json#calc.params.Es=200000.0 N/mm2（样本按 SI-mm-kN 提供）"
+      }
+    }
+  ],
+  "sections": [
+    {
+      "section_id": "CF-1",
+      "title": "CFRP 受弯承载力判定",
+      "kind": "check"
+    },
+    {
+      "section_id": "CF-2",
+      "title": "二次受力滞后应变说明",
+      "kind": "narrative"
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario_id": "C1",
+      "label": "一次受力（M0=0）正向工况",
+      "active": true
+    }
+  ]
+}

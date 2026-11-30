@@ -28,8 +28,10 @@
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
+from speccalc.core.basis import Basis, Clause
 from speccalc.core.data import load
 from speccalc.core.ledger import OK, REJECTED, CalculationRecord, ContractError
 from speccalc.core.registry import Pack, register
@@ -1130,6 +1132,642 @@ def run_checklist(answers, basis, pack=PACK):
 
 
 # ---------------------------------------------------------------------------
+# R2.2a：CFRP 单场景计算册行（公式/IR/条款映射全部在器官内构造）
+# ---------------------------------------------------------------------------
+_CFRP_CASE_PARAM_IDS = {
+    "b": "b_width",
+    "h": "h_depth",
+    "fc": "fc_design",
+    "As": "as_rebar",
+    "fy": "fy_rebar",
+    "Afe": "afe_cfrp",
+    "Ecf": "ecf_cfrp",
+    "M0": "m0_preload",
+    "M": "m_design",
+    "ff": "ff_cfrp",
+    "ef": "ef_cfrp",
+    "as": "as_cover",
+    "xi_b": "xi_b",
+    "Es": "es_rebar",
+}
+
+_CFRP_BOOK_PARAMS = (
+    ("b", "b_width", "b", "mm", "length"),
+    ("h", "h_depth", "h", "mm", "length"),
+    ("fc", "fc_design", "fc0", "N/mm2", "stress"),
+    ("As", "as_rebar", "As0", "mm2", "area"),
+    ("fy", "fy_rebar", "fy0", "N/mm2", "stress"),
+    ("Afe", "afe_cfrp", "Afe", "mm2", "area"),
+    ("Ecf", "ecf_cfrp", "Ecf", "N/mm2", "stress"),
+    ("M0", "m0_preload", "M0k", "kN.m", "moment"),
+    ("M", "m_design", "M", "kN.m", "moment"),
+    ("ff", "ff_cfrp", "ff", "N/mm2", "stress"),
+    ("ef", "ef_cfrp", "εf", "-", "ratio"),
+    ("as", "as_cover", "as", "mm", "length"),
+    ("xi_b", "xi_b", "ξb", "-", "ratio"),
+    ("Es", "es_rebar", "Es", "N/mm2", "stress"),
+)
+
+_CFRP_ITEM_ALIASES = {
+    "cfrp.flexure": "cfrp_flexure",
+    "cfrp.xi-limit": "cfrp_xi_limit",
+    "cfrp.capacity-increase": "cfrp_capacity_increase",
+    "cfrp.secondary-strain": "cfrp_secondary_strain",
+}
+
+_CFRP_LINE_SECTIONS = {
+    "cfrp.flexure": "CF-1",
+    "cfrp.xi-limit": "CF-1",
+    "cfrp.capacity-increase": "CF-1",
+    "cfrp.secondary-strain": "CF-2",
+}
+
+_CFRP_REF_KEYS = {
+    "GB50367-2013-10.2.1": "cfrp.10.2.1",
+    "GB50367-2013-10.2.2": "cfrp.10.2.2",
+    "GB50367-2013-10.2.3": "cfrp.10.2.3",
+    "GB50367-2013-10.2.4": "cfrp.10.2.4",
+    "GB50367-2013-10.2.8": "cfrp.10.2.8",
+    "GB50367-2013-10.2.10": "cfrp.10.2.10",
+}
+
+_CFRP_FLEXURE_LINE_KEY = "CF-1.cfrp_flexure@GB 50367-2013:10.2.3"
+
+
+def _ir_num(value, unit, dimension):
+    return {"kind": "num", "value": float(value), "unit": unit,
+            "dimension": dimension}
+
+
+def _ir_param(param_id):
+    return {"kind": "param", "param_id": param_id}
+
+
+def _ir_cparam(source_id):
+    return _ir_param(_CFRP_CASE_PARAM_IDS[source_id])
+
+
+def _ir_intermediate(intermediate_id):
+    return {"kind": "intermediate", "id": intermediate_id}
+
+
+def _ir_const(name, value, unit, dimension, source_ref):
+    return {"kind": "const", "name": name, "value": float(value),
+            "unit": unit, "dimension": dimension, "source_ref": source_ref}
+
+
+def _ir_op(op, *args):
+    return {"kind": "op", "op": op, "args": list(args)}
+
+
+def _ir_convert(value, from_unit, to_unit, factor):
+    return {"kind": "convert", "value": value, "from_unit": from_unit,
+            "to_unit": to_unit, "factor": float(factor)}
+
+
+def _review_payload(pack, key):
+    """从器官 data 读取核对元数据；代码不判断中文状态，只读 review_status。"""
+    entry = pack.clause(key)
+    status = entry.get("review_status")
+    if status not in ("verified", "unverified"):
+        status = "unverified"
+    review_ref = entry.get("review_ref")
+    reviewed_on = entry.get("reviewed_on")
+    if status == "verified" and not review_ref:
+        raise ContractError("条款 %s review_status=verified 但缺 review_ref" % key)
+    return status, review_ref, reviewed_on
+
+
+def _book_basis(pack, basis, key):
+    entry = pack.clause(key)
+    clause = basis.ref(entry["code"], entry["clause"])
+    status, review_ref, reviewed_on = _review_payload(pack, key)
+    payload = {
+        "code": clause.code,
+        "clause": clause.clause,
+        "version": clause.version,
+        "text": clause.text,
+        "review_status": status,
+    }
+    if review_ref is not None:
+        payload["review_ref"] = review_ref
+    if reviewed_on is not None:
+        payload["reviewed_on"] = reviewed_on
+    return payload
+
+
+def _clause_review(pack, basis, key, ref):
+    entry = pack.clause(key)
+    clause = basis.ref(entry["code"], entry["clause"])
+    status, review_ref, reviewed_on = _review_payload(pack, key)
+    payload = {
+        "code": clause.code,
+        "clause": clause.clause,
+        "version": clause.version,
+        "review_status": status,
+        "ref": ref,
+    }
+    if review_ref is not None:
+        payload["review_ref"] = review_ref
+    if reviewed_on is not None:
+        payload["reviewed_on"] = reviewed_on
+    return payload
+
+
+def _book_inputs(book_params):
+    if not isinstance(book_params, Mapping):
+        raise ContractError("book build 未提供 case 参数视图")
+    inputs = []
+    for _source_id, param_id, symbol, unit, dimension in _CFRP_BOOK_PARAMS:
+        view = book_params.get(param_id)
+        if not isinstance(view, Mapping):
+            raise ContractError("case 参数视图缺 %s" % param_id)
+        if view.get("unit") != unit or view.get("dimension") != dimension:
+            raise ValueError(
+                "参数 %s 单位/量纲不符：case=%r/%r，器官=%r/%r"
+                % (param_id, view.get("unit"), view.get("dimension"),
+                   unit, dimension))
+        source = view.get("source")
+        if source not in ("case", "derived", "table", "code_default"):
+            raise ContractError("参数 %s source 非法：%r" % (param_id, source))
+        inputs.append({
+            "param_id": param_id,
+            "symbol": symbol,
+            "value": view["value"],
+            "unit": view["unit"],
+            "dimension": view["dimension"],
+            "source": source,
+        })
+    return inputs
+
+
+def _cfrp_chain(params, pack=PACK):
+    """本切片的活动分支（M0=0、ψf∈[0,1]）链值；与 calc_cfrp 同式序。"""
+    b = _number(params["b"], "params.b")
+    h = _number(params["h"], "params.h")
+    fc = _number(params["fc"], "params.fc")
+    As = _number(params["As"], "params.As")
+    fy = _number(params["fy"], "params.fy")
+    Afe = _number(params["Afe"], "params.Afe")
+    M0 = _number(params["M0"], "params.M0")
+    M = _number(params["M"], "params.M")
+    ff = _number(params["ff"], "params.ff")
+    ef = _number(params["ef"], "params.ef")
+    as_ = _number(params["as"], "params.as")
+    xi_b = _number(params["xi_b"], "params.xi_b")
+    if M0 != 0.0:
+        raise ContractError("本切片 book_line 只支持 M0=0 一次受力分支")
+    alpha1 = _number(params.get("alpha1", 1.0), "params.alpha1")
+    Asc = _number(params.get("Asc", 0.0), "params.Asc")
+    ap = _number(params.get("ap", 0.0), "params.ap")
+    fyp = _number(params.get("fyp", fy), "params.fyp")
+    eps_cu = float(pack.constants["eps_cu"])
+
+    h0 = h - as_
+    if h0 <= 0.0:
+        raise ValueError("几何参数无效：h−as=%s ≤ 0" % h0)
+    a_fc_b = alpha1 * fc * b
+    t_net = fy * As - fyp * Asc
+    k_coupling = ff * Afe / ef
+    f_full = ff * Afe
+    b_coef = t_net - k_coupling * (eps_cu + 0.0)
+    c_coef = 0.8 * k_coupling * eps_cu * h
+    disc = b_coef * b_coef + 4.0 * a_fc_b * c_coef
+    x_uncapped = (b_coef + math.sqrt(disc)) / (2.0 * a_fc_b)
+    eps_design = f_full / k_coupling
+    psi_raw = (0.8 * eps_cu * h / x_uncapped - eps_cu) / eps_design
+    x, psi_f = solve_flexure_x(a_fc_b, t_net, k_coupling, 0.0, h,
+                               f_full, eps_cu)
+    mu = (a_fc_b * x * (h - x / 2.0) + fyp * Asc * (h - ap)
+          - fy * As * (h - h0))
+    mu_knm = mu / 1.0e6
+    x0 = t_net / a_fc_b
+    mu0 = a_fc_b * x0 * (h0 - x0 / 2.0) + fyp * Asc * (h0 - ap)
+    increase = mu_knm / (mu0 / 1.0e6) - 1.0
+    return {
+        "b": b, "h": h, "fc": fc, "As": As, "fy": fy, "Afe": Afe,
+        "M": M, "ff": ff, "ef": ef, "as": as_, "xi_b": xi_b,
+        "eps_cu": eps_cu, "h0": h0, "a_fc_b": a_fc_b, "t_net": t_net,
+        "k_coupling": k_coupling, "f_full": f_full, "b_coef": b_coef,
+        "c_coef": c_coef, "disc": disc, "x_uncapped": x_uncapped,
+        "eps_design": eps_design, "psi_raw": psi_raw, "x": x,
+        "psi_f": psi_f, "mu": mu, "mu_knm": mu_knm, "x0": x0,
+        "mu0": mu0, "mu0_knm": mu0 / 1.0e6, "increase": increase,
+    }
+
+
+def _cfrp_flexure_line(chain, inputs, basis, pack):
+    eps_cu = _ir_const("eps_cu", chain["eps_cu"], "-", "ratio",
+                       "GB50367-10.2.3-eps_cu")
+    h = _ir_cparam("h")
+    x_node = _ir_intermediate("x")
+    h0_node = _ir_intermediate("h0")
+    a_fc_b_node = _ir_convert(
+        _ir_op("*", _ir_num(1.0, "-", "ratio"), _ir_cparam("fc"), _ir_cparam("b")),
+        "kN/m", "N/mm", 1.0)
+    t_net_node = _ir_op(
+        "-", _ir_op("*", _ir_cparam("fy"), _ir_cparam("As")),
+        _ir_num(0.0, "N", "force"))
+    k_node = _ir_op(
+        "/", _ir_op("*", _ir_cparam("ff"), _ir_cparam("Afe")), _ir_cparam("ef"))
+    f_full_node = _ir_op("*", _ir_cparam("ff"), _ir_cparam("Afe"))
+    b_coef_node = _ir_op(
+        "-", _ir_intermediate("t_net"),
+        _ir_op("*", _ir_intermediate("k_coupling"),
+               _ir_op("+", eps_cu, _ir_num(0.0, "-", "ratio"))))
+    c_coef_node = _ir_op(
+        "*", _ir_num(0.8, "-", "ratio"), _ir_intermediate("k_coupling"),
+        eps_cu, h)
+    b_scaled_node = _ir_op(
+        "/", _ir_intermediate("b_coef"), _ir_intermediate("a_fc_b"))
+    c_scaled_node = _ir_op(
+        "/", _ir_intermediate("c_coef"), _ir_intermediate("a_fc_b"))
+    disc_node = _ir_op(
+        "+",
+        _ir_op("*", _ir_intermediate("b_coef_scaled"),
+               _ir_intermediate("b_coef_scaled")),
+        _ir_op("*", _ir_num(4.0, "-", "count"),
+               _ir_intermediate("c_coef_scaled")))
+    x_uncapped_node = _ir_op(
+        "/",
+        _ir_op("+", _ir_intermediate("b_coef_scaled"),
+               _ir_op("pow", _ir_intermediate("disc"),
+                      _ir_num(0.5, "-", "ratio"))),
+        _ir_num(2.0, "-", "count"))
+    eps_design_node = _ir_op(
+        "/", _ir_intermediate("f_full"), _ir_intermediate("k_coupling"))
+    psi_raw_node = _ir_op(
+        "/",
+        _ir_op("-",
+               _ir_op("-",
+                      _ir_op("/",
+                             _ir_op("*", _ir_num(0.8, "-", "ratio"), eps_cu, h),
+                             _ir_intermediate("x_uncapped")),
+                      eps_cu),
+               _ir_num(0.0, "-", "ratio")),
+        _ir_intermediate("eps_design"))
+    mu_node = _ir_op(
+        "-",
+        _ir_op("*", _ir_intermediate("a_fc_b"), x_node,
+               _ir_op("-", h,
+                      _ir_op("/", x_node, _ir_num(2.0, "-", "count")))),
+        _ir_op("*", _ir_cparam("fy"), _ir_cparam("As"),
+               _ir_op("-", h, h0_node)))
+    mu_knm_node = _ir_convert(mu_node, "N.mm", "kN.m", 1.0e-6)
+
+    intermediates = [
+        {"id": "h0", "symbol": "h0", "expr": _ir_op("-", h, _ir_cparam("as")),
+         "value": chain["h0"], "unit": "mm", "dimension": "length"},
+        {"id": "a_fc_b", "symbol": "α1·fc0·b", "expr": a_fc_b_node,
+         "value": chain["a_fc_b"], "unit": "N/mm", "dimension": "line_load"},
+        {"id": "t_net", "symbol": "fy0·As0", "expr": t_net_node,
+         "value": chain["t_net"], "unit": "N", "dimension": "force"},
+        {"id": "k_coupling", "symbol": "k", "expr": k_node,
+         "value": chain["k_coupling"], "unit": "N", "dimension": "force"},
+        {"id": "f_full", "symbol": "ff·Afe", "expr": f_full_node,
+         "value": chain["f_full"], "unit": "N", "dimension": "force"},
+        {"id": "b_coef", "symbol": "b", "expr": b_coef_node,
+         "value": chain["b_coef"], "unit": "N", "dimension": "force"},
+        {"id": "c_coef", "symbol": "c", "expr": c_coef_node,
+         "value": chain["c_coef"], "unit": "N.mm", "dimension": "moment"},
+        {"id": "b_coef_scaled", "symbol": "b/a", "expr": b_scaled_node,
+         "value": chain["b_coef"] / chain["a_fc_b"],
+         "unit": "mm", "dimension": "length"},
+        {"id": "c_coef_scaled", "symbol": "c/a", "expr": c_scaled_node,
+         "value": chain["c_coef"] / chain["a_fc_b"],
+         "unit": "mm2", "dimension": "area"},
+        {"id": "disc", "symbol": "Δ", "expr": disc_node,
+         "value": (chain["b_coef"] / chain["a_fc_b"]) ** 2
+                  + 4.0 * (chain["c_coef"] / chain["a_fc_b"]),
+         "unit": "mm2", "dimension": "area"},
+        {"id": "x_uncapped", "symbol": "x", "expr": x_uncapped_node,
+         "value": chain["x_uncapped"], "unit": "mm", "dimension": "length"},
+        {"id": "eps_design", "symbol": "εf_design", "expr": eps_design_node,
+         "value": chain["eps_design"], "unit": "-", "dimension": "ratio"},
+        {"id": "psi_raw", "symbol": "ψf,raw", "expr": psi_raw_node,
+         "value": chain["psi_raw"], "unit": "-", "dimension": "ratio"},
+        {"id": "x", "symbol": "x", "expr": _ir_intermediate("x_uncapped"),
+         "value": chain["x"], "unit": "mm", "dimension": "length"},
+        {"id": "psi_f", "symbol": "ψf", "expr": _ir_intermediate("psi_raw"),
+         "value": chain["psi_f"], "unit": "-", "dimension": "ratio"},
+        {"id": "mu", "symbol": "Mu", "expr": mu_node,
+         "value": chain["mu"], "unit": "N.mm", "dimension": "moment"},
+    ]
+    clause_refs = list(_CFRP_FLEXURE_REFS)
+    return {
+        "section_id": _CFRP_LINE_SECTIONS["cfrp.flexure"],
+        "item_id": _CFRP_ITEM_ALIASES["cfrp.flexure"],
+        "title": "CFRP 布加固梁正截面受弯承载力",
+        "kind": "check",
+        "basis": _book_basis(pack, basis, "cfrp.10.2.3"),
+        "inputs": inputs,
+        "formula": {
+            "readable": ("Mu = α1·fc0·b·x·(h−x/2) + f'y0·A's0·(h−a′) − "
+                         "fy0·As0·(h−h0)；x 由式(10.2.3-2/3)求解，"
+                         "ψf=(0.8εcu·h/x−εcu−εf0)/εf（本算例 εf0=0）"),
+            "ir": {"kind": "compare", "comparator": ">=",
+                   "lhs": mu_knm_node, "rhs": _ir_cparam("M")},
+        },
+        "intermediates": intermediates,
+        "result": {"value": chain["mu_knm"], "unit": "kN.m",
+                   "dimension": "moment"},
+        "limit": {"value": chain["M"], "unit": "kN.m", "dimension": "moment",
+                  "comparator": ">=",
+                  "source": {"kind": "clause", "ref": "GB50367-2013-10.2.3"}},
+        "ratio": chain["M"] / chain["mu_knm"],
+        "verdict": "ok",
+        "depends_on": [spec[1] for spec in _CFRP_BOOK_PARAMS],
+        "clause_refs": clause_refs,
+        "clause_reviews": [
+            _clause_review(pack, basis, _CFRP_REF_KEYS[ref], ref)
+            for ref in clause_refs
+        ],
+    }
+
+
+_CFRP_FLEXURE_REFS = (
+    "GB50367-2013-10.2.1",
+    "GB50367-2013-10.2.3",
+    "GB50367-2013-10.2.4",
+    "GB50367-2013-10.2.8",
+)
+
+
+def _cfrp_xi_line(chain, inputs, basis, pack):
+    eps_cu = _ir_const("eps_cu", chain["eps_cu"], "-", "ratio",
+                       "GB50367-10.2.3-eps_cu")
+    h = _ir_cparam("h")
+    h0_node = _ir_intermediate("h0")
+    a_fc_b_node = _ir_convert(
+        _ir_op("*", _ir_num(1.0, "-", "ratio"), _ir_cparam("fc"), _ir_cparam("b")),
+        "kN/m", "N/mm", 1.0)
+    t_net_node = _ir_op(
+        "-", _ir_op("*", _ir_cparam("fy"), _ir_cparam("As")),
+        _ir_num(0.0, "N", "force"))
+    k_node = _ir_op(
+        "/", _ir_op("*", _ir_cparam("ff"), _ir_cparam("Afe")), _ir_cparam("ef"))
+    b_coef_node = _ir_op(
+        "-", _ir_intermediate("t_net"),
+        _ir_op("*", _ir_intermediate("k_coupling"),
+               _ir_op("+", eps_cu, _ir_num(0.0, "-", "ratio"))))
+    c_coef_node = _ir_op(
+        "*", _ir_num(0.8, "-", "ratio"), _ir_intermediate("k_coupling"),
+        eps_cu, h)
+    b_scaled_node = _ir_op(
+        "/", _ir_intermediate("b_coef"), _ir_intermediate("a_fc_b"))
+    c_scaled_node = _ir_op(
+        "/", _ir_intermediate("c_coef"), _ir_intermediate("a_fc_b"))
+    disc_node = _ir_op(
+        "+",
+        _ir_op("*", _ir_intermediate("b_coef_scaled"),
+               _ir_intermediate("b_coef_scaled")),
+        _ir_op("*", _ir_num(4.0, "-", "count"),
+               _ir_intermediate("c_coef_scaled")))
+    x_uncapped_node = _ir_op(
+        "/",
+        _ir_op("+", _ir_intermediate("b_coef_scaled"),
+               _ir_op("pow", _ir_intermediate("disc"),
+                      _ir_num(0.5, "-", "ratio"))),
+        _ir_num(2.0, "-", "count"))
+    xi_bf_node = _ir_op("*", _ir_num(0.85, "-", "ratio"),
+                        _ir_cparam("xi_b"))
+    xi_limit_node = _ir_op("*", _ir_intermediate("xi_bf"), h0_node)
+
+    intermediates = [
+        {"id": "h0", "symbol": "h0", "expr": _ir_op("-", h, _ir_cparam("as")),
+         "value": chain["h0"], "unit": "mm", "dimension": "length"},
+        {"id": "a_fc_b", "symbol": "α1·fc0·b", "expr": a_fc_b_node,
+         "value": chain["a_fc_b"], "unit": "N/mm", "dimension": "line_load"},
+        {"id": "t_net", "symbol": "fy0·As0", "expr": t_net_node,
+         "value": chain["t_net"], "unit": "N", "dimension": "force"},
+        {"id": "k_coupling", "symbol": "k", "expr": k_node,
+         "value": chain["k_coupling"], "unit": "N", "dimension": "force"},
+        {"id": "b_coef", "symbol": "b", "expr": b_coef_node,
+         "value": chain["b_coef"], "unit": "N", "dimension": "force"},
+        {"id": "c_coef", "symbol": "c", "expr": c_coef_node,
+         "value": chain["c_coef"], "unit": "N.mm", "dimension": "moment"},
+        {"id": "b_coef_scaled", "symbol": "b/a", "expr": b_scaled_node,
+         "value": chain["b_coef"] / chain["a_fc_b"],
+         "unit": "mm", "dimension": "length"},
+        {"id": "c_coef_scaled", "symbol": "c/a", "expr": c_scaled_node,
+         "value": chain["c_coef"] / chain["a_fc_b"],
+         "unit": "mm2", "dimension": "area"},
+        {"id": "disc", "symbol": "Δ", "expr": disc_node,
+         "value": (chain["b_coef"] / chain["a_fc_b"]) ** 2
+                  + 4.0 * (chain["c_coef"] / chain["a_fc_b"]),
+         "unit": "mm2", "dimension": "area"},
+        {"id": "x_uncapped", "symbol": "x", "expr": x_uncapped_node,
+         "value": chain["x_uncapped"], "unit": "mm", "dimension": "length"},
+        {"id": "x", "symbol": "x", "expr": _ir_intermediate("x_uncapped"),
+         "value": chain["x"], "unit": "mm", "dimension": "length"},
+        {"id": "xi_bf", "symbol": "ξb,f", "expr": xi_bf_node,
+         "value": 0.85 * chain["xi_b"], "unit": "-", "dimension": "ratio"},
+        {"id": "xi_limit", "symbol": "ξb,f·h0", "expr": xi_limit_node,
+         "value": 0.85 * chain["xi_b"] * chain["h0"],
+         "unit": "mm", "dimension": "length"},
+    ]
+    clause_refs = ["GB50367-2013-10.2.2", "GB50367-2013-10.2.3"]
+    return {
+        "section_id": _CFRP_LINE_SECTIONS["cfrp.xi-limit"],
+        "item_id": _CFRP_ITEM_ALIASES["cfrp.xi-limit"],
+        "title": "CFRP 加固后相对界限受压区高度校核",
+        "kind": "check",
+        "basis": _book_basis(pack, basis, "cfrp.10.2.2"),
+        "inputs": inputs,
+        "formula": {
+            "readable": ("x ≤ ξb,f·h0，ξb,f=0.85ξb；x 由式(10.2.3-2/3)的"
+                         "二次方程自含求解（不引用上游行中间量）"),
+            "ir": {"kind": "compare", "comparator": "<=",
+                   "lhs": _ir_intermediate("x"),
+                   "rhs": _ir_intermediate("xi_limit")},
+        },
+        "intermediates": intermediates,
+        "result": {"value": chain["x"], "unit": "mm", "dimension": "length"},
+        "limit": {"value": 0.85 * chain["xi_b"] * chain["h0"],
+                  "unit": "mm", "dimension": "length", "comparator": "<=",
+                  "source": {"kind": "clause", "ref": "GB50367-2013-10.2.2"}},
+        "ratio": chain["x"] / (0.85 * chain["xi_b"] * chain["h0"]),
+        "verdict": "ok",
+        "depends_on": ["b_width", "h_depth", "fc_design", "as_rebar",
+                       "fy_rebar", "afe_cfrp", "ff_cfrp", "ef_cfrp",
+                       "as_cover", "xi_b"],
+        "clause_refs": clause_refs,
+        "clause_reviews": [
+            _clause_review(pack, basis, _CFRP_REF_KEYS[ref], ref)
+            for ref in clause_refs
+        ],
+    }
+
+
+def _cfrp_capacity_line(chain, inputs, basis, pack):
+    eps_cu = _ir_const("eps_cu", chain["eps_cu"], "-", "ratio",
+                       "GB50367-10.2.3-eps_cu")
+    h = _ir_cparam("h")
+    h0_node = _ir_intermediate("h0")
+    a_fc_b_node = _ir_convert(
+        _ir_op("*", _ir_num(1.0, "-", "ratio"), _ir_cparam("fc"), _ir_cparam("b")),
+        "kN/m", "N/mm", 1.0)
+    t_net_node = _ir_op(
+        "-", _ir_op("*", _ir_cparam("fy"), _ir_cparam("As")),
+        _ir_num(0.0, "N", "force"))
+    x0_node = _ir_op(
+        "/", _ir_intermediate("t_net"), _ir_intermediate("a_fc_b"))
+    mu0_node = _ir_op(
+        "*", _ir_intermediate("a_fc_b"), _ir_intermediate("x0"),
+        _ir_op("-", h0_node,
+               _ir_op("/", _ir_intermediate("x0"),
+                      _ir_num(2.0, "-", "count"))))
+    mu0_knm_node = _ir_convert(mu0_node, "N.mm", "kN.m", 1.0e-6)
+    mu_upstream_node = {"kind": "line", "line_key": _CFRP_FLEXURE_LINE_KEY}
+    increase_node = _ir_op(
+        "-",
+        _ir_op("/", mu_upstream_node, _ir_intermediate("mu0_knm")),
+        _ir_num(1.0, "-", "ratio"))
+    limit_node = _ir_const("capacity_increase_max",
+                           float(pack.constants["capacity_increase_max"]),
+                           "-", "ratio", "GB50367-10.2.10-limit")
+
+    intermediates = [
+        {"id": "h0", "symbol": "h0", "expr": _ir_op("-", h, _ir_cparam("as")),
+         "value": chain["h0"], "unit": "mm", "dimension": "length"},
+        {"id": "a_fc_b", "symbol": "α1·fc0·b", "expr": a_fc_b_node,
+         "value": chain["a_fc_b"], "unit": "N/mm", "dimension": "line_load"},
+        {"id": "t_net", "symbol": "fy0·As0", "expr": t_net_node,
+         "value": chain["t_net"], "unit": "N", "dimension": "force"},
+        {"id": "x0", "symbol": "x0", "expr": x0_node,
+         "value": chain["x0"], "unit": "mm", "dimension": "length"},
+        {"id": "mu0", "symbol": "Mu0", "expr": mu0_node,
+         "value": chain["mu0"], "unit": "N.mm", "dimension": "moment"},
+        {"id": "mu0_knm", "symbol": "Mu0(kN·m)", "expr": mu0_knm_node,
+         "value": chain["mu0_knm"], "unit": "kN.m", "dimension": "moment"},
+        {"id": "mu_upstream", "symbol": "Mu", "expr": mu_upstream_node,
+         "value": chain["mu_knm"], "unit": "kN.m", "dimension": "moment"},
+        {"id": "increase", "symbol": "ΔMu/Mu0", "expr": increase_node,
+         "value": chain["increase"], "unit": "-", "dimension": "ratio"},
+    ]
+    clause_refs = ["GB50367-2013-10.2.10", "GB50367-2013-10.2.3"]
+    return {
+        "section_id": _CFRP_LINE_SECTIONS["cfrp.capacity-increase"],
+        "item_id": _CFRP_ITEM_ALIASES["cfrp.capacity-increase"],
+        "title": "CFRP 受弯承载力提高幅度校核",
+        "kind": "check",
+        "basis": _book_basis(pack, basis, "cfrp.10.2.10"),
+        "inputs": inputs,
+        "formula": {
+            "readable": ("提高幅度 = Mu/Mu0 − 1 ≤ 40%；Mu 引用上游 "
+                         "cfrp_flexure 行结果，Mu0 由原截面 x0 链本地重算"),
+            "ir": {"kind": "compare", "comparator": "<=",
+                   "lhs": increase_node, "rhs": limit_node},
+        },
+        "intermediates": intermediates,
+        "result": {"value": chain["increase"], "unit": "-",
+                   "dimension": "ratio"},
+        "limit": {"value": float(pack.constants["capacity_increase_max"]),
+                  "unit": "-", "dimension": "ratio", "comparator": "<=",
+                  "source": {"kind": "constant",
+                             "ref": "GB50367-2013-10.2.10/capacity_increase_max"}},
+        "ratio": chain["increase"] / float(pack.constants["capacity_increase_max"]),
+        "verdict": "ok",
+        "depends_on": [_CFRP_FLEXURE_LINE_KEY, "b_width", "h_depth",
+                       "fc_design", "as_rebar", "fy_rebar", "afe_cfrp",
+                       "ff_cfrp", "ef_cfrp", "as_cover", "m_design"],
+        "clause_refs": clause_refs,
+        "clause_reviews": [
+            _clause_review(pack, basis, _CFRP_REF_KEYS[ref], ref)
+            for ref in clause_refs
+        ],
+    }
+
+
+def _cfrp_secondary_line(inputs, basis, pack):
+    clause_refs = ["GB50367-2013-10.2.8"]
+    return {
+        "section_id": _CFRP_LINE_SECTIONS["cfrp.secondary-strain"],
+        "item_id": _CFRP_ITEM_ALIASES["cfrp.secondary-strain"],
+        "title": "二次受力滞后应变说明",
+        "kind": "narrative",
+        "basis": _book_basis(pack, basis, "cfrp.10.2.8"),
+        "inputs": inputs,
+        "formula": {
+            "readable": ("εf0 = αf·M0k/(Es·As·h0)；本算例 M0k=0 → αf=0、"
+                         "εf0=0（activated=false，二次受力未激活）"),
+        },
+        "verdict": "ok",
+        "depends_on": ["m0_preload", "es_rebar", "as_rebar", "h_depth"],
+        "clause_refs": clause_refs,
+        "clause_reviews": [
+            _clause_review(pack, basis, _CFRP_REF_KEYS[ref], ref)
+            for ref in clause_refs
+        ],
+        "warnings": ["activated=false：M0k=0，αf=0，εf0=0（二次受力未激活）"],
+    }
+
+
+def _records_by_item(records):
+    output = {}
+    for record in records:
+        output[record.item_id] = record
+    return output
+
+
+def book_line(module_id, params, records, basis, book_params, pack=PACK):
+    """构造本切片 CFRP 单场景的 4 行 book_line 素材（只在器官内计算）。"""
+    if module_id != "cfrp_beam_flexure":
+        raise ContractError("本切片只为 cfrp_beam_flexure 提供 book_line，得到 %s"
+                            % module_id)
+    chain = _cfrp_chain(params, pack)
+    inputs = _book_inputs(book_params)
+    by_item = _records_by_item(records)
+    lines = [
+        _cfrp_flexure_line(chain, inputs, basis, pack),
+        _cfrp_xi_line(chain, inputs, basis, pack),
+        _cfrp_capacity_line(chain, inputs, basis, pack),
+        _cfrp_secondary_line([item for item in inputs
+                              if item["param_id"] in (
+                                  "m0_preload", "es_rebar",
+                                  "as_rebar", "h_depth")],
+                             basis, pack),
+    ]
+    for line in lines:
+        record_item = next(
+            (item for item, alias in _CFRP_ITEM_ALIASES.items()
+             if alias == line["item_id"]), None)
+        record = by_item.get(record_item)
+        if record is None:
+            raise ContractError("book_line 缺对应的器官记录：%s" % line["item_id"])
+        mapped = "ok" if record.verdict == OK else "rejected"
+        if line["verdict"] != mapped:
+            raise ContractError("book_line.verdict 与器官记录不一致：%s"
+                                % line["item_id"])
+        line["verdict"] = mapped
+    return lines
+
+
+def default_basis() -> Basis:
+    """默认条文库：直接取器官 data 的 clauses（去重，text 用 topic）。
+
+    显式 ``--basis`` 仍是首选；默认库只保证本器官行有可解析锚点，不改变
+    ``check`` 语义。``code_text_authenticity`` 仍未被本函数证明。
+    """
+    clauses = []
+    seen = set()
+    for entry in DATA["clauses"].values():
+        version = entry.get("version")
+        if not version:
+            raise ContractError("条款 %s %s 缺 version"
+                                % (entry.get("code"), entry.get("clause")))
+        key = (entry["code"], entry["clause"])
+        if key in seen:
+            continue
+        seen.add(key)
+        clauses.append(Clause(code=entry["code"], clause=entry["clause"],
+                              version=version,
+                              text=entry.get("topic") or ""))
+    return Basis(version="member-strengthening-%s" % VERSION,
+                 clauses=tuple(clauses))
+
+
+# ---------------------------------------------------------------------------
 # 器官入口
 # ---------------------------------------------------------------------------
 def evaluate(subject, basis):
@@ -1143,7 +1781,22 @@ def evaluate(subject, basis):
         calc = _require(subject, "calc", "subject")
         module_id = _text(_require(calc, "module", "calc"), "calc.module")
         params = _require(calc, "params", "calc")
-        return run_calc(module_id, params, basis)
+        records = run_calc(module_id, params, basis)
+        book_params = calc.get("book_params")
+        if book_params is not None:
+            lines = book_line(module_id, params, records, basis, book_params)
+            by_alias = {line["item_id"]: line for line in lines}
+            output = []
+            for record in records:
+                alias = _CFRP_ITEM_ALIASES.get(record.item_id)
+                line = by_alias.get(alias) if alias is not None else None
+                if line is None:
+                    raise ContractError("器官记录缺 book_line：%s" % record.item_id)
+                evidence = dict(record.evidence)
+                evidence["book_line"] = line
+                output.append(replace(record, evidence=evidence))
+            return tuple(output)
+        return records
     if mode == MODE_SCHEME:
         card = make_card(_require(subject, "scheme", "subject"), case_id)
         return run_scheme(card, basis)
@@ -1165,5 +1818,5 @@ __all__ = [
     "RULES", "CHECKLIST", "INVENTORY", "Rules", "PACK", "evaluate",
     "run_calc", "run_scheme", "run_checklist", "make_card", "validate_params",
     "lookup_alpha_f", "alpha_spt_from_table", "fbd_from_table",
-    "solve_flexure_x", "solve_x_from_moment",
+    "solve_flexure_x", "solve_x_from_moment", "book_line", "default_basis",
 ]
