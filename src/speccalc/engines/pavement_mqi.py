@@ -17,16 +17,15 @@
 
 依据口径：``clause`` 字段取旧仓系数键（``deduct_ratio.asphalt_distress`` /
 ``grade_threshold.pci`` …），不是条号——旧仓 15 格系数的 ``basis[].clause`` 全为空
-（官方渠道取不到条款号与表号原文）。详见 ``docs/pavement-mqi.md``。
+（官方渠道取不到条款号与表号原文）。详见 ``docs/contracts.md``。
 """
 
 from __future__ import annotations
 
 from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
-from speccalc.core.data import load
+from speccalc.data import load
 from speccalc.core.ledger import OK, REJECTED, CalculationRecord, ContractError
-from speccalc.core.registry import Pack, register
 
 SLUG = "pavement-mqi"
 VERSION = "0.1.0"
@@ -450,14 +449,7 @@ def evaluate(subject: Mapping, basis) -> Iterable[CalculationRecord]:
     return tuple(records)
 
 
-register(
-    Pack(
-        slug=SLUG,
-        version=VERSION,
-        summary="公路技术状况评定：PCI / 路况等级 / 养护对策 / 路线 MQI（JTG 5210-2018 口径）",
-        input_fields=("project", "minimum_grade", "segments", "coefficients"),
-        evaluate=evaluate,
-    )
-)
+SUMMARY = "公路技术状况评定：PCI / 路况等级 / 养护对策 / 路线 MQI（JTG 5210-2018 口径）"
+INPUT_FIELDS = ("project", "minimum_grade", "segments", "coefficients")
 
 __all__ = ["SLUG", "VERSION", "evaluate", "GRADE_ORDER", "COMPONENTS"]

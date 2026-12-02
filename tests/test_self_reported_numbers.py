@@ -1,14 +1,17 @@
 # -*- coding: utf-8 -*-
 """自述数字与台账一致性门禁（旧 app/test_self_reported_numbers.py 迁移，11 项）。
 
-本组是数据/文档门，不依赖旧包，逻辑基本原样保留；仅做两处适配：
-1. 测试根从 ``code/backend/tests`` + ``tests`` 收敛为单一 ``tests``
-   （旧 67 项已逐项迁入，分母保持 1898，不得净减）；
-2. 两条 bench 退出码门改为「旧 bench 已退场 + README 标注历史基准」门。
+R3.1 README 换成紧凑模板后，旧的自指数字门（873 / 876 / 1898 项 / 0.55–0.80 /
+历史基准）不再适用：前 7 项改为新模板门（篇幅、七段标题、无旧评测数字、
+无逐测试计数、无长 mermaid、演示命令可跑）；后 4 项数据台账门原样保留。
 """
+import contextlib
+import io
 import json
 import os
 import re
+import shlex
+import sys
 
 import pytest
 
@@ -18,17 +21,22 @@ DATA_README = os.path.join(REPO, "data", "README.md")
 DATA = os.path.join(REPO, "data")
 TOOLS = os.path.join(REPO, "code", "backend", "tools")
 
-LEGACY_DUPLICATES = frozenset({
-    "test_pit_monitoring_checker.py",
-    "test_pit_monitoring_matrix.py",
-    "test_road_mqi_checker.py",
-    "test_road_mqi_contract.py",
-    "test_road_mqi_deduct.py",
-    "test_road_mqi_grade.py",
-    "test_steel_design_checker.py",
-    "test_steel_design_checks.py",
-    "test_steel_design_params.py",
-})
+SRC = os.path.join(REPO, "src")
+if SRC not in sys.path:
+    sys.path.insert(0, SRC)
+
+from speccalc import cli  # noqa: E402
+
+#: R3.1 模板固定标题：主标题 + 六个二级段落；第一段只有一句定位，无单独二级标题。
+README_HEADINGS = (
+    "# speccalc",
+    "## 30 秒上手",
+    "## 能力表",
+    "## 命令参考",
+    "## 产物示例",
+    "## 边界与不宣称",
+    "## License",
+)
 
 
 def read(path):
@@ -36,84 +44,91 @@ def read(path):
         return f.read()
 
 
-def count_tests():
-    """统计产品测试根 ``tests/`` 下的测试函数数（旧套件已 67 项全量迁入）。
+def readme_commands(text):
+    """抽出 README bash 代码块里的 ``speccalc ...`` 演示命令（含续行）。"""
+    commands = []
+    for block in re.findall(r"```(?:bash|sh)\s*\n(.*?)```", text, re.S | re.I):
+        pending = []
+        for raw in block.splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            if line.endswith("\\"):
+                pending.append(line[:-1].strip())
+                continue
+            pending.append(line)
+            joined = " ".join(pending)
+            pending = []
+            if joined.startswith("speccalc "):
+                commands.append(joined)
+    return commands
 
-    口径不变：``def test_*`` 函数数，不用 parametrize（用了会让函数数≠收集数）。
-    """
-    total = 0
-    tdir = os.path.join(REPO, "tests")
-    for name in sorted(os.listdir(tdir)):
-        if not (name.startswith("test_") and name.endswith(".py")):
-            continue
-        if name in LEGACY_DUPLICATES:
-            continue
-        src = read(os.path.join(tdir, name))
-        total += len(re.findall(r"^def (test_\w+)", src, re.M))
-        assert not re.search(r"^\s*@\S*parametrize", src, re.M), \
-            "%s 使用了 parametrize 装饰器，会让测试计数口径失真；请拆成独立函数" % name
-    return total
+
+def run_readme_command(command, tmp_path, monkeypatch):
+    """真跑 README 演示命令；<tmp>/ 与 /tmp/ 都改写到 pytest 受控目录。"""
+    monkeypatch.chdir(REPO)
+    argv = shlex.split(command)
+    argv = [arg.replace("<tmp>/", str(tmp_path) + "/").replace(
+        "/tmp/", str(tmp_path) + "/") for arg in argv]
+    buffer = io.StringIO()
+    with contextlib.redirect_stdout(buffer), contextlib.redirect_stderr(buffer):
+        code = cli.main(argv[1:])
+    assert code == 0, "%s -> rc %d: %s" % (command, code, buffer.getvalue())
 
 
-# ---------- D3：README 的基准数字 ----------
+# ---------- D3：README 的旧评测数字 ----------
 def test_readme_has_no_stale_field_count():
     text = read(README)
-    assert "876" not in text, "README 仍含不可复现的 876 字段（实测 seed 1 = 873）"
+    assert "873" not in text, "R3.1 模板不得复述旧字段数 873"
+    assert "876" not in text, "R3.1 模板不得复述旧字段数 876"
 
 
 def test_readme_field_count_matches_bench_and_names_seed():
     text = read(README)
-    assert "873" in text, "README 应写明实测字段数 873"
-    lines = [ln for ln in text.splitlines() if "873" in ln]
-    assert lines
-    assert any(("seed 1" in ln) or ("seed1" in ln.lower()) for ln in lines), \
-        "873 必须与种子写在同一行: %r" % lines
+    assert "1898" not in text, "R3.1 模板不得写逐测试计数 1898"
+    assert not re.search(r"运行测试（\s*\d+\s*项", text), "README 不得写「运行测试（N 项）」"
+    assert not re.search(r"\d+\s*项(?:单元/集成)?测试", text), "README 不得写「N 项单元/集成测试」"
 
 
 def test_bench_drawings_has_exit_gate():
-    """旧：bench_drawings.py 的 sys.exit 门；新：脚本退场，README 标为历史基准。"""
-    assert not os.path.exists(os.path.join(TOOLS, "bench_drawings.py"))
-    assert "历史基准" in read(README)
+    """旧：bench 脚本退场门；新：README 紧凑模板篇幅门。"""
+    text = read(README)
+    assert len(text.splitlines()) <= 120, \
+        "README 不得超过 120 行（当前 %d 行）" % len(text.splitlines())
 
 
 def test_bench_consistency_has_exit_gate():
-    """旧：bench_consistency.py 的 sys.exit 门；新：脚本退场，README 标为历史基准。"""
-    assert not os.path.exists(os.path.join(TOOLS, "bench_consistency.py"))
-    assert "历史基准" in read(README)
+    """旧：README 标「历史基准」；新：七段标题齐全且不出现历史基准。"""
+    lines = [line.strip() for line in read(README).splitlines()]
+    for heading in README_HEADINGS:
+        assert heading in lines, "README 缺少模板段落标题：%s" % heading
+    assert "历史基准" not in lines
 
 
 def test_readme_rag_band_matches_fixture():
-    probes_path = os.path.join(REPO, "code", "knowledge", "rag_probes.json")
-    if not os.path.exists(probes_path):
-        pytest.skip("探针夹具缺失")
-    with open(probes_path, "r", encoding="utf-8") as f:
-        probes = json.load(f)
-    scores = [p["expected_top1"] for p in probes.get("probes", [])]
-    assert scores
-    lo, hi = min(scores), max(scores)
+    """旧：RAG 分数带门；新：无旧分数带、无长 mermaid 图。"""
     text = read(README)
-    assert ("%.4f" % lo) in text or ("%.2f" % lo) in text
-    assert ("%.4f" % hi) in text or ("%.2f" % hi) in text
     assert "0.55–0.80" not in text and "0.55-0.80" not in text
+    assert "```mermaid" not in text.lower(), "README 模板不得含长 mermaid 图"
 
 
-# ---------- 测试数自述 ----------
-def test_readme_test_count_matches_collection():
-    text = read(README)
-    m = re.search(r"运行测试（(\d+)\s*项", text)
-    assert m, "README 快速开始里应写明「运行测试（N 项...」"
-    claimed = int(m.group(1))
-    actual = count_tests()
-    assert claimed == actual, "README 写 %d 项，实际 %d 项（同步 README）" % (claimed, actual)
+def test_readme_test_count_matches_collection(tmp_path, monkeypatch):
+    """旧：README 自述测试数；新：README 里每条 speccalc 演示命令都能真跑。"""
+    commands = readme_commands(read(README))
+    assert any(command.startswith("speccalc list") for command in commands), \
+        "README 30 秒上手应含 speccalc list 演示命令"
+    for command in commands:
+        run_readme_command(command, tmp_path, monkeypatch)
 
 
 def test_readme_dir_tree_test_count_matches_collection():
+    """旧：目录树自述测试数；新：check / case init 演示命令齐全。"""
     text = read(README)
-    m = re.search(r"(\d+)\s*项单元/集成测试", text)
-    assert m, "README 目录结构里应写明「N 项单元/集成测试」"
-    claimed = int(m.group(1))
-    actual = count_tests()
-    assert claimed == actual, "目录结构写 %d 项，实际 %d 项" % (claimed, actual)
+    commands = readme_commands(text)
+    assert any(command.startswith("speccalc check member-strengthening")
+               for command in commands), "README 应含 check 演示命令"
+    assert any(command.startswith("speccalc case init")
+               for command in commands), "README 应含 case init 演示命令"
 
 
 # ---------- D7：data/README.md 的文件清单 ----------

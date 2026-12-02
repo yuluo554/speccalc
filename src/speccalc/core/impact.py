@@ -1,5 +1,6 @@
-"""R2.2b · 只读「受影响行依赖」报告（``speccalc book impact``）。
+"""纯依赖影响分析：case + book + 参数 ID → 只读受影响行报告。
 
+本模块不做文件读写（读入在 ``speccalc.io.impact``），也不改书。
 口径（按公式实际求值，不按 ``inputs``/``depends_on`` 全表）：
 
 - 对每行的 ``formula.ir`` 与 ``intermediates[].expr`` 取实际求值子树：
@@ -17,11 +18,9 @@
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
 from typing import Any, Mapping, Optional
 
-from speccalc.core.book import case_content_hash, load_case
+from speccalc.core.book import case_content_hash
 
 IMPACT_SCHEMA_VERSION = "speccalc.r2.impact/1"
 
@@ -36,20 +35,6 @@ IMPACT_NOTE = (
 
 class ImpactError(ValueError):
     """impact 输入不合法（书/case 不匹配、参数未声明等），CLI → rc 2。"""
-
-
-def _read_book(book_path: str) -> dict:
-    path = Path(book_path)
-    if not path.exists():
-        raise ImpactError("书文件不存在：%s" % path)
-    try:
-        with open(path, "r", encoding="utf-8") as handle:
-            book = json.load(handle)
-    except json.JSONDecodeError as exc:
-        raise ImpactError("书 JSON 解析失败：%s" % exc) from exc
-    if not isinstance(book, Mapping):
-        raise ImpactError("书必须是 JSON 对象")
-    return dict(book)
 
 
 def _result_subtree(line: Mapping) -> Optional[Mapping]:
@@ -165,11 +150,8 @@ def _narrative_mentions(line: Mapping, param_id: str) -> bool:
     return False
 
 
-def impact_report(case_path: str, book_path: str, param_id: str) -> dict:
-    """生成只读影响报告；不写任何文件。"""
-    case = load_case(case_path)
-    book = _read_book(book_path)
-
+def impact_report(case: Mapping, book: Mapping, param_id: str) -> dict:
+    """生成只读影响报告；不改书、不读文件。"""
     case_ref = book.get("case_ref")
     if not isinstance(case_ref, Mapping):
         raise ImpactError("书缺 case_ref，无法确认与当前 case 的绑定")

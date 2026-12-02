@@ -31,11 +31,10 @@ from speccalc.core import (  # noqa: E402
     OK,
     REJECTED,
 )
-from speccalc.core.data import load as load_data  # noqa: E402
-from speccalc.modules import load_builtin  # noqa: E402
+from speccalc.data import load as load_data  # noqa: E402
+from speccalc.engines import registry as organ_registry  # noqa: E402
 
-load_builtin()
-ORGAN = importlib.import_module("speccalc.modules.formwork-scaffold")
+ORGAN = importlib.import_module("speccalc.engines.formwork_scaffold")
 SLUG = ORGAN.SLUG
 DATA = load_data("formwork-scaffold.json")
 PACK = ORGAN.PACK

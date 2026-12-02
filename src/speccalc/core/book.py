@@ -1,36 +1,26 @@
-"""R2.1a 产品层：计算算例（case）与计算册（book）构建。
+"""计算册领域层：算例（case）校验、参数变换、逐行组装与确定性哈希。
 
-本模块只做产品层职责：case 读写、单位/精度、行组装（章节 / 稳定行号 /
-控制工况汇总）、完整性哈希与 staging 输出。**公式、查表数值、条款映射与
-公式 IR 由器官提供**（``CalculationRecord.evidence["book_line"]``），
-产品层只搬移、不计算。
+本模块是纯领域逻辑：只吃 dict、只出 dict，不读文件、不导入器官。
+读入/写出在 ``speccalc.io``；器官调用由 ``speccalc.io.book`` 编排。
+公式、查表数值、条款映射与公式 IR 由器官提供（``CalculationRecord.evidence["book_line"]``），
+本层只搬移、校验与组装，不自行计算。
 
-本切片只支持 ``formwork-scaffold`` 器官的 M-1（不组合风立杆稳定）+ calc 模式。
-``book build`` 只写 ``<out>/.staging/<case_id>.book.json``，不写最终
-``<out>/<case_id>.book.json``，也不提供 verified/accepted/final 状态；
-最终发布由 R2.1b 的 :mod:`speccalc.core.book_verify` 在独立重算通过后完成。
+两种剖面：脚手架 M-1（不组合风立杆稳定）与 CFRP 受弯加固（可多工况）。
+``book build`` 只产出 staging 书；最终发布由 ``speccalc.io.verify`` 独立重算后完成。
 """
 
 from __future__ import annotations
 
 import hashlib
-import importlib
 import json
 import math
-import os
 import re
 import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping, Optional, Sequence
 
-from speccalc.core.basis import Basis
-from speccalc.core.ledger import (
-    EXIT_BLOCKED,
-    EXIT_OK,
-    ContractError,
-)
-from speccalc.core.registry import get
+from speccalc.core.ledger import ContractError
 
 CASE_SCHEMA_VERSION = "speccalc.r2.case/1"
 BOOK_SCHEMA_VERSION = "speccalc.r2.book/1"
@@ -99,19 +89,8 @@ M1_REQUIRED_PARAMS = (
     "safety_net_load", "live_load",
 )
 
-_DEFAULT_SAMPLE = Path("samples") / "formwork-scaffold" / "calc-example.json"
-
-
 class BookDeliveryFailed(Exception):
-    """交付不通过（rc 1），且本切片不写半本。"""
-
-
-@dataclass(frozen=True)
-class BuildResult:
-    exit_code: int
-    book: Optional[dict]
-    staged_path: Optional[Path]
-    message: str
+    """交付不通过（rc 1），且不写半本。"""
 
 
 # ---------------------------------------------------------------------------
@@ -466,14 +445,7 @@ def validate_case(case: Any) -> None:
             _validate_member_scenario_sections(sections, scenarios)
 
 
-def load_case(path: str) -> dict:
-    with open(path, "r", encoding="utf-8") as handle:
-        data = json.load(handle)
-    validate_case(data)
-    return data
-
-
-def _source_label(source: str) -> str:
+def clean_source_label(source: str) -> str:
     """case 内只允许相对/文件名来源，不写绝对路径。"""
     text = str(source)
     path = Path(text)
@@ -510,7 +482,10 @@ def case_from_card(card_payload: Any, *, case_id: Optional[str] = None,
                    module: str = SUPPORTED_SLUG,
                    module_version: Optional[str] = None,
                    source_label: str = "calc-example.json") -> dict:
-    """把参数卡转成 SI-mm-kN 的 calculation-case（M-1 / CFRP 两种剖面）。"""
+    """把参数卡转成 SI-mm-kN 的 calculation-case（M-1 / CFRP 两种剖面）。
+
+    ``module_version`` 由调用方（io 层）从注册表解析后显式传入；内核不导入器官。
+    """
     if module == "member-strengthening":
         return _case_from_card_member(
             card_payload, case_id=case_id, module_version=module_version,
@@ -537,15 +512,13 @@ def case_from_card(card_payload: Any, *, case_id: Optional[str] = None,
 
     if module != SUPPORTED_SLUG:
         _fail("本切片只支持 module=%s，得到 %r" % (SUPPORTED_SLUG, module))
-    if module_version is None:
-        module_version = get(SUPPORTED_SLUG).version
     if not SEMVER_RE.match(str(module_version)):
         _fail("module_version 必须是 semver：%r" % (module_version,))
     if case_id is None:
         case_id = payload.get("case_id")
     case_id = _validate_case_id(case_id, "case.case_id")
 
-    label = _source_label(source_label)
+    label = clean_source_label(source_label)
 
     def value(path: str) -> Any:
         current = card
@@ -664,14 +637,12 @@ def _case_from_card_member(card_payload: Any, *, case_id: Optional[str],
     if missing:
         _fail("member-strengthening 参数卡缺少：%s" % ", ".join(missing))
 
-    if module_version is None:
-        module_version = get("member-strengthening").version
     if not SEMVER_RE.match(str(module_version)):
         _fail("module_version 必须是 semver：%r" % (module_version,))
     if case_id is None:
         case_id = payload.get("case_id")
     case_id = _validate_case_id(case_id, "case.case_id")
-    label = _source_label(source_label)
+    label = clean_source_label(source_label)
 
     specs = {
         "b": ("b", "length", "mm"),
@@ -835,35 +806,9 @@ def _member_scenarios_from_card(declared: Any) -> tuple:
     return sections, scenarios
 
 
-def write_case(case: Mapping, out_path: str) -> Path:
-    path = Path(out_path)
-    if path.exists() and path.is_dir():
-        _fail("case 输出路径是目录：%s" % path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(case, ensure_ascii=False, indent=2) + "\n"
-    path.write_bytes(text.encode("utf-8"))
-    return path
-
-
-def case_from_card_file(source: str, **kwargs) -> dict:
-    with open(source, "r", encoding="utf-8") as handle:
-        payload = json.load(handle)
-    if "source_label" not in kwargs:
-        kwargs["source_label"] = _source_label(source)
-    return case_from_card(payload, **kwargs)
-
-
 # ---------------------------------------------------------------------------
-# book build
+# book build：纯组装（io 层负责读 case、调用器官、写 staging）
 # ---------------------------------------------------------------------------
-def _default_basis(pack) -> Basis:
-    module = importlib.import_module("speccalc.modules." + pack.slug)
-    builder = getattr(module, "default_basis", None)
-    if builder is None:
-        raise ContractError("器官 %s 未提供 default_basis" % pack.slug)
-    return builder()
-
-
 def _param_by_id(case: Mapping) -> dict:
     output = {}
     for param in case["params"]:
@@ -1303,93 +1248,60 @@ def _assemble_book_multi(case: Mapping, lines: Sequence[dict],
     return book
 
 
-def _staging_path(out_dir: str, case_id: str) -> Path:
-    out = Path(out_dir)
-    if out.exists() and not out.is_dir():
-        raise ValueError("输出路径不是目录：%s" % out)
-    staging = out / ".staging"
-    if staging.exists() and not staging.is_dir():
-        raise ValueError("暂存路径不是目录：%s" % staging)
-    staging.mkdir(parents=True, exist_ok=True)
-    return staging / ("%s.book.json" % case_id)
+def _line_blocked(verdict: str, module_slug: str) -> None:
+    if verdict == "blocked":
+        raise BookDeliveryFailed("计算行 blocked，本切片不写半本")
 
 
-def _write_json_atomic(path: Path, payload: Mapping) -> None:
-    text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
-    temporary = path.with_name(".tmp-" + path.name)
-    try:
-        temporary.write_bytes(text.encode("utf-8"))
-        os.replace(str(temporary), str(path))
-    finally:
-        if temporary.exists():
-            try:
-                temporary.unlink()
-            except OSError:
-                pass
-
-
-def _build_book_formwork(case: Mapping, pack, out_dir: str,
-                         basis_path: Optional[str]) -> BuildResult:
-    basis = Basis.from_json(basis_path) if basis_path else _default_basis(pack)
-    card = _card_from_case(case)
-    param_views = _book_params(case)
-    subject = {
-        "mode": "calc",
-        "case_id": case["case_id"],
-        "calc": {
-            "module": SUPPORTED_SECTION,
-            "card": card,
-            "book_params": param_views,
-        },
-    }
-    records = tuple(pack.evaluate(subject, basis))
-    if len(records) != 1:
-        raise ContractError("book build 期望 1 条 M-1 记录，得到 %d 条"
-                            % len(records))
-    record = records[0]
+def _line_from_record(record, case: Mapping, *,
+                      allowed_sections: Sequence[str],
+                      scenario_id: str,
+                      is_governing: bool = False,
+                      params_view: Optional[Mapping] = None) -> tuple:
+    """记录 → 规范行 + 条款复核列表；与旧 build 逐字段一致。"""
     book_line = record.evidence.get("book_line")
     if not isinstance(book_line, Mapping):
         raise ContractError("器官未提供 book_line（module=%s）"
                             % case["module"]["slug"])
     expected_verdict = "ok" if record.verdict == "ok" else "rejected"
     if book_line.get("verdict") != expected_verdict:
-        raise ContractError("book_line.verdict 与器官记录不一致")
-    if book_line.get("verdict") == "blocked":
-        return BuildResult(EXIT_BLOCKED, None, None,
-                           "计算行 blocked，本切片不写半本")
-
+        raise ContractError("book_line.verdict 与器官记录不一致：%s" % record.item_id)
+    _line_blocked(book_line.get("verdict"), case["module"]["slug"])
     discovered = book_line.get("clause_reviews")
     if not isinstance(discovered, list) or not discovered:
-        raise ContractError("book_line.clause_reviews 为空")
-    try:
-        line = _line_from_book_line(
-            book_line, case, allowed_sections=(SUPPORTED_SECTION,),
-            scenario_id=SUPPORTED_SCENARIO, is_governing=True)
-        book = _assemble_book(case, line, discovered)
-    except BookDeliveryFailed as exc:
-        return BuildResult(EXIT_BLOCKED, None, None, str(exc))
-
-    staged = _staging_path(out_dir, case["case_id"])
-    _write_json_atomic(staged, book)
-    code = EXIT_BLOCKED if book["summary"]["rejected"] else EXIT_OK
-    message = ("M-1 计算行 %s；book status=%s；仅暂存，未发布"
-               % (line["verdict"], book["status"]))
-    return BuildResult(code, book, staged, message)
+        raise ContractError("book_line.clause_reviews 为空：%s" % record.item_id)
+    line = _line_from_book_line(
+        book_line, case, allowed_sections=allowed_sections,
+        scenario_id=scenario_id, is_governing=is_governing,
+        params_view=params_view)
+    return line, discovered
 
 
-def _validate_same_scenario_refs(lines: Sequence[Mapping]) -> None:
-    """同一工况的 4 行只允许 ``line`` 引用本工况行（不跨工况）。"""
-    keys = {line["line_key"] for line in lines}
-    for line in lines:
-        stray = sorted(_line_refs(line) - keys)
-        if stray:
-            raise ContractError("行 %s 引用了跨工况行：%s"
-                                % (line["line_key"], ", ".join(stray)))
+def formwork_subject(case: Mapping) -> dict:
+    """case → formwork-scaffold 的 calc 入料（参数已在内核换算为 SI-mm-kN）。"""
+    return {
+        "mode": "calc",
+        "case_id": case["case_id"],
+        "calc": {
+            "module": SUPPORTED_SECTION,
+            "card": _card_from_case(case),
+            "book_params": _book_params(case),
+        },
+    }
 
 
-def _build_book_member(case: Mapping, pack, out_dir: str,
-                       basis_path: Optional[str]) -> BuildResult:
-    basis = Basis.from_json(basis_path) if basis_path else _default_basis(pack)
+@dataclass(frozen=True)
+class MemberScenario:
+    """一个 active 工况的 CFRP 入料 + 允许的章节 + 有效参数视图。"""
+
+    scenario_id: str
+    subject: dict
+    allowed_sections: tuple
+    params_view: dict
+
+
+def member_scenarios(case: Mapping) -> tuple:
+    """case → 每个 active 工况的 member-strengthening calc 入料。"""
     case_params = _param_by_id(case)
     legacy = _is_legacy_member_layout(case["sections"])
     declared_sections = {section["section_id"] for section in case["sections"]}
@@ -1398,12 +1310,10 @@ def _build_book_member(case: Mapping, pack, out_dir: str,
     if not active:
         raise ContractError("case 没有 active 工况，无法出书")
 
-    lines = []
-    reviews = []
+    result = []
     for scenario in active:
         scenario_id = scenario["scenario_id"]
-        overrides = scenario.get("overrides") or {}
-        effective = _effective_params(case_params, overrides)
+        effective = _effective_params(case_params, scenario.get("overrides") or {})
         params = {source_id: effective[case_param_id]["value"]
                   for source_id, case_param_id in MEMBER_PARAM_ALIASES.items()}
         subject = {
@@ -1429,79 +1339,76 @@ def _build_book_member(case: Mapping, pack, out_dir: str,
                 "scenario_id": scenario_id,
                 "sections": section_map,
             }
-        records = tuple(pack.evaluate(subject, basis))
+        result.append(MemberScenario(
+            scenario_id=scenario_id, subject=subject,
+            allowed_sections=allowed_sections, params_view=effective))
+    return tuple(result)
+
+
+def _validate_same_scenario_refs(lines: Sequence[Mapping]) -> None:
+    """同一工况的 4 行只允许 ``line`` 引用本工况行（不跨工况）。"""
+    keys = {line["line_key"] for line in lines}
+    for line in lines:
+        stray = sorted(_line_refs(line) - keys)
+        if stray:
+            raise ContractError("行 %s 引用了跨工况行：%s"
+                                % (line["line_key"], ", ".join(stray)))
+
+
+def assemble_formwork(case: Mapping, records: Sequence) -> dict:
+    """M-1 的 1 条记录 → staging 书（纯对象，未落盘）。"""
+    if len(records) != 1:
+        raise ContractError("book build 期望 1 条 M-1 记录，得到 %d 条"
+                            % len(records))
+    line, discovered = _line_from_record(
+        records[0], case,
+        allowed_sections=(SUPPORTED_SECTION,), scenario_id=SUPPORTED_SCENARIO,
+        is_governing=True)
+    return _assemble_book(case, line, discovered)
+
+
+def assemble_member(case: Mapping, rows: Sequence) -> dict:
+    """多工况 CFRP 记录 → staging 书（纯对象，未落盘）。
+
+    ``rows`` 每项为 ``(MemberScenario, records)``，顺序即 ``member_scenarios``。
+    """
+    lines, reviews = [], []
+    for scenario, records in rows:
         if len(records) != 4:
             raise ContractError("book build 期望 4 条 CFRP 记录，得到 %d 条"
                                 % len(records))
         scenario_lines = []
         for record in records:
-            book_line = record.evidence.get("book_line")
-            if not isinstance(book_line, Mapping):
-                raise ContractError("器官未提供 book_line（module=%s）"
-                                    % case["module"]["slug"])
-            expected_verdict = "ok" if record.verdict == "ok" else "rejected"
-            if book_line.get("verdict") != expected_verdict:
-                raise ContractError("book_line.verdict 与器官记录不一致：%s"
-                                    % record.item_id)
-            if book_line.get("verdict") == "blocked":
-                return BuildResult(EXIT_BLOCKED, None, None,
-                                   "计算行 blocked，本切片不写半本")
-            discovered = book_line.get("clause_reviews")
-            if not isinstance(discovered, list) or not discovered:
-                raise ContractError("book_line.clause_reviews 为空：%s"
-                                    % record.item_id)
-            line = _line_from_book_line(
-                book_line, case, allowed_sections=allowed_sections,
-                scenario_id=scenario_id, params_view=effective)
+            line, discovered = _line_from_record(
+                record, case, allowed_sections=scenario.allowed_sections,
+                scenario_id=scenario.scenario_id,
+                params_view=scenario.params_view)
             scenario_lines.append(line)
             reviews.extend(discovered)
         _validate_same_scenario_refs(scenario_lines)
         lines.extend(scenario_lines)
-
-    book = _assemble_book_multi(case, lines, reviews)
-    staged = _staging_path(out_dir, case["case_id"])
-    _write_json_atomic(staged, book)
-    code = EXIT_BLOCKED if (book["summary"]["rejected"]
-                            or book["summary"]["blocked"]) else EXIT_OK
-    message = ("CFRP 计算行 %d 条（ok=%d/rejected=%d）；book status=%s；仅暂存，未发布"
-               % (len(lines), book["summary"]["ok"],
-                  book["summary"]["rejected"], book["status"]))
-    return BuildResult(code, book, staged, message)
-
-
-def build_book(case_path: str, out_dir: str,
-               basis_path: Optional[str] = None) -> BuildResult:
-    case = load_case(case_path)
-    pack = get(case["module"]["slug"])
-    if pack.version != case["module"]["version"]:
-        raise ContractError(
-            "case 钉死器官版本 %s，已安装 %s；不得静默换算法"
-            % (case["module"]["version"], pack.version))
-
-    if case["module"]["slug"] == "formwork-scaffold":
-        return _build_book_formwork(case, pack, out_dir, basis_path)
-    if case["module"]["slug"] == "member-strengthening":
-        return _build_book_member(case, pack, out_dir, basis_path)
-    raise ContractError("本切片只支持 %s，得到 %r"
-                        % ("/".join(SUPPORTED_SLUGS),
-                           case["module"]["slug"]))
+    return _assemble_book_multi(case, lines, reviews)
 
 
 __all__ = [
     "CASE_SCHEMA_VERSION",
     "BOOK_SCHEMA_VERSION",
     "SUPPORTED_SLUG",
+    "SUPPORTED_SLUGS",
     "SUPPORTED_SECTION",
-    "BuildResult",
+    "SUPPORTED_SCENARIO",
+    "MEMBER_SCENARIO_SECTION_SUFFIX",
     "BookDeliveryFailed",
-    "build_book",
+    "MemberScenario",
+    "assemble_formwork",
+    "assemble_member",
     "canonical_json",
     "case_content_hash",
     "case_from_card",
-    "case_from_card_file",
+    "clean_source_label",
+    "formwork_subject",
     "line_hash",
     "book_hash",
-    "load_case",
+    "member_scenarios",
     "validate_case",
-    "write_case",
 ]

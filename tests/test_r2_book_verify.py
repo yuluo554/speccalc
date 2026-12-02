@@ -43,9 +43,11 @@ if str(SRC) not in sys.path:
 from speccalc import cli  # noqa: E402
 from speccalc.core import book as book_core  # noqa: E402
 from speccalc.core import book_verify  # noqa: E402
-from speccalc.modules import load_builtin  # noqa: E402
-
-load_builtin()
+from speccalc.data import load as load_data  # noqa: E402
+from speccalc.engines import registry as organ_registry  # noqa: E402
+from speccalc.io import book as book_io  # noqa: E402
+from speccalc.io import case as case_io  # noqa: E402
+from speccalc.io import verify as verify_io  # noqa: E402
 
 CASE_ID = "EX-lizhigan-nw-001"
 BOOK_VALUE = 57.68200943516513
@@ -70,8 +72,8 @@ def _prepare(tmp_path, case_obj=None):
     case_path = tmp_path / ("%s.case.json" % case["case_id"])
     _write_json(case_path, case)
     out = tmp_path / "out"
-    result = book_core.build_book(str(case_path), str(out),
-                                  str(ROOT / BASIS_REL))
+    result = book_io.build_book(str(case_path), str(out),
+                                str(ROOT / BASIS_REL))
     return case_path, out, result
 
 
@@ -96,7 +98,7 @@ def _reseal(book):
 
 
 def _verify(out, case_path, book_path=None):
-    return book_verify.verify_book(
+    return verify_io.verify_book(
         str(case_path), str(out),
         str(book_path) if book_path is not None else None)
 
@@ -121,7 +123,7 @@ def _assert_no_publish(result, out, case_id=CASE_ID):
 
 
 def _prepare_failed_case(tmp_path):
-    case = book_core.case_from_card_file(
+    case = case_io.case_from_card_file(
         str(ROOT / FAIL_CARD_REL), case_id="EX-lizhigan-nw-003")
     return _prepare(tmp_path, case_obj=case)
 
@@ -719,7 +721,7 @@ def test_verify_recomputes_from_case_not_book_numbers(tmp_path):
 
 def test_independent_evaluator_table_lookup_modes(tmp_path):
     case = _read_repo(CASE_REL)
-    data = book_verify._load_module_data("formwork-scaffold", "0.1.0")
+    data = load_data("formwork-scaffold.json")
 
     def evaluate(mode, lam):
         line = {

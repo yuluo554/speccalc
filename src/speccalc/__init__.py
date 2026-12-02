@@ -1,7 +1,8 @@
-"""speccalc —— 规范计算书引擎：按规范条款算一遍，算出「过 / 不过」并留下可复算的算式。
+"""speccalc —— 规范计算书引擎。
 
-本包是产品主链路（Stage 1 起）；旧包 ``app``（``code/backend/app``）已于
-R2.3f（遗留项 2，2026-11-30）退场，退场举证见 ``docs/r2-legacy-app-retirement.md`` §7。
+按规范条款算一遍，输出每条都挂 ``code + clause + version`` 的可复算计算册；
+``ok`` 与 ``rejected`` 都必须有依据。架构见 ``docs/architecture.md``，
+边界见 ``docs/boundaries.md``。
 """
 
 __version__ = "0.1.0.dev0"

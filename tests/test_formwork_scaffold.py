@@ -31,13 +31,12 @@ from speccalc.core import (  # noqa: E402
     OK,
     REJECTED,
     Report,
-    get,
 )
-from speccalc.core.data import load as load_data  # noqa: E402
-from speccalc.modules import BUILTIN_MODULES, load_builtin  # noqa: E402
+from speccalc.data import load as load_data  # noqa: E402
+from speccalc.engines.registry import get  # noqa: E402
+from speccalc.engines import registry as organ_registry  # noqa: E402
 
-load_builtin()
-ORGAN = importlib.import_module("speccalc.modules.formwork-scaffold")
+ORGAN = importlib.import_module("speccalc.engines.formwork_scaffold")
 SLUG = ORGAN.SLUG
 VERSION = ORGAN.VERSION
 PACK = ORGAN.PACK
@@ -172,11 +171,11 @@ def test_summary_mentions_three_duties():
 
 
 def test_builtin_manifest_sorted():
-    assert list(BUILTIN_MODULES) == sorted(BUILTIN_MODULES)
+    assert list(organ_registry.BUILTIN_SLUGS) == sorted(organ_registry.BUILTIN_SLUGS)
 
 
 def test_builtin_manifest_contains_organ():
-    assert SLUG in BUILTIN_MODULES
+    assert SLUG in organ_registry.BUILTIN_SLUGS
 
 
 def test_cli_list_shows_organ(capsys):

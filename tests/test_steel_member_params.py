@@ -36,7 +36,7 @@ from steel_member_kit import (
 )
 from speccalc import cli
 from speccalc.core import EXIT_BLOCKED, EXIT_CONTRACT, EXIT_INPUT, OK, REJECTED
-from speccalc.core.data import load as load_data
+from speccalc.data import load as load_data
 
 PARAMS = {
     "butt_weld": BUTT,

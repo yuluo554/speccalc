@@ -42,10 +42,11 @@ from speccalc.core import (  # noqa: E402
     EXIT_OK,
     OK,
     REJECTED,
-    get,
 )
-from speccalc.core.data import load as load_data  # noqa: E402
-from speccalc.modules import BUILTIN_MODULES, load_builtin  # noqa: E402
+from speccalc.data import load as load_data  # noqa: E402
+from speccalc.engines.registry import get  # noqa: E402
+from speccalc.engines import registry as organ_registry  # noqa: E402
+from speccalc.io.files import load_basis  # noqa: E402
 
 SLUG = "excavation-monitor"
 CODE_ALARM = "GB 50497-2019"
@@ -67,7 +68,6 @@ SAMPLE_BASIS = os.path.join(SAMPLES, "basis.json")
 
 
 def _evaluate(subject, basis=BASIS):
-    load_builtin()
     return tuple(get(SLUG).evaluate(subject, basis))
 
 
@@ -154,7 +154,6 @@ def _freq(subject, basis=BASIS):
 # 1. 注册与声明
 # ---------------------------------------------------------------------------
 def test_organ_is_registered_with_declared_input_fields():
-    load_builtin()
     pack = get(SLUG)
     assert pack.slug == SLUG
     assert pack.version == "0.1.0"
@@ -163,8 +162,8 @@ def test_organ_is_registered_with_declared_input_fields():
 
 
 def test_builtin_manifest_contains_organ_and_stays_sorted():
-    assert SLUG in BUILTIN_MODULES
-    assert list(BUILTIN_MODULES) == sorted(BUILTIN_MODULES)
+    assert SLUG in organ_registry.BUILTIN_SLUGS
+    assert list(organ_registry.BUILTIN_SLUGS) == sorted(organ_registry.BUILTIN_SLUGS)
 
 
 def test_cli_list_shows_organ(capsys):
@@ -959,7 +958,7 @@ def test_frequency_without_rounds_is_rejected():
 def zhdq_records():
     with open(SAMPLE_SUBJECT, "r", encoding="utf-8") as handle:
         subject = json.load(handle)
-    return _evaluate(subject, Basis.from_json(SAMPLE_BASIS))
+    return _evaluate(subject, load_basis(SAMPLE_BASIS))
 
 
 def test_sample_reproduces_old_engine_row_count(zhdq_records):

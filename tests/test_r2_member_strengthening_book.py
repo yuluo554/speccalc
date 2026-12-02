@@ -58,9 +58,9 @@ from speccalc.core.ledger import (  # noqa: E402
     EXIT_INPUT,
     EXIT_OK,
 )
-from speccalc.modules import load_builtin  # noqa: E402
-
-load_builtin()
+from speccalc.engines import registry as organ_registry  # noqa: E402
+from speccalc.io import book as book_io  # noqa: E402
+from speccalc.io import verify as verify_io  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -85,13 +85,13 @@ def _init_case(tmp_path, name="CF-001-P.case.json", source=SOURCE_CARD,
 
 
 def _build(case_path, out_dir, basis=None):
-    return book_core.build_book(
+    return book_io.build_book(
         str(case_path), str(out_dir),
         str(basis) if basis is not None else None)
 
 
 def _verify(out_dir, case_path, book_path=None):
-    return book_verify.verify_book(
+    return verify_io.verify_book(
         str(case_path), str(out_dir),
         str(book_path) if book_path is not None else None)
 
@@ -334,7 +334,7 @@ def test_default_basis_covers_book_without_explicit_basis(tmp_path):
     assert result.exit_code == EXIT_OK
     assert result.staged_path.exists()
     organ = __import__("importlib").import_module(
-        "speccalc.modules.member-strengthening")
+        "speccalc.engines.member_strengthening")
     basis = organ.default_basis()
     for clause in ("10.2.1", "10.2.2", "10.2.3", "10.2.4", "10.2.8",
                    "10.2.10"):

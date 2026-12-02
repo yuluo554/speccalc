@@ -32,9 +32,8 @@ from __future__ import annotations
 from math import pi
 from typing import Dict, Iterable, List, Mapping, Optional
 
-from speccalc.core.data import load
+from speccalc.data import load
 from speccalc.core.ledger import OK, REJECTED, CalculationRecord, ContractError
-from speccalc.core.registry import Pack, register
 
 SLUG = "steel-member"
 VERSION = "0.1.0"
@@ -315,14 +314,7 @@ def evaluate(subject: Mapping, basis) -> Iterable[CalculationRecord]:
     return tuple(records)
 
 
-register(
-    Pack(
-        slug=SLUG,
-        version=VERSION,
-        summary="钢结构验算：对接/角焊缝、普通/高强螺栓、轴压稳定与长细比（GB 50017-2017）",
-        input_fields=("module", "case_id", "params", "forces", "design_values"),
-        evaluate=evaluate,
-    )
-)
+SUMMARY = "钢结构验算：对接/角焊缝、普通/高强螺栓、轴压稳定与长细比（GB 50017-2017）"
+INPUT_FIELDS = ("module", "case_id", "params", "forces", "design_values")
 
 __all__ = ["SLUG", "VERSION", "evaluate", "MODULES", "CLAUSES"]

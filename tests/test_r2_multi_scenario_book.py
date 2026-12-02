@@ -51,16 +51,16 @@ if str(SRC) not in sys.path:
 from speccalc import cli  # noqa: E402
 from speccalc.core import book as book_core  # noqa: E402
 from speccalc.core import book_verify  # noqa: E402
-from speccalc.core import impact  # noqa: E402
+from speccalc.engines import registry as organ_registry  # noqa: E402
+from speccalc.io import book as book_io  # noqa: E402
+from speccalc.io import impact  # noqa: E402
+from speccalc.io import verify as verify_io  # noqa: E402
 from speccalc.core.ledger import (  # noqa: E402
     EXIT_BLOCKED,
     EXIT_CONTRACT,
     EXIT_INPUT,
     EXIT_OK,
 )
-from speccalc.modules import load_builtin  # noqa: E402
-
-load_builtin()
 
 
 # ---------------------------------------------------------------------------
@@ -99,7 +99,7 @@ def _count_lines(lines):
 
 
 def _build(case, out_dir):
-    return book_core.build_book(str(case), str(out_dir))
+    return book_io.build_book(str(case), str(out_dir))
 
 
 def _verify_case_book(tmp_path, case, book):
@@ -107,7 +107,7 @@ def _verify_case_book(tmp_path, case, book):
     book_path = _write(tmp_path / "book.json", book)
     out = tmp_path / "out"
     out.mkdir(parents=True, exist_ok=True)
-    return book_verify.verify_book(str(case_path), str(out), str(book_path))
+    return verify_io.verify_book(str(case_path), str(out), str(book_path))
 
 
 def _init(card_path, out_path):
@@ -184,7 +184,7 @@ def test_override_out_of_range_rejected_at_build(tmp_path):
     assert _init(source, case_path) == EXIT_OK
     out = tmp_path / "out"
     with pytest.raises(ValueError):
-        book_core.build_book(str(case_path), str(out))
+        book_io.build_book(str(case_path), str(out))
     assert not (out / ".staging").exists()
 
 
@@ -271,7 +271,7 @@ def test_two_scenario_verify_publishes(tmp_path):
     case_path = _write(tmp_path / "CF-001-P-2S.case.json", _read(OUT_2S / ("%s.case.json" % CASE_ID)))
     out = tmp_path / "out"
     assert _build(case_path, out).exit_code == EXIT_OK
-    result = book_verify.verify_book(str(case_path), str(out))
+    result = verify_io.verify_book(str(case_path), str(out))
     assert result.exit_code == EXIT_OK
     verify = result.verify
     jsonschema.validate(verify, _read(VERIFY_SCHEMA))
@@ -561,7 +561,7 @@ def test_single_scenario_pipeline_bytes_unchanged(tmp_path, monkeypatch):
                  case_path) == EXIT_OK
     out = tmp_path / "out"
     assert _build(case_path, out).exit_code == EXIT_OK
-    assert book_verify.verify_book(str(case_path), str(out)).exit_code == EXIT_OK
+    assert verify_io.verify_book(str(case_path), str(out)).exit_code == EXIT_OK
     for name in ("CF-001-P.case.json", "CF-001-P.book.json",
                  "CF-001-P.verify.json", "CF-001-P.book.md"):
         produced = case_path if name.endswith(".case.json") else out / name
@@ -578,7 +578,7 @@ def test_two_scenario_determinism(tmp_path):
     for index in range(2):
         out = tmp_path / ("run%d" % index)
         assert _build(case_path, out).exit_code == EXIT_OK
-        assert book_verify.verify_book(str(case_path), str(out)).exit_code == EXIT_OK
+        assert verify_io.verify_book(str(case_path), str(out)).exit_code == EXIT_OK
         outputs.append(out)
     for name in ("%s.book.json" % CASE_ID, "%s.verify.json" % CASE_ID,
                  "%s.book.md" % CASE_ID):

@@ -2,7 +2,7 @@
 
 迁自 target-map ③ 行（JGJ 130-2011 / JGJ 162-2008 / 住建部令第 37 号 /
 建办质〔2018〕31号）。迁入后只保留**判定**这一层：参数卡解析、报告排版、
-GUI、打包、合成数据生成全部舍弃（见 ``docs/formwork-scaffold.md``）。
+GUI、打包、合成数据生成全部舍弃（见 ``docs/contracts.md``）。
 
 一句话语义
     ``subject`` 给「模式 + 参数卡」，``basis`` 给「规范条号」，
@@ -32,9 +32,8 @@ import re
 from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from speccalc.core.basis import Basis, Clause
-from speccalc.core.data import load
+from speccalc.data import load
 from speccalc.core.ledger import OK, REJECTED, CalculationRecord, ContractError
-from speccalc.core.registry import Pack, register
 
 SLUG = "formwork-scaffold"
 VERSION = "0.1.0"
@@ -1913,15 +1912,8 @@ def _rule_by_id(rules: Rules, rule_id: str) -> Mapping:
     raise ContractError("规则表缺 rule_id：%s" % rule_id)
 
 
-register(
-    Pack(
-        slug=SLUG,
-        version=VERSION,
-        summary="脚手架与模板支架：JGJ 130/162 验算 + 危大分级 + 构造限值核查 + 两张皮一致性",
-        input_fields=("mode", "case_id"),
-        evaluate=evaluate,
-    )
-)
+SUMMARY = "脚手架与模板支架：JGJ 130/162 验算 + 危大分级 + 构造限值核查 + 两张皮一致性"
+INPUT_FIELDS = ("mode", "case_id")
 
 __all__ = [
     "SLUG", "VERSION", "CLAUSES", "MODULES", "Rules", "PACK",

@@ -1,9 +1,7 @@
-"""speccalc 内核：计算书 + 条文库 + 器官注册表。
+"""内核公共面：领域模型、退出码与声明类型。
 
-三条内核约束（违反即 ``ContractError``，进程退出码 3）：
-1. 无规范条款依据不得入账（``ok`` / ``rejected`` 都一样）；
-2. 器官不带自己的 CLI / 配置文件 / 输出排版；
-3. 输出确定性：无时间戳、无绝对路径、字段顺序固定。
+依赖方向严格向下：``cli → engines → core → data``；core 不导入任何器官，
+也不做文件读写（读入/写出统一在 ``speccalc.io``）。
 """
 
 from speccalc.core.basis import Basis, Clause, ClauseMissing
@@ -21,7 +19,7 @@ from speccalc.core.ledger import (
     ContractError,
     Report,
 )
-from speccalc.core.registry import Pack, PackMissing, all_packs, get, load_entry_points, register
+from speccalc.core.pack import Pack, PackMissing
 
 __all__ = [
     "Basis",
@@ -29,14 +27,10 @@ __all__ = [
     "ClauseMissing",
     "ClauseRef",
     "CalculationRecord",
-    "Report",
     "ContractError",
+    "Report",
     "Pack",
     "PackMissing",
-    "register",
-    "get",
-    "all_packs",
-    "load_entry_points",
     "OK",
     "REJECTED",
     "VERDICTS",

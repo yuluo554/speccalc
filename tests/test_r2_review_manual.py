@@ -54,9 +54,9 @@ if str(SRC) not in sys.path:
 from speccalc import cli  # noqa: E402
 from speccalc.core import book as book_core  # noqa: E402
 from speccalc.core import book_verify  # noqa: E402
-from speccalc.modules import load_builtin  # noqa: E402
-
-load_builtin()
+from speccalc.engines import registry as organ_registry  # noqa: E402
+from speccalc.io import book as book_io  # noqa: E402
+from speccalc.io import verify as verify_io  # noqa: E402
 
 FLEX_C1 = "C1-CF1.cfrp_flexure@GB 50367-2013:10.2.3"
 XI_C1 = "C1-CF1.cfrp_xi_limit@GB 50367-2013:10.2.2"
@@ -379,7 +379,7 @@ def test_manual_tamper_procedure_blocks_publication(tmp_path, monkeypatch):
         assert cli.main(["case", "init", "--from", SOURCE_CARD,
                          "--module", "member-strengthening",
                          "--out", str(case_path)]) == 0
-    assert book_core.build_book(str(case_path), str(tmp_path)).exit_code == 0
+    assert book_io.build_book(str(case_path), str(tmp_path)).exit_code == 0
     staging = tmp_path / ".staging" / ("%s.book.json" % CASE_ID)
 
     script = tmp_path / "reseal.py"
@@ -389,7 +389,7 @@ def test_manual_tamper_procedure_blocks_publication(tmp_path, monkeypatch):
     assert proc.returncode == 0, proc.stderr
 
     with contextlib.redirect_stdout(io.StringIO()):
-        result = book_verify.verify_book(str(case_path), str(tmp_path))
+        result = verify_io.verify_book(str(case_path), str(tmp_path))
     assert result.exit_code == 1
     assert result.published.get("book") is None
     assert not (tmp_path / BOOK.name).exists()
@@ -579,12 +579,12 @@ def test_manual_commands_reproduce_published_hashes(tmp_path, monkeypatch):
     assert code == 0, buffer.getvalue()
     assert _sha256(case_path) == EXPECTED_FILE_SHAS["case"]
 
-    built = book_core.build_book(str(case_path), str(tmp_path))
+    built = book_io.build_book(str(case_path), str(tmp_path))
     assert built.exit_code == 0, built.message
     assert (tmp_path / ".staging" / ("%s.book.json" % CASE_ID)).is_file()
 
     with contextlib.redirect_stdout(buffer):
-        verified = book_verify.verify_book(str(case_path), str(tmp_path))
+        verified = verify_io.verify_book(str(case_path), str(tmp_path))
     assert verified.exit_code == 0, verified.message
 
     assert _sha256(tmp_path / BOOK.name) == EXPECTED_FILE_SHAS["book"]

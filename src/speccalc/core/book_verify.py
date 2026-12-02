@@ -1,18 +1,12 @@
-"""R2.1b 产品层：计算册独立重验（integrity + recompute + 四门）与最终发布。
+"""计算册独立重验内核（integrity + recompute + 四门）。
 
-本模块只依赖 **case + 计算册的机器公式 IR + 模块 data（表/常量/阈值/条款）**。
+纯内核：只吃 case / book / module data 三个 dict，不读文件、不发布。
 独立求值器不 import 任何器官、不调用器官的 ``evaluate``，也不把计算册的
 ``result`` / ``intermediates[].value`` / ``ratio`` 当作输入或计算基准：
 册内数值只在「重算之后逐项比较」时被读取（定位 ≠ 取值）。
 
-发布语义（契约 §6.1 + R2.1b）：
-
-- 通过：``<case_id>.book.json``（status=verified）+ ``<case_id>.verify.json``
-  + ``<case_id>.book.md``；staging 书保留，保证同输入重跑字节一致。
-- 失败：不写最终 book/md（并移除同算例既有最终 book/md），只写
-  ``<case_id>.verify.json``；staging 书保留供诊断。
-- 目录白名单：``*.book.json`` / ``*.verify.json`` / ``*.book.md``（+ ``.staging/``
-  内同名 book 副本）；case 是输入工件，不属于发布目录。
+落盘与目录白名单在 ``speccalc.io.verify``；发布语义见 ``docs/contracts.md``：
+通过时发布 status=verified 的 book.json + verify.json + book.md；失败不发布最终书。
 """
 
 from __future__ import annotations
@@ -20,10 +14,8 @@ from __future__ import annotations
 import copy
 import json
 import math
-import os
 import re
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any, Mapping, Optional, Sequence
 
 from speccalc.core.book import (
@@ -34,7 +26,6 @@ from speccalc.core.book import (
     canonical_json,
     case_content_hash,
     line_hash,
-    load_case,
 )
 from speccalc.core.ledger import EXIT_BLOCKED, EXIT_CONTRACT, EXIT_OK
 
@@ -63,7 +54,6 @@ _BOOK_ID_RE = re.compile(
     r"(?![Cc][Oo][Mm][1-9](?:$|[.@]))(?![Ll][Pp][Tt][1-9](?:$|[.@]))"
     r"[A-Za-z0-9][A-Za-z0-9._-]{2,63}$")
 
-_DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 _LOOKUP_MODES = ("exact", "ceil", "floor", "linear")
 _OPS = ("+", "-", "*", "/", "pow", "max", "min", "abs", "ceil", "round")
 _COMPARATORS = ("<=", "<", ">=", ">", "==")
@@ -296,24 +286,6 @@ def _diff(value: Optional[float], expected: Optional[float]):
 
 
 # ---------------------------------------------------------------------------
-# 模块 data 只读访问
-# ---------------------------------------------------------------------------
-def _load_module_data(slug: str, version: Optional[str]) -> dict:
-    path = _DATA_DIR / ("%s.json" % slug)
-    if not path.exists():
-        raise _ContractError("module", "缺少模块 data：%s" % path.name)
-    with open(path, "r", encoding="utf-8") as handle:
-        data = json.load(handle)
-    if not isinstance(data, Mapping):
-        raise _ContractError("module", "模块 data 必须是对象")
-    data_version = data.get("version")
-    if version is not None and data_version != version:
-        raise _ContractError(
-            "module.version",
-            "case 钉死器官版本 %s，data 版本 %s；不得静默换算法"
-            % (version, data_version))
-    return dict(data)
-
 
 # ---------------------------------------------------------------------------
 # 独立 IR 求值器
@@ -2251,81 +2223,26 @@ def _render_markdown(case: Mapping, book: Mapping, verify: Mapping) -> str:
 # ---------------------------------------------------------------------------
 # 原子发布
 # ---------------------------------------------------------------------------
-@dataclass
+@dataclass(frozen=True)
+class VerifyOutcome:
+    """纯重验结果；是否发布由 io 层按 ``final_book is not None`` 决定。"""
+
+    exit_code: int
+    verify: dict
+    final_book: Optional[dict]
+    markdown: Optional[str]
+
+
+@dataclass(frozen=True)
 class VerifyResult:
+    """io 层发布后的结果（保留对外形状）。"""
+
     exit_code: int
     verify: Optional[dict]
     book: Optional[dict]
     markdown: Optional[str]
     published: dict
     message: str
-
-
-def _atomic_write_text(path: Path, text: str) -> None:
-    temporary = path.with_name(".tmp-" + path.name)
-    try:
-        temporary.write_bytes(text.encode("utf-8"))
-        os.replace(str(temporary), str(path))
-    finally:
-        if temporary.exists():
-            try:
-                temporary.unlink()
-            except OSError:
-                pass
-
-
-def _json_text(payload: Mapping) -> str:
-    return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
-
-
-def _publish(out_dir: Path, case_id: str, book: Mapping, verify: Mapping,
-             markdown: str) -> dict:
-    out_dir.mkdir(parents=True, exist_ok=True)
-    book_path = out_dir / ("%s.book.json" % case_id)
-    verify_path = out_dir / ("%s.verify.json" % case_id)
-    markdown_path = out_dir / ("%s.book.md" % case_id)
-    targets = [
-        (book_path, _json_text(book)),
-        (verify_path, _json_text(verify)),
-        (markdown_path, markdown),
-    ]
-    temporary = []
-    try:
-        for path, text in targets:
-            tmp = path.with_name(".tmp-" + path.name)
-            tmp.write_bytes(text.encode("utf-8"))
-            temporary.append((tmp, path))
-        for tmp, path in temporary:
-            os.replace(str(tmp), str(path))
-    except Exception:
-        for tmp, _ in temporary:
-            if tmp.exists():
-                try:
-                    tmp.unlink()
-                except OSError:
-                    pass
-        for path, _ in targets:
-            if path.exists():
-                try:
-                    path.unlink()
-                except OSError:
-                    pass
-        raise
-    return {
-        "book": book_path.name,
-        "verify": verify_path.name,
-        "markdown": markdown_path.name,
-    }
-
-
-def _remove_finals(out_dir: Path, case_id: str) -> None:
-    for name in ("%s.book.json" % case_id, "%s.book.md" % case_id):
-        path = out_dir / name
-        if path.exists():
-            try:
-                path.unlink()
-            except OSError:
-                pass
 
 
 def _not_run_units(lines_checked: int, violations: Sequence[Mapping]) -> dict:
@@ -2354,23 +2271,6 @@ def _not_run_clauses() -> dict:
         "version_mismatch": [],
         "unverified_numeric_ok": [],
     }
-
-
-def _resolve_book_path(out_dir: str, case_id: str,
-                       book_path: Optional[str]) -> Path:
-    if book_path:
-        path = Path(book_path)
-        if not path.exists():
-            raise ValueError("书文件不存在：%s" % path)
-        return path
-    out = Path(out_dir)
-    staging = out / ".staging" / ("%s.book.json" % case_id)
-    if staging.exists():
-        return staging
-    final = out / ("%s.book.json" % case_id)
-    if final.exists():
-        return final
-    raise ValueError("未找到待验书（staging 或最终）：%s" % staging)
 
 
 def _verify_id(case_id: str, digest: str) -> str:
@@ -2575,38 +2475,23 @@ def _finite_or_none(value: Any) -> Optional[float]:
     return float(value) if _is_number(value) else None
 
 
-# ---------------------------------------------------------------------------
-# 入口：verify_book
-# ---------------------------------------------------------------------------
-def verify_book(case_path: str, out_dir: str,
-                book_path: Optional[str] = None) -> VerifyResult:
-    """独立重算并发布（或拒绝发布）一本计算册。
+def verify_case(case: Mapping, book: Mapping, data: Optional[Mapping],
+                *, load_errors: Sequence[Mapping] = ()) -> VerifyOutcome:
+    """纯重算：case + book + 模块 data → verify 文档 / 可发布终稿。
 
-    输入不合法（case/book 缺失或非法 JSON）抛 ``ValueError``（CLI → rc 2）；
-    契约问题不抛异常，而是写一份 schema 合法的失败 verify（rc 3）。
+    ``load_errors`` 是 io 层装载规则包时的契约错误（缺包、版本不符由本层判定）。
+    本函数不读文件、不写文件；发布动作全部交给 ``speccalc.io.verify``。
     """
-    case = load_case(case_path)
     case_id = case["case_id"]
-    source_path = _resolve_book_path(out_dir, case_id, book_path)
-    try:
-        with open(source_path, "r", encoding="utf-8") as handle:
-            raw_book = json.load(handle)
-    except json.JSONDecodeError as exc:
-        raise ValueError("书 JSON 解析失败：%s" % exc) from exc
-    if not isinstance(raw_book, Mapping):
-        raise ValueError("书必须是 JSON 对象")
-    book = dict(raw_book)
-    out = Path(out_dir)
-    if out.exists() and not out.is_dir():
-        raise ValueError("输出路径不是目录：%s" % out)
-
-    contract_errors = []
-    data = None
-    try:
-        data = _load_module_data(case["module"]["slug"],
-                                 case["module"]["version"])
-    except _ContractError as exc:
-        contract_errors.append({"where": exc.where, "message": exc.message})
+    contract_errors = [dict(item) for item in load_errors]
+    if data is not None:
+        data_version = data.get("version")
+        if data_version != case["module"]["version"]:
+            contract_errors.append({
+                "where": "module.version",
+                "message": "case 钉死器官版本 %s，data 版本 %s；不得静默换算法"
+                           % (case["module"]["version"], data_version),
+            })
 
     raw_lines = book.get("lines") if isinstance(book.get("lines"), list) else []
     lines = [line for line in raw_lines if isinstance(line, Mapping)]
@@ -2717,36 +2602,17 @@ def verify_book(case_path: str, out_dir: str,
         verify["book_ref"]["status_at_verify"] = status
         verify["verify_id"] = _verify_id(case_id, final_hash)
         markdown = _render_markdown(case, final_book, verify)
-        published = _publish(out, case_id, final_book, verify, markdown)
-        message = (
-            "verify passed：已发布 %s（status=verified）+ %s + %s；"
-            "staging 书保留供复核" % (published["book"], published["verify"],
-                                     published["markdown"]))
-        return VerifyResult(EXIT_OK, verify, final_book, markdown,
-                            published, message)
+        return VerifyOutcome(EXIT_OK, verify, final_book, markdown)
 
-    # 失败：正式位置不留 book/md；只写失败 verify。
-    out.mkdir(parents=True, exist_ok=True)
-    _remove_finals(out, case_id)
-    verify_path = out / ("%s.verify.json" % case_id)
-    _atomic_write_text(verify_path, _json_text(verify))
-    published = {"book": None, "verify": verify_path.name, "markdown": None}
-    first = verify.get("reasons") or []
-    detail = ""
-    if first:
-        detail = "；首个原因 %s @ %s" % (
-            first[0].get("code"), first[0].get("where"))
-    message = (
-        "verify %s（exit_code=%d）：未发布最终 book/md；已写失败 verify %s%s"
-        % (verify.get("verdict"), exit_code, verify_path.name, detail))
-    return VerifyResult(exit_code, verify, None, None, published, message)
+    return VerifyOutcome(exit_code, verify, None, None)
 
 
 __all__ = [
     "VERIFY_SCHEMA_VERSION",
     "VERIFIER_VERSION",
+    "VerifyOutcome",
     "VerifyResult",
-    "verify_book",
+    "verify_case",
     "_run_line_eval",
     "_EvalContext",
     "_eval_table",

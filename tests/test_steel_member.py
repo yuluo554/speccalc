@@ -32,13 +32,13 @@ from speccalc.core import (  # noqa: E402
     EXIT_OK,
     OK,
     REJECTED,
-    get,
 )
-from speccalc.core.data import load as load_data  # noqa: E402
-from speccalc.modules import BUILTIN_MODULES, load_builtin  # noqa: E402
+from speccalc.data import load as load_data  # noqa: E402
+from speccalc.engines.registry import get  # noqa: E402
+from speccalc.engines import registry as organ_registry  # noqa: E402
+from speccalc.io.files import load_basis  # noqa: E402
 
-load_builtin()
-ORGAN = importlib.import_module("speccalc.modules.steel-member")
+ORGAN = importlib.import_module("speccalc.engines.steel_member")
 SLUG = ORGAN.SLUG
 SAMPLE = os.path.join(ROOT, "samples", "steel-member", "a2-fillet-weld.json")
 BASIS_FILE = os.path.join(ROOT, "samples", "basis.json")
@@ -117,18 +117,18 @@ def test_builtin_manifest_is_exactly_six_sorted_organs():
     第 5 个器官进门时清单断言不会红、CLI 断言也不会红。这里改成精确清单；
     第 6 个器官进门时同步加项并改名，**不退回松断言**。
     """
-    assert list(BUILTIN_MODULES) == [
+    assert list(organ_registry.BUILTIN_SLUGS) == [
         "excavation-monitor", "formwork-scaffold", "hazard-scheme-check",
         "member-strengthening", "pavement-mqi", "steel-member",
     ]
-    assert list(BUILTIN_MODULES) == sorted(BUILTIN_MODULES)
+    assert list(organ_registry.BUILTIN_SLUGS) == sorted(organ_registry.BUILTIN_SLUGS)
 
 
 def test_cli_list_shows_all_six_organs(capsys):
     assert cli.main(["list"]) == EXIT_OK
     lines = [line.split()[0] for line in capsys.readouterr().out.splitlines() if line.strip()]
     # 测试套件里其它模块可能注册临时 Pack（demo-probe）；只按内置清单精确对撞顺序。
-    assert [slug for slug in lines if slug in BUILTIN_MODULES] == list(BUILTIN_MODULES)
+    assert [slug for slug in lines if slug in organ_registry.BUILTIN_SLUGS] == list(organ_registry.BUILTIN_SLUGS)
 
 
 def test_data_declares_nine_checks():
@@ -644,7 +644,7 @@ def test_env_does_not_change_result(monkeypatch):
 def sample_records():
     with open(SAMPLE, "r", encoding="utf-8") as handle:
         subject = json.load(handle)
-    return _run(subject, Basis.from_json(BASIS_FILE))
+    return _run(subject, load_basis(BASIS_FILE))
 
 
 def test_sample_is_one_row(sample_records):

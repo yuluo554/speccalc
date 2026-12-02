@@ -36,9 +36,8 @@ from speccalc.core.ledger import (  # noqa: E402
     EXIT_OK,
     ContractError,
 )
-from speccalc.modules import load_builtin  # noqa: E402
-
-load_builtin()
+from speccalc.engines import registry as organ_registry  # noqa: E402
+from speccalc.io import book as book_io  # noqa: E402
 
 SAMPLE_CASE_REL = "samples/r2-book/EX-lizhigan-nw-001.case.json"
 FAIL_CARD_REL = "samples/formwork-scaffold/calc-fail-example.json"
@@ -85,7 +84,7 @@ def _build(tmp_path, case_name=None, basis_name=None, name="out"):
         case_path = _under(tmp_path, Path(tmp_path) / case_name)
     basis_path = (_under(tmp_path, Path(tmp_path) / basis_name)
                   if basis_name else None)
-    return book_core.build_book(
+    return book_io.build_book(
         str(case_path), str(_under(tmp_path, Path(tmp_path) / name)),
         str(basis_path) if basis_path else None)
 
@@ -350,7 +349,7 @@ def test_book_build_missing_basis_clause_rc3_no_staging(tmp_path):
 
 
 def test_book_build_unverified_basis_rc1_no_staging(tmp_path, monkeypatch):
-    organ = importlib.import_module("speccalc.modules.formwork-scaffold")
+    organ = importlib.import_module("speccalc.engines.formwork_scaffold")
     data = copy.deepcopy(organ.DATA)
     data["clauses"]["m1.stability"].pop("review_status")
     monkeypatch.setattr(organ, "PACK", organ.Rules(data))

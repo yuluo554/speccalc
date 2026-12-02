@@ -38,7 +38,7 @@ from pavement_mqi_kit import (
 )
 from speccalc import cli
 from speccalc.core import EXIT_BLOCKED, EXIT_CONTRACT, EXIT_INPUT, EXIT_OK, OK, REJECTED, Report
-from speccalc.core.data import load as load_data
+from speccalc.data import load as load_data
 
 
 def _file(tmp_path, payload, name="in.json"):

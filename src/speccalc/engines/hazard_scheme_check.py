@@ -3,7 +3,7 @@
 迁自 target-map ③ 行（仓库 #46）。旧仓是「规则优先 + LLM 兜底」的危大方案审查系统；
 本器官只保留**判定层**：参数卡 × 29 条规则（深基坑 19 + 高支模 10）→ 逐条结论。
 文档解析（docx/PDF）、LLM 兜底抽取、Web 面板、报告排版、基准与数据生成全部舍弃
-（见 ``docs/hazard-scheme-check.md`` 的处置表）。
+（见 ``docs/contracts.md`` 的处置表）。
 
 一句话语义
     ``subject`` 给「类别 + 参数卡 +（可选）文档骨架」，``basis`` 给「规范条款」，
@@ -30,9 +30,8 @@ import math
 from dataclasses import replace
 from typing import Dict, Iterable, List, Mapping
 
-from speccalc.core.data import load
+from speccalc.data import load
 from speccalc.core.ledger import OK, REJECTED, CalculationRecord, ContractError
-from speccalc.core.registry import Pack, register
 
 SLUG = "hazard-scheme-check"
 VERSION = "0.1.0"
@@ -554,10 +553,5 @@ def evaluate(subject: Mapping, basis) -> Iterable[CalculationRecord]:
     )
 
 
-register(Pack(
-    slug=SLUG,
-    version=VERSION,
-    summary="危大工程专项施工方案合规校核：参数卡 × 29 条规则（深基坑 19 + 高支模 10）",
-    input_fields=("case_id", "category", "cards"),
-    evaluate=evaluate,
-))
+SUMMARY = "危大工程专项施工方案合规校核：参数卡 × 29 条规则（深基坑 19 + 高支模 10）"
+INPUT_FIELDS = ("case_id", "category", "cards")

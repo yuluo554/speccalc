@@ -1,5 +1,5 @@
-# 源码包（sdist）自足性：解包后仍能跑测试；资产归属见 docs/r2-legacy-app-retirement.md §6。
-# wheel 只装 Python 包 speccalc；data/、code/knowledge/、code/rules/、samples/ 随源码分发，
+# 源码包（sdist）自足性：解包后仍能跑测试；资产归属见 docs/boundaries.md。
+# wheel 只装 Python 包 speccalc；data/、code/knowledge/、samples/ 随源码分发，
 # 供 tests/test_self_reported_numbers.py 与 tests/test_packaging.py 的台账/数据门复核。
 include LICENSE
 include README.md
@@ -12,11 +12,13 @@ recursive-include src/speccalc/data *.json
 recursive-include tests *.py
 recursive-include tests/fixtures *.json
 recursive-include code/knowledge *.json
-recursive-include code/rules *.json
 recursive-include data *
 recursive-include samples *.json
+include samples/README.md
+recursive-include docs *.md
+recursive-include docs/schemas *.json
+include docs/r2-cfrp-expected-values.json
 # 运行产物与本地密钥不入源码包
-prune code/backend/webdata
 prune data/施工方案/自制样例/演示输出
 global-exclude *.pyc
 global-exclude .env

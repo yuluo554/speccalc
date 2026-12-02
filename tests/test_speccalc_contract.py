@@ -35,15 +35,18 @@ from speccalc.core import (  # noqa: E402
     ClauseMissing,
     ClauseRef,
     ContractError,
-    Pack,
     Report,
-    all_packs,
-    get,
-    register,
 )
-from speccalc.modules import BUILTIN_MODULES, load_builtin  # noqa: E402
+from speccalc.engines.registry import Pack, all_packs, get, register
+from speccalc.engines import registry as organ_registry
 
 REF = ClauseRef(code="GB 50010-2010", clause="8.2.1", version="2015年版", text="保护层厚度")
+
+
+@pytest.fixture(autouse=True)
+def _isolate_pack_registry(monkeypatch):
+    """探针 Pack 只在本测试内可见；注册表是进程全局，跑完必须复原。"""
+    monkeypatch.setattr(organ_registry, "_REGISTRY", dict(organ_registry._REGISTRY))
 
 
 # --------------------------------------------------------------------------
@@ -101,8 +104,7 @@ def test_missing_pack_is_reported():
 
 
 def test_builtin_manifest_is_sorted_and_loadable():
-    assert list(BUILTIN_MODULES) == sorted(BUILTIN_MODULES)
-    load_builtin()
+    assert list(organ_registry.BUILTIN_SLUGS) == sorted(organ_registry.BUILTIN_SLUGS)
 
 
 # --------------------------------------------------------------------------

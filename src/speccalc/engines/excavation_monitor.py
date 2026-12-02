@@ -12,7 +12,7 @@
 三条纪律（与旧仓一致，本产品更严的地方写在括号里）
 1. **控制值只认已核对来源**：``kind`` ∈ {design_value, standard_value, user_input} 且
    ``status=verified`` 且有 ``evidence`` 与单位。旧仓此时出「待定值」并 rc=1；
-   本产品没有降级态（``docs/speccalc.md`` §4），改判**输入不合法**（rc=2）——
+   本产品没有降级态（``docs/contracts.md`` §4），改判**输入不合法**（rc=2）——
    宁可拒绝计算，也不把「没核对」渲染成「合格」。
 2. **单位写错不得供货**：累计量单位必须等于字典单位，速率单位必须是「字典单位 + /d」，
    否则按输入不合法拒算（旧仓 reason=``unit_inconsistent``）。
@@ -22,7 +22,7 @@
 依据口径：``clause`` 字段取旧仓 ``data/clauses/register.json`` 的**登记键**（如
 ``alarm-values``），不是条号——旧仓 5 条登记项的 ``clause_no`` 全为 null（未取得官方
 原文页，按纪律不凭记忆填写）。器官因此不复述不存在的条号；条文库给出该键的
-``version`` 与 ``text``，三定位字段照样填得满。详见 ``docs/excavation-monitor.md``。
+``version`` 与 ``text``，三定位字段照样填得满。详见 ``docs/contracts.md``。
 """
 
 from __future__ import annotations
@@ -30,9 +30,8 @@ from __future__ import annotations
 from datetime import date
 from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
-from speccalc.core.data import load
+from speccalc.data import load
 from speccalc.core.ledger import OK, REJECTED, CalculationRecord, ContractError
-from speccalc.core.registry import Pack, register
 
 SLUG = "excavation-monitor"
 VERSION = "0.1.0"
@@ -743,14 +742,7 @@ def evaluate(subject: Mapping, basis) -> Iterable[CalculationRecord]:
     return tuple(records)
 
 
-register(
-    Pack(
-        slug=SLUG,
-        version=VERSION,
-        summary="基坑监测数据判读：双控报警（累计/速率/预警比例）+ 频率时效检核",
-        input_fields=("project", "points"),
-        evaluate=evaluate,
-    )
-)
+SUMMARY = "基坑监测数据判读：双控报警（累计/速率/预警比例）+ 频率时效检核"
+INPUT_FIELDS = ("project", "points")
 
 __all__ = ["SLUG", "VERSION", "evaluate", "ITEMS", "BANDS"]

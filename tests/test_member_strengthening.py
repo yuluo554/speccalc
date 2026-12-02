@@ -36,17 +36,17 @@ from speccalc.core import (  # noqa: E402
     EXIT_OK,
     OK,
     REJECTED,
-    get,
 )
-from speccalc.core.data import load as load_data  # noqa: E402
-from speccalc.modules import BUILTIN_MODULES, load_builtin  # noqa: E402
+from speccalc.data import load as load_data  # noqa: E402
+from speccalc.engines.registry import get  # noqa: E402
+from speccalc.engines import registry as organ_registry  # noqa: E402
+from speccalc.io.files import load_basis  # noqa: E402
 
-load_builtin()
-ORGAN = importlib.import_module("speccalc.modules.member-strengthening")
+ORGAN = importlib.import_module("speccalc.engines.member_strengthening")
 SLUG = ORGAN.SLUG
 SAMPLES = os.path.join(ROOT, "samples", "member-strengthening")
 BASIS_FILE = os.path.join(SAMPLES, "basis.json")
-BASIS = Basis.from_json(BASIS_FILE)
+BASIS = load_basis(BASIS_FILE)
 DATA = ORGAN.DATA
 PACK = ORGAN.PACK
 
@@ -127,17 +127,17 @@ def test_input_fields_are_mode_and_case_id():
 
 def test_builtin_manifest_is_exactly_six_sorted_organs():
     """第 6 个器官迁入：精确清单（同步到 hazard-scheme-check），不用 contains 松断言。"""
-    assert list(BUILTIN_MODULES) == [
+    assert list(organ_registry.BUILTIN_SLUGS) == [
         "excavation-monitor", "formwork-scaffold", "hazard-scheme-check",
         "member-strengthening", "pavement-mqi", "steel-member",
     ]
-    assert list(BUILTIN_MODULES) == sorted(BUILTIN_MODULES)
+    assert list(organ_registry.BUILTIN_SLUGS) == sorted(organ_registry.BUILTIN_SLUGS)
 
 
 def test_cli_list_shows_all_six_organs(capsys):
     assert cli.main(["list"]) == EXIT_OK
     lines = [line.split()[0] for line in capsys.readouterr().out.splitlines() if line.strip()]
-    assert [slug for slug in lines if slug in BUILTIN_MODULES] == list(BUILTIN_MODULES)
+    assert [slug for slug in lines if slug in organ_registry.BUILTIN_SLUGS] == list(organ_registry.BUILTIN_SLUGS)
 
 
 def test_data_declares_forty_clause_keys():

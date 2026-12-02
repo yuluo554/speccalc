@@ -24,10 +24,10 @@ if SRC not in sys.path:
     sys.path.insert(0, SRC)
 
 from speccalc.core import Basis, Clause  # noqa: E402
-from speccalc.modules import load_builtin  # noqa: E402
+from speccalc.engines import registry as organ_registry  # noqa: E402
+from speccalc.io.files import load_basis  # noqa: E402
 
-load_builtin()
-ORGAN = importlib.import_module("speccalc.modules.pavement-mqi")
+ORGAN = importlib.import_module("speccalc.engines.pavement_mqi")
 SLUG = ORGAN.SLUG
 
 JTG = "JTG 5210-2018"
@@ -205,7 +205,7 @@ def sample_subject():
 
 
 def sample_basis():
-    return Basis.from_json(BASIS_FILE)
+    return load_basis(BASIS_FILE)
 
 
 __all__ = [

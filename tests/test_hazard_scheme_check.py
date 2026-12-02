@@ -37,19 +37,19 @@ from speccalc.core import (  # noqa: E402
     EXIT_OK,
     OK,
     REJECTED,
-    get,
 )
-from speccalc.modules import BUILTIN_MODULES, load_builtin  # noqa: E402
+from speccalc.engines.registry import get  # noqa: E402
+from speccalc.engines import registry as organ_registry  # noqa: E402
+from speccalc.io.files import load_basis  # noqa: E402
 
-load_builtin()
-ORGAN = importlib.import_module("speccalc.modules.hazard-scheme-check")
+ORGAN = importlib.import_module("speccalc.engines.hazard_scheme_check")
 SLUG = ORGAN.SLUG
 DATA = ORGAN.DATA
 PACK = ORGAN.PACK
 
 SAMPLES = os.path.join(ROOT, "samples", "hazard-scheme-check")
 BASIS_FILE = os.path.join(SAMPLES, "basis.json")
-BASIS = Basis.from_json(BASIS_FILE)
+BASIS = load_basis(BASIS_FILE)
 GEN_PATH = os.path.join(SAMPLES, "gen-0001-deep-pit.json")
 FORM_PATH = os.path.join(SAMPLES, "formwork-high.json")
 
@@ -180,17 +180,17 @@ def test_input_fields_are_case_category_cards():
 
 
 def test_builtin_manifest_is_exactly_six_sorted_organs():
-    assert list(BUILTIN_MODULES) == [
+    assert list(organ_registry.BUILTIN_SLUGS) == [
         "excavation-monitor", "formwork-scaffold", "hazard-scheme-check",
         "member-strengthening", "pavement-mqi", "steel-member",
     ]
-    assert list(BUILTIN_MODULES) == sorted(BUILTIN_MODULES)
+    assert list(organ_registry.BUILTIN_SLUGS) == sorted(organ_registry.BUILTIN_SLUGS)
 
 
 def test_cli_list_shows_all_six_organs(capsys):
     assert cli.main(["list"]) == EXIT_OK
     lines = [line.split()[0] for line in capsys.readouterr().out.splitlines() if line.strip()]
-    assert [slug for slug in lines if slug in BUILTIN_MODULES] == list(BUILTIN_MODULES)
+    assert [slug for slug in lines if slug in organ_registry.BUILTIN_SLUGS] == list(organ_registry.BUILTIN_SLUGS)
 
 
 def test_data_organ_matches_slug():
@@ -962,7 +962,7 @@ def test_env_does_not_change_result(monkeypatch):
 def test_cli_list_json_contains_six(capsys):
     assert cli.main(["list", "--json"]) == EXIT_OK
     payload = json.loads(capsys.readouterr().out)
-    assert [item["slug"] for item in payload] == list(BUILTIN_MODULES)
+    assert [item["slug"] for item in payload] == list(organ_registry.BUILTIN_SLUGS)
 
 
 def test_cli_check_gen_sample_rc_is_one(capsys):

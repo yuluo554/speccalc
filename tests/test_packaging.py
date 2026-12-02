@@ -54,13 +54,13 @@ def test_asset_path_resolves_all_known_assets():
 
 
 def test_asset_path_raises_for_unknown_name():
-    from speccalc.core.registry import PackMissing, get
+    from speccalc.engines.registry import PackMissing, get
     with pytest.raises(PackMissing):
         get("no-such-organ")
 
 
 def test_missing_asset_raises_with_actionable_message(tmp_path):
-    from speccalc.core.registry import PackMissing, get
+    from speccalc.engines.registry import PackMissing, get
     with pytest.raises(PackMissing) as ei:
         get("no-such-organ")
     msg = str(ei.value)

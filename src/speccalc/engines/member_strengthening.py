@@ -3,7 +3,7 @@
 迁自 target-map ③ 行（仓库 #45）。迁入后只保留**判定层**：
 公式引擎（4 模块）/ 方案规则引擎（4 条规则）/ GB 55021 检查单逐项判定。
 文档解析（docx/PDF）、报告排版、GUI、打包、合成数据生成、条款复核元数据全部舍弃
-（见 ``docs/member-strengthening.md`` 的处置表）。
+（见 ``docs/contracts.md`` 的处置表）。
 
 一句话语义
     ``subject`` 给「模式 + 参数/方案卡」，``basis`` 给「规范条号」，
@@ -32,9 +32,8 @@ from dataclasses import replace
 from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from speccalc.core.basis import Basis, Clause
-from speccalc.core.data import load
+from speccalc.data import load
 from speccalc.core.ledger import OK, REJECTED, CalculationRecord, ContractError
-from speccalc.core.registry import Pack, register
 
 SLUG = "member-strengthening"
 VERSION = "0.1.0"
@@ -1850,15 +1849,8 @@ def evaluate(subject, basis):
     return run_checklist(_require(subject, "checklist", "subject"), basis)
 
 
-register(
-    Pack(
-        slug=SLUG,
-        version=VERSION,
-        summary="既有混凝土构件加固：CFRP/粘钢/增大截面/植筋验算 + 方案规则核查 + GB55021 检查单",
-        input_fields=("mode", "case_id"),
-        evaluate=evaluate,
-    )
-)
+SUMMARY = "既有混凝土构件加固：CFRP/粘钢/增大截面/植筋验算 + 方案规则核查 + GB55021 检查单"
+INPUT_FIELDS = ("mode", "case_id")
 
 __all__ = [
     "SLUG", "VERSION", "DATA", "CLAUSES", "CONSTANTS", "TABLES", "MODULES",

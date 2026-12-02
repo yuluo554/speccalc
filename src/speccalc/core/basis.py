@@ -9,7 +9,6 @@
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
 from typing import Dict, Iterable, List, Optional
 
@@ -89,11 +88,6 @@ class Basis:
             for item in raw
         ]
         return cls(version=version, clauses=clauses)
-
-    @classmethod
-    def from_json(cls, path: str) -> "Basis":
-        with open(path, "r", encoding="utf-8") as handle:
-            return cls.from_dict(json.load(handle))
 
     # ------------------------------------------------------------------ 查询
     @property

@@ -12,6 +12,7 @@ import os
 import pytest
 
 from _legacy_support import ROOT, module_absent, run_cli
+from speccalc.io.files import load_basis
 
 SAMPLES = os.path.join(ROOT, "samples", "hazard-scheme-check")
 BASIS_FILE = os.path.join(SAMPLES, "basis.json")
@@ -20,7 +21,7 @@ GEN = os.path.join(SAMPLES, "gen-0001-deep-pit.json")
 
 def _basis():
     from speccalc.core.basis import Basis
-    return Basis.from_json(BASIS_FILE)
+    return load_basis(BASIS_FILE)
 
 
 def test_param_conflict_gets_no_clause():

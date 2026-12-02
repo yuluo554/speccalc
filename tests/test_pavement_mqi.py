@@ -32,13 +32,13 @@ from speccalc.core import (  # noqa: E402
     EXIT_OK,
     OK,
     REJECTED,
-    get,
 )
-from speccalc.core.data import load as load_data  # noqa: E402
-from speccalc.modules import BUILTIN_MODULES, load_builtin  # noqa: E402
+from speccalc.data import load as load_data  # noqa: E402
+from speccalc.engines.registry import get  # noqa: E402
+from speccalc.engines import registry as organ_registry  # noqa: E402
+from speccalc.io.files import load_basis  # noqa: E402
 
-load_builtin()
-ORGAN = importlib.import_module("speccalc.modules.pavement-mqi")
+ORGAN = importlib.import_module("speccalc.engines.pavement_mqi")
 SLUG = ORGAN.SLUG
 SAMPLE = os.path.join(ROOT, "samples", "pavement-mqi", "s99-2022.json")
 BASIS_FILE = os.path.join(ROOT, "samples", "basis.json")
@@ -146,8 +146,8 @@ def test_organ_input_fields_declared():
 
 
 def test_builtin_manifest_sorted_and_contains_slug():
-    assert SLUG in BUILTIN_MODULES
-    assert list(BUILTIN_MODULES) == sorted(BUILTIN_MODULES)
+    assert SLUG in organ_registry.BUILTIN_SLUGS
+    assert list(organ_registry.BUILTIN_SLUGS) == sorted(organ_registry.BUILTIN_SLUGS)
 
 
 def test_cli_list_shows_both_organs(capsys):
@@ -941,7 +941,7 @@ def test_env_and_clock_do_not_change_result(monkeypatch):
 def sample_records():
     with open(SAMPLE, "r", encoding="utf-8") as handle:
         subject = json.load(handle)
-    return _run(subject, Basis.from_json(BASIS_FILE))
+    return _run(subject, load_basis(BASIS_FILE))
 
 
 def test_sample_produces_seven_records(sample_records):
