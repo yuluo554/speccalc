@@ -1,4 +1,6 @@
-# 旧 → 新迁移映射（R3.1）
+> **v0.2.0-rust 起**：main 分支为全量 Rust 实现，本文描述的 Python 内部模块路径（`speccalc.core.*` / `speccalc.engines.*`）
+> 仅适用于 `legacy` 分支。Rust 版架构、命令映射与迁移见 [rust-rewrite.md](rust-rewrite.md)；CLI 命令、JSON 结构与退出码不变。
+
 
 CLI 子命令与 JSON 结构**没有改名**：旧命令可直接照用。变化集中在内部模块路径、
 测试与插件的导入方式，以及文档归属。旧产物快照仍可按 `docs/contracts.md` 解释。

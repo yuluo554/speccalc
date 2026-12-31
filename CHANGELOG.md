@@ -2,6 +2,29 @@
 
 本仓从 v0.1.1 开始记录变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.2.0-rust] — 2026-12-31
+
+### 变更
+
+- **全量 Rust 重写**：6 个器官（steel-member / pavement-mqi / excavation-monitor / hazard-scheme-check /
+  formwork-scaffold / member-strengthening）+ `case init` / `book build|verify|impact` 工作流 + 唯一 CLI
+  全部改写为 Rust（Cargo workspace：`crates/speccalc-core` 库 + `crates/speccalc-cli` 二进制 `speccalc`，
+  共享框架 `crates/organ-core` vendored）。旧 Python 实现完整保留在 `legacy` 分支与 v0.1.0 / v0.1.1 tag。
+- 命令、参数、输出（文本/JSON）、退出码 0/1/2/3、`--basis` 契约、stdin、书哈希（sha256 over NFC 规范化 JSON）
+  与 Python legacy 逐字节一致；冻结数据包 6 个 JSON 字节不变（sha256 守门）。
+- 依赖：`sha2` + `unicode-normalization`；无 regex / serde / 运行时数据文件（数据编译期内嵌）。
+- CI 双轨：legacy Python 套件（legacy 分支）+ Rust fmt/clippy/test + 差分语料 + 产物字节比对 + 三口径基准 + 仓库卫生。
+- 基准（如实，详见 README）：cold 5.8–13.0×、inproc 1.36–9.32×（`list` 124× 为 argparse 开销）、pure 2.24–4.68×、
+  峰值内存 35 MB → 5–6 MB；**不承诺 100×**。
+
+### 新增
+
+- `harness/`：`prepare_diff.py`、`gen_corpus.py`、`collect_test_corpus.py`（用旧 pytest 套件记录 evaluate 输入语料）、
+  `diff_harness.py`、`compare_workdirs.py`、`bench_harness.py`、`py_inproc_driver.py`。
+- `tools/check_data_sha256.py`：数据包冻结校验（含与 legacy 分支对撞）。
+- `docs/rust-rewrite.md`：架构、等价口径、迁移与基准说明。
+- Rust 测试：契约测试（`core_contract`）、按器官的行为/误差文案测试、`book_verify` 负控测试。
+
 ## [0.1.1] — 2026-10-22
 
 ### 修复

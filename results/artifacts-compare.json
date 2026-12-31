@@ -1,0 +1,361 @@
+{
+  "summary": {
+    "total": 44,
+    "passed": 44,
+    "failed": 0
+  },
+  "files": [
+    {
+      "path": "out/case-default.json",
+      "status": "pass",
+      "py_len": 5727,
+      "rs_len": 5727,
+      "py_sha256": "b432ae2790798736e61cba8cb21ac790072c20a3fb100d5e1caaf1eb285f4119",
+      "rs_sha256": "b432ae2790798736e61cba8cb21ac790072c20a3fb100d5e1caaf1eb285f4119"
+    },
+    {
+      "path": "out/case-fw-fail.json",
+      "status": "pass",
+      "py_len": 5799,
+      "rs_len": 5799,
+      "py_sha256": "3d0eac916dfac07fcf85df2f2346ca02eec5ea634e1983744413447aa1c74e14",
+      "rs_sha256": "3d0eac916dfac07fcf85df2f2346ca02eec5ea634e1983744413447aa1c74e14"
+    },
+    {
+      "path": "out/case-fw.json",
+      "status": "pass",
+      "py_len": 5727,
+      "rs_len": 5727,
+      "py_sha256": "b432ae2790798736e61cba8cb21ac790072c20a3fb100d5e1caaf1eb285f4119",
+      "rs_sha256": "b432ae2790798736e61cba8cb21ac790072c20a3fb100d5e1caaf1eb285f4119"
+    },
+    {
+      "path": "out/case-id.json",
+      "status": "pass",
+      "py_len": 5713,
+      "rs_len": 5713,
+      "py_sha256": "aeb9e0c643a35c1ac4d0f63e46e019fc9b745a1222bf04706a967a165595975b",
+      "rs_sha256": "aeb9e0c643a35c1ac4d0f63e46e019fc9b745a1222bf04706a967a165595975b"
+    },
+    {
+      "path": "out/case-member-2s.json",
+      "status": "pass",
+      "py_len": 6965,
+      "rs_len": 6965,
+      "py_sha256": "e25cf48149da24dd1b9c1c2338dab632bbcd35f79b8630bc4020ce8459963308",
+      "rs_sha256": "e25cf48149da24dd1b9c1c2338dab632bbcd35f79b8630bc4020ce8459963308"
+    },
+    {
+      "path": "out/case-member.json",
+      "status": "pass",
+      "py_len": 6485,
+      "rs_len": 6485,
+      "py_sha256": "b863882a0d25c373ef393cb93232129eb5d79122c67adf1d05aad9af16e79c48",
+      "rs_sha256": "b863882a0d25c373ef393cb93232129eb5d79122c67adf1d05aad9af16e79c48"
+    },
+    {
+      "path": "out/fw-basis/.staging/EX-lizhigan-nw-001.book.json",
+      "status": "pass",
+      "py_len": 30358,
+      "rs_len": 30358,
+      "py_sha256": "e8ef03efb9062f0f8d8758348a18cc8a913191b19d4ea07ec954b6bdc673bcf4",
+      "rs_sha256": "e8ef03efb9062f0f8d8758348a18cc8a913191b19d4ea07ec954b6bdc673bcf4"
+    },
+    {
+      "path": "out/fw-basis/EX-lizhigan-nw-001.book.json",
+      "status": "pass",
+      "py_len": 30358,
+      "rs_len": 30358,
+      "py_sha256": "5c2f8b11e2e9b82246586c6231dcc62a61cb6d1cc54e6e7f88be25131df4164f",
+      "rs_sha256": "5c2f8b11e2e9b82246586c6231dcc62a61cb6d1cc54e6e7f88be25131df4164f"
+    },
+    {
+      "path": "out/fw-basis/EX-lizhigan-nw-001.book.md",
+      "status": "pass",
+      "py_len": 4299,
+      "rs_len": 4299,
+      "py_sha256": "7a9ccb1d2d9d80992a62dbb43561deb7067b02ac6cb21365c9ed428b6a49a72d",
+      "rs_sha256": "7a9ccb1d2d9d80992a62dbb43561deb7067b02ac6cb21365c9ed428b6a49a72d"
+    },
+    {
+      "path": "out/fw-basis/EX-lizhigan-nw-001.verify.json",
+      "status": "pass",
+      "py_len": 2658,
+      "rs_len": 2658,
+      "py_sha256": "58afcb4176642c9a588c4caa863294b16dc8a00f58976e0689aeca3ddd930de7",
+      "rs_sha256": "58afcb4176642c9a588c4caa863294b16dc8a00f58976e0689aeca3ddd930de7"
+    },
+    {
+      "path": "out/fw-from-card/.staging/EX-lizhigan-nw-001.book.json",
+      "status": "pass",
+      "py_len": 30358,
+      "rs_len": 30358,
+      "py_sha256": "e8ef03efb9062f0f8d8758348a18cc8a913191b19d4ea07ec954b6bdc673bcf4",
+      "rs_sha256": "e8ef03efb9062f0f8d8758348a18cc8a913191b19d4ea07ec954b6bdc673bcf4"
+    },
+    {
+      "path": "out/fw-text/.staging/EX-lizhigan-nw-001.book.json",
+      "status": "pass",
+      "py_len": 30358,
+      "rs_len": 30358,
+      "py_sha256": "e8ef03efb9062f0f8d8758348a18cc8a913191b19d4ea07ec954b6bdc673bcf4",
+      "rs_sha256": "e8ef03efb9062f0f8d8758348a18cc8a913191b19d4ea07ec954b6bdc673bcf4"
+    },
+    {
+      "path": "out/fw-text/EX-lizhigan-nw-001.book.json",
+      "status": "pass",
+      "py_len": 30358,
+      "rs_len": 30358,
+      "py_sha256": "5c2f8b11e2e9b82246586c6231dcc62a61cb6d1cc54e6e7f88be25131df4164f",
+      "rs_sha256": "5c2f8b11e2e9b82246586c6231dcc62a61cb6d1cc54e6e7f88be25131df4164f"
+    },
+    {
+      "path": "out/fw-text/EX-lizhigan-nw-001.book.md",
+      "status": "pass",
+      "py_len": 4299,
+      "rs_len": 4299,
+      "py_sha256": "7a9ccb1d2d9d80992a62dbb43561deb7067b02ac6cb21365c9ed428b6a49a72d",
+      "rs_sha256": "7a9ccb1d2d9d80992a62dbb43561deb7067b02ac6cb21365c9ed428b6a49a72d"
+    },
+    {
+      "path": "out/fw-text/EX-lizhigan-nw-001.verify.json",
+      "status": "pass",
+      "py_len": 2658,
+      "rs_len": 2658,
+      "py_sha256": "58afcb4176642c9a588c4caa863294b16dc8a00f58976e0689aeca3ddd930de7",
+      "rs_sha256": "58afcb4176642c9a588c4caa863294b16dc8a00f58976e0689aeca3ddd930de7"
+    },
+    {
+      "path": "out/fw/.staging/EX-lizhigan-nw-001.book.json",
+      "status": "pass",
+      "py_len": 30358,
+      "rs_len": 30358,
+      "py_sha256": "e8ef03efb9062f0f8d8758348a18cc8a913191b19d4ea07ec954b6bdc673bcf4",
+      "rs_sha256": "e8ef03efb9062f0f8d8758348a18cc8a913191b19d4ea07ec954b6bdc673bcf4"
+    },
+    {
+      "path": "out/fw/EX-lizhigan-nw-001.book.json",
+      "status": "pass",
+      "py_len": 30358,
+      "rs_len": 30358,
+      "py_sha256": "5c2f8b11e2e9b82246586c6231dcc62a61cb6d1cc54e6e7f88be25131df4164f",
+      "rs_sha256": "5c2f8b11e2e9b82246586c6231dcc62a61cb6d1cc54e6e7f88be25131df4164f"
+    },
+    {
+      "path": "out/fw/EX-lizhigan-nw-001.book.md",
+      "status": "pass",
+      "py_len": 4299,
+      "rs_len": 4299,
+      "py_sha256": "7a9ccb1d2d9d80992a62dbb43561deb7067b02ac6cb21365c9ed428b6a49a72d",
+      "rs_sha256": "7a9ccb1d2d9d80992a62dbb43561deb7067b02ac6cb21365c9ed428b6a49a72d"
+    },
+    {
+      "path": "out/fw/EX-lizhigan-nw-001.verify.json",
+      "status": "pass",
+      "py_len": 2658,
+      "rs_len": 2658,
+      "py_sha256": "58afcb4176642c9a588c4caa863294b16dc8a00f58976e0689aeca3ddd930de7",
+      "rs_sha256": "58afcb4176642c9a588c4caa863294b16dc8a00f58976e0689aeca3ddd930de7"
+    },
+    {
+      "path": "out/member-from-card/.staging/CF-001-P.book.json",
+      "status": "pass",
+      "py_len": 53040,
+      "rs_len": 53040,
+      "py_sha256": "e71a8cd41e9dc4e9b2fa7e6749cd81cd8cfb9e187459ff392b3f507ff942b6c1",
+      "rs_sha256": "e71a8cd41e9dc4e9b2fa7e6749cd81cd8cfb9e187459ff392b3f507ff942b6c1"
+    },
+    {
+      "path": "out/member-r2verify/CF-001-P.book.json",
+      "status": "pass",
+      "py_len": 53040,
+      "rs_len": 53040,
+      "py_sha256": "98675c6e6aa8df3432ab82547866d6dcb5fb4e0af6064c005a0f418a89a41dc7",
+      "rs_sha256": "98675c6e6aa8df3432ab82547866d6dcb5fb4e0af6064c005a0f418a89a41dc7"
+    },
+    {
+      "path": "out/member-r2verify/CF-001-P.book.md",
+      "status": "pass",
+      "py_len": 10736,
+      "rs_len": 10736,
+      "py_sha256": "7829624770a6388a0a8709731f986f60d9c98239e7076d9b0ea71fa8cd3caead",
+      "rs_sha256": "7829624770a6388a0a8709731f986f60d9c98239e7076d9b0ea71fa8cd3caead"
+    },
+    {
+      "path": "out/member-r2verify/CF-001-P.verify.json",
+      "status": "pass",
+      "py_len": 3894,
+      "rs_len": 3894,
+      "py_sha256": "4d120fc07ff3ba1c1ab8885c032c9181593a6f0eeb70f13cb23da5c1db75ac79",
+      "rs_sha256": "4d120fc07ff3ba1c1ab8885c032c9181593a6f0eeb70f13cb23da5c1db75ac79"
+    },
+    {
+      "path": "out/member-text/.staging/CF-001-P.book.json",
+      "status": "pass",
+      "py_len": 53040,
+      "rs_len": 53040,
+      "py_sha256": "e71a8cd41e9dc4e9b2fa7e6749cd81cd8cfb9e187459ff392b3f507ff942b6c1",
+      "rs_sha256": "e71a8cd41e9dc4e9b2fa7e6749cd81cd8cfb9e187459ff392b3f507ff942b6c1"
+    },
+    {
+      "path": "out/member-text/CF-001-P.book.json",
+      "status": "pass",
+      "py_len": 53040,
+      "rs_len": 53040,
+      "py_sha256": "98675c6e6aa8df3432ab82547866d6dcb5fb4e0af6064c005a0f418a89a41dc7",
+      "rs_sha256": "98675c6e6aa8df3432ab82547866d6dcb5fb4e0af6064c005a0f418a89a41dc7"
+    },
+    {
+      "path": "out/member-text/CF-001-P.book.md",
+      "status": "pass",
+      "py_len": 10736,
+      "rs_len": 10736,
+      "py_sha256": "7829624770a6388a0a8709731f986f60d9c98239e7076d9b0ea71fa8cd3caead",
+      "rs_sha256": "7829624770a6388a0a8709731f986f60d9c98239e7076d9b0ea71fa8cd3caead"
+    },
+    {
+      "path": "out/member-text/CF-001-P.verify.json",
+      "status": "pass",
+      "py_len": 3894,
+      "rs_len": 3894,
+      "py_sha256": "08fc58be2b1d64e175a9266cce3181eabbd6a0f3b3aa4e869f6919e0b919eda5",
+      "rs_sha256": "08fc58be2b1d64e175a9266cce3181eabbd6a0f3b3aa4e869f6919e0b919eda5"
+    },
+    {
+      "path": "out/member/.staging/CF-001-P.book.json",
+      "status": "pass",
+      "py_len": 53040,
+      "rs_len": 53040,
+      "py_sha256": "e71a8cd41e9dc4e9b2fa7e6749cd81cd8cfb9e187459ff392b3f507ff942b6c1",
+      "rs_sha256": "e71a8cd41e9dc4e9b2fa7e6749cd81cd8cfb9e187459ff392b3f507ff942b6c1"
+    },
+    {
+      "path": "out/member/CF-001-P.book.json",
+      "status": "pass",
+      "py_len": 53040,
+      "rs_len": 53040,
+      "py_sha256": "98675c6e6aa8df3432ab82547866d6dcb5fb4e0af6064c005a0f418a89a41dc7",
+      "rs_sha256": "98675c6e6aa8df3432ab82547866d6dcb5fb4e0af6064c005a0f418a89a41dc7"
+    },
+    {
+      "path": "out/member/CF-001-P.book.md",
+      "status": "pass",
+      "py_len": 10736,
+      "rs_len": 10736,
+      "py_sha256": "7829624770a6388a0a8709731f986f60d9c98239e7076d9b0ea71fa8cd3caead",
+      "rs_sha256": "7829624770a6388a0a8709731f986f60d9c98239e7076d9b0ea71fa8cd3caead"
+    },
+    {
+      "path": "out/member/CF-001-P.verify.json",
+      "status": "pass",
+      "py_len": 3894,
+      "rs_len": 3894,
+      "py_sha256": "08fc58be2b1d64e175a9266cce3181eabbd6a0f3b3aa4e869f6919e0b919eda5",
+      "rs_sha256": "08fc58be2b1d64e175a9266cce3181eabbd6a0f3b3aa4e869f6919e0b919eda5"
+    },
+    {
+      "path": "out/member2s-r2verify-json/CF-001-P-2S.book.json",
+      "status": "pass",
+      "py_len": 104923,
+      "rs_len": 104923,
+      "py_sha256": "98cc75e716e3bbbf830d544c56e4cfba8b27995cda92c655a649777711af658e",
+      "rs_sha256": "98cc75e716e3bbbf830d544c56e4cfba8b27995cda92c655a649777711af658e"
+    },
+    {
+      "path": "out/member2s-r2verify-json/CF-001-P-2S.book.md",
+      "status": "pass",
+      "py_len": 19988,
+      "rs_len": 19988,
+      "py_sha256": "6eb2f2fe3eb5899f3b81c4edbd9a588fc224110aadec1ba14851961e6677879a",
+      "rs_sha256": "6eb2f2fe3eb5899f3b81c4edbd9a588fc224110aadec1ba14851961e6677879a"
+    },
+    {
+      "path": "out/member2s-r2verify-json/CF-001-P-2S.verify.json",
+      "status": "pass",
+      "py_len": 5758,
+      "rs_len": 5758,
+      "py_sha256": "b5c327a347f318a35d498674f777b4d70fd07d8a86a62bd60f14c8f7d579df53",
+      "rs_sha256": "b5c327a347f318a35d498674f777b4d70fd07d8a86a62bd60f14c8f7d579df53"
+    },
+    {
+      "path": "out/member2s/.staging/CF-001-P-2S.book.json",
+      "status": "pass",
+      "py_len": 104923,
+      "rs_len": 104923,
+      "py_sha256": "12881f59ed5ffea11436772511688db57a7dca25d9067f41ec184877da52da91",
+      "rs_sha256": "12881f59ed5ffea11436772511688db57a7dca25d9067f41ec184877da52da91"
+    },
+    {
+      "path": "out/member2s/CF-001-P-2S.book.json",
+      "status": "pass",
+      "py_len": 104923,
+      "rs_len": 104923,
+      "py_sha256": "98cc75e716e3bbbf830d544c56e4cfba8b27995cda92c655a649777711af658e",
+      "rs_sha256": "98cc75e716e3bbbf830d544c56e4cfba8b27995cda92c655a649777711af658e"
+    },
+    {
+      "path": "out/member2s/CF-001-P-2S.book.md",
+      "status": "pass",
+      "py_len": 19988,
+      "rs_len": 19988,
+      "py_sha256": "6eb2f2fe3eb5899f3b81c4edbd9a588fc224110aadec1ba14851961e6677879a",
+      "rs_sha256": "6eb2f2fe3eb5899f3b81c4edbd9a588fc224110aadec1ba14851961e6677879a"
+    },
+    {
+      "path": "out/member2s/CF-001-P-2S.verify.json",
+      "status": "pass",
+      "py_len": 5758,
+      "rs_len": 5758,
+      "py_sha256": "29dd16beba3406c19fc00c1b10d56c2b611cc77df9de259d3ccd26f33a5989af",
+      "rs_sha256": "29dd16beba3406c19fc00c1b10d56c2b611cc77df9de259d3ccd26f33a5989af"
+    },
+    {
+      "path": "out/r2verify-json/EX-lizhigan-nw-001.book.json",
+      "status": "pass",
+      "py_len": 30358,
+      "rs_len": 30358,
+      "py_sha256": "5c2f8b11e2e9b82246586c6231dcc62a61cb6d1cc54e6e7f88be25131df4164f",
+      "rs_sha256": "5c2f8b11e2e9b82246586c6231dcc62a61cb6d1cc54e6e7f88be25131df4164f"
+    },
+    {
+      "path": "out/r2verify-json/EX-lizhigan-nw-001.book.md",
+      "status": "pass",
+      "py_len": 4299,
+      "rs_len": 4299,
+      "py_sha256": "7a9ccb1d2d9d80992a62dbb43561deb7067b02ac6cb21365c9ed428b6a49a72d",
+      "rs_sha256": "7a9ccb1d2d9d80992a62dbb43561deb7067b02ac6cb21365c9ed428b6a49a72d"
+    },
+    {
+      "path": "out/r2verify-json/EX-lizhigan-nw-001.verify.json",
+      "status": "pass",
+      "py_len": 2658,
+      "rs_len": 2658,
+      "py_sha256": "de11372e6ceb57a3c3cfeeefabdd1094571da3f8e6512074c3d947ec2e770ec1",
+      "rs_sha256": "de11372e6ceb57a3c3cfeeefabdd1094571da3f8e6512074c3d947ec2e770ec1"
+    },
+    {
+      "path": "out/r2verify-text/EX-lizhigan-nw-001.book.json",
+      "status": "pass",
+      "py_len": 30358,
+      "rs_len": 30358,
+      "py_sha256": "5c2f8b11e2e9b82246586c6231dcc62a61cb6d1cc54e6e7f88be25131df4164f",
+      "rs_sha256": "5c2f8b11e2e9b82246586c6231dcc62a61cb6d1cc54e6e7f88be25131df4164f"
+    },
+    {
+      "path": "out/r2verify-text/EX-lizhigan-nw-001.book.md",
+      "status": "pass",
+      "py_len": 4299,
+      "rs_len": 4299,
+      "py_sha256": "7a9ccb1d2d9d80992a62dbb43561deb7067b02ac6cb21365c9ed428b6a49a72d",
+      "rs_sha256": "7a9ccb1d2d9d80992a62dbb43561deb7067b02ac6cb21365c9ed428b6a49a72d"
+    },
+    {
+      "path": "out/r2verify-text/EX-lizhigan-nw-001.verify.json",
+      "status": "pass",
+      "py_len": 2658,
+      "rs_len": 2658,
+      "py_sha256": "de11372e6ceb57a3c3cfeeefabdd1094571da3f8e6512074c3d947ec2e770ec1",
+      "rs_sha256": "de11372e6ceb57a3c3cfeeefabdd1094571da3f8e6512074c3d947ec2e770ec1"
+    }
+  ]
+}

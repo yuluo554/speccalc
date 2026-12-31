@@ -29,3 +29,14 @@ _tmp_*
 你需要做的操作.md
 赛题/
 data/施工方案/高支模专项施工方案样例(CallStorm-SmartReview仓库).docx
+
+# ===== Rust 重写（v0.2.0-rust） =====
+/target/
+**/*.rs.bk
+.work/
+.staging/
+*.whl
+*.zip
+
+# 生成的差分语料配置（prepare_diff.py / gen_corpus.py 重建）
+harness/cases/speccalc-corpus.json

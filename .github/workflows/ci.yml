@@ -1,10 +1,8 @@
-name: CI
+name: ci
 
 on:
   push:
-    branches: [main]
   pull_request:
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,78 +11,156 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# CI 内所有 python 进程默认 UTF-8（旧 app 的 console helper 已随 R2.3f 退场，
-# 产品侧契约由这一层 GUI/CI 环境保证；见 tests/test_cli_exit_codes.py）。
 env:
   PYTHONUTF8: "1"
   PYTHONIOENCODING: "utf-8"
 
 jobs:
-  test:
-    name: test (${{ matrix.os }} / py${{ matrix.python }})
-    runs-on: ${{ matrix.os }}
+  legacy-python:
+    name: legacy python ${{ matrix.python-version }} (legacy branch)
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-latest]
-        python: ["3.10", "3.12"]
+        python-version: ["3.10", "3.12"]
     steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-python@v7
+      - name: Checkout legacy branch (original Python implementation)
+        uses: actions/checkout@v4
         with:
-          python-version: ${{ matrix.python }}
-          cache: pip
-          cache-dependency-path: pyproject.toml
-
-      - name: Install (editable, with dev extras)
-        run: python -m pip install -e ".[dev]"
-
-      - name: Show resolved speccalc path and version
-        run: python -c "import speccalc, importlib.metadata as m; print('speccalc at', speccalc.__file__); print('version', m.version('speccalc'))"
-
-      # 唯一入口门：列出 6 个器官（旧 app.cli / selftest / 退出码门 / bench / e2e 已退场）。
-      - name: CLI list gate (6 organs)
-        run: python -c "import subprocess, sys; out = subprocess.check_output([sys.executable, '-m', 'speccalc.cli', 'list']).decode('utf-8'); lines = [ln for ln in out.splitlines() if ln.strip()]; assert len(lines) == 6, out; print('organs =', len(lines))"
-
-      # 慢测试（真构建 wheel + 建 venv + 真装）只在 package job 跑一次。
-      - name: pytest (excluding slow packaging tests)
-        run: python -m pytest -q -m "not packaging"
-
-  package:
-    name: package (build wheel/sdist + install-state check)
-    runs-on: ubuntu-24.04
-    env:
-      PYTHONUTF8: "1"
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-python@v7
+          ref: legacy
+          path: legacy-src
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-
-      - name: Install build backend and test runner
-        run: python -m pip install build pytest
-
-      - name: Build
-        run: python -m build
-
-      - name: Report artifacts
-        run: ls -l dist/
-
-      # 装态验收：wheel 含 6 个器官数据；在仓库外的新 venv 里 speccalc list = 6。
-      - name: Packaging gate (wheel data + installed wheel outside repo)
-        run: python -m pytest tests/test_packaging.py -q -m packaging
-
-      - name: Console script from installed wheel
+          python-version: ${{ matrix.python-version }}
+      - name: Install (editable) + tests
+        working-directory: legacy-src
         run: |
-          python -m pip install --force-reinstall dist/*.whl
-          python -c "import importlib.metadata as m; print('installed', m.version('speccalc'))"
-          mkdir -p /tmp/outside2 && cd /tmp/outside2
-          speccalc list
+          python -m pip install -e ".[dev]"
+          python -m pytest -q -m "not packaging"
+      - name: CLI list gate (6 organs)
+        working-directory: legacy-src
+        run: |
+          python -m speccalc.cli list
+          python -m speccalc.cli list --json > /dev/null
 
-      - uses: actions/upload-artifact@v7
+  rust:
+    name: rust fmt / clippy / test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          name: dist
-          path: dist/
-          if-no-files-found: error
+          components: rustfmt, clippy
+      - name: Format check
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test
+      - name: Release build (+ bench driver)
+        run: cargo build --release --examples
+
+  differential:
+    name: differential bytes (legacy vs rust) + data pack freeze
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout legacy branch (oracle)
+        uses: actions/checkout@v4
+        with:
+          ref: legacy
+          path: legacy-src
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install python test deps (oracle suite + corpus recorder)
+        run: python -m pip install pytest jsonschema
+      - name: Build release + bench driver
+        run: cargo build --release --examples
+      - name: Prepare oracle + seed working dirs
+        run: python harness/prepare_diff.py --legacy-src "$GITHUB_WORKSPACE/legacy-src"
+      - name: Record legacy test corpus
+        run: python harness/collect_test_corpus.py
+      - name: Regenerate corpus with recorded entries
+        run: python harness/prepare_diff.py --legacy-src "$GITHUB_WORKSPACE/legacy-src"
+      - name: Data pack sha256 freeze (vs legacy branch sources)
+        run: python tools/check_data_sha256.py --legacy-src "$GITHUB_WORKSPACE/legacy-src"
+      - name: CLI differential harness (samples + workflow cases)
+        run: |
+          python harness/diff_harness.py --config harness/cases/speccalc.json \
+            --json results/diff-speccalc.json --md results/diff-speccalc.md
+      - name: CLI differential harness (generated + recorded corpus)
+        run: |
+          python harness/diff_harness.py --config harness/cases/speccalc-corpus.json \
+            --json results/diff-speccalc-corpus.json --md results/diff-speccalc-corpus.md
+      - name: Artifact comparison (book/case/markdown files written by both sides)
+        run: |
+          python harness/compare_workdirs.py \
+            --json results/artifacts-compare.json --md results/artifacts-compare.md
+      - name: Upload differential reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: differential-reports
+          path: |
+            results/diff-speccalc.json
+            results/diff-speccalc.md
+            results/diff-speccalc-corpus.json
+            results/diff-speccalc-corpus.md
+            results/artifacts-compare.json
+            results/artifacts-compare.md
+
+  bench:
+    name: benchmark (cold / inproc / pure)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout legacy branch (oracle)
+        uses: actions/checkout@v4
+        with:
+          ref: legacy
+          path: legacy-src
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Build release + bench driver
+        run: cargo build --release --examples
+      - name: Prepare oracle + corpus
+        run: python harness/prepare_diff.py --legacy-src "$GITHUB_WORKSPACE/legacy-src"
+      - name: Run benchmark harness
+        run: |
+          python harness/bench_harness.py --config harness/cases/speccalc-bench.json \
+            --json results/bench-speccalc.json --md results/bench-speccalc.md
+      - name: Upload benchmark reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-reports
+          path: |
+            results/bench-speccalc.json
+            results/bench-speccalc.md
+
+  hygiene:
+    name: repo hygiene (no secrets / large files / build artifacts)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tracked files must not include build artifacts or env files
+        run: |
+          if git ls-files | grep -E '(^|/)(target|\.work)/|\.(whl|zip|exe|dll|pdb|pyc)$|(^|/)\.env$'; then
+            echo "forbidden tracked file detected" >&2
+            exit 1
+          fi
+      - name: No tracked file larger than 2 MiB
+        run: |
+          bad=0
+          while IFS= read -r f; do
+            if [ -f "$f" ]; then
+              size=$(stat -c%s "$f")
+              if [ "$size" -gt 2097152 ]; then
+                echo "large tracked file: $f ($size bytes)" >&2
+                bad=1
+              fi
+            fi
+          done < <(git ls-files)
+          exit $bad

@@ -1,0 +1,19 @@
+[package]
+name = "speccalc-cli"
+description = "speccalc single binary: deterministic code-check calculation book CLI"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "speccalc"
+path = "src/main.rs"
+
+[[example]]
+name = "inproc_bench"
+path = "examples/inproc_bench.rs"
+
+[dependencies]
+speccalc-core = { path = "../speccalc-core" }
+organ-core = { path = "../organ-core" }

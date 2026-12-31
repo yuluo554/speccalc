@@ -1,0 +1,21 @@
+{
+  "case_id": "SMOKE-MINIMAL-DV",
+  "module": "fillet_weld",
+  "params": {
+    "h_f": 6.0,
+    "l_w": 120.0,
+    "n_welds": 2,
+    "load_direction": "side"
+  },
+  "forces": {
+    "N": 100000.0
+  },
+  "design_values": {
+    "f_f_w": {
+      "kind": "standard_value",
+      "status": "verified",
+      "value": 160.0,
+      "evidence": "FIXTURE:smoke-kit"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+# Artifact comparison (files written by both CLI sides)
+
+- files: **44** · identical: **44** · differing/missing: **0**
+
+| file | status | python B | rust B |
+|---|---|---|---|
+| out/case-default.json | pass | 5727 | 5727 |
+| out/case-fw-fail.json | pass | 5799 | 5799 |
+| out/case-fw.json | pass | 5727 | 5727 |
+| out/case-id.json | pass | 5713 | 5713 |
+| out/case-member-2s.json | pass | 6965 | 6965 |
+| out/case-member.json | pass | 6485 | 6485 |
+| out/fw-basis/.staging/EX-lizhigan-nw-001.book.json | pass | 30358 | 30358 |
+| out/fw-basis/EX-lizhigan-nw-001.book.json | pass | 30358 | 30358 |
+| out/fw-basis/EX-lizhigan-nw-001.book.md | pass | 4299 | 4299 |
+| out/fw-basis/EX-lizhigan-nw-001.verify.json | pass | 2658 | 2658 |
+| out/fw-from-card/.staging/EX-lizhigan-nw-001.book.json | pass | 30358 | 30358 |
+| out/fw-text/.staging/EX-lizhigan-nw-001.book.json | pass | 30358 | 30358 |
+| out/fw-text/EX-lizhigan-nw-001.book.json | pass | 30358 | 30358 |
+| out/fw-text/EX-lizhigan-nw-001.book.md | pass | 4299 | 4299 |
+| out/fw-text/EX-lizhigan-nw-001.verify.json | pass | 2658 | 2658 |
+| out/fw/.staging/EX-lizhigan-nw-001.book.json | pass | 30358 | 30358 |
+| out/fw/EX-lizhigan-nw-001.book.json | pass | 30358 | 30358 |
+| out/fw/EX-lizhigan-nw-001.book.md | pass | 4299 | 4299 |
+| out/fw/EX-lizhigan-nw-001.verify.json | pass | 2658 | 2658 |
+| out/member-from-card/.staging/CF-001-P.book.json | pass | 53040 | 53040 |
+| out/member-r2verify/CF-001-P.book.json | pass | 53040 | 53040 |
+| out/member-r2verify/CF-001-P.book.md | pass | 10736 | 10736 |
+| out/member-r2verify/CF-001-P.verify.json | pass | 3894 | 3894 |
+| out/member-text/.staging/CF-001-P.book.json | pass | 53040 | 53040 |
+| out/member-text/CF-001-P.book.json | pass | 53040 | 53040 |
+| out/member-text/CF-001-P.book.md | pass | 10736 | 10736 |
+| out/member-text/CF-001-P.verify.json | pass | 3894 | 3894 |
+| out/member/.staging/CF-001-P.book.json | pass | 53040 | 53040 |
+| out/member/CF-001-P.book.json | pass | 53040 | 53040 |
+| out/member/CF-001-P.book.md | pass | 10736 | 10736 |
+| out/member/CF-001-P.verify.json | pass | 3894 | 3894 |
+| out/member2s-r2verify-json/CF-001-P-2S.book.json | pass | 104923 | 104923 |
+| out/member2s-r2verify-json/CF-001-P-2S.book.md | pass | 19988 | 19988 |
+| out/member2s-r2verify-json/CF-001-P-2S.verify.json | pass | 5758 | 5758 |
+| out/member2s/.staging/CF-001-P-2S.book.json | pass | 104923 | 104923 |
+| out/member2s/CF-001-P-2S.book.json | pass | 104923 | 104923 |
+| out/member2s/CF-001-P-2S.book.md | pass | 19988 | 19988 |
+| out/member2s/CF-001-P-2S.verify.json | pass | 5758 | 5758 |
+| out/r2verify-json/EX-lizhigan-nw-001.book.json | pass | 30358 | 30358 |
+| out/r2verify-json/EX-lizhigan-nw-001.book.md | pass | 4299 | 4299 |
+| out/r2verify-json/EX-lizhigan-nw-001.verify.json | pass | 2658 | 2658 |
+| out/r2verify-text/EX-lizhigan-nw-001.book.json | pass | 30358 | 30358 |
+| out/r2verify-text/EX-lizhigan-nw-001.book.md | pass | 4299 | 4299 |
+| out/r2verify-text/EX-lizhigan-nw-001.verify.json | pass | 2658 | 2658 |
