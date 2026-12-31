@@ -58,7 +58,7 @@ jobs:
       - name: Tests
         run: cargo test
       - name: Release build (+ bench driver)
-        run: cargo build --release --examples
+        run: cargo build --release --all-targets
 
   differential:
     name: differential bytes (legacy vs rust) + data pack freeze
@@ -77,7 +77,7 @@ jobs:
       - name: Install python test deps (oracle suite + corpus recorder)
         run: python -m pip install pytest jsonschema
       - name: Build release + bench driver
-        run: cargo build --release --examples
+        run: cargo build --release --all-targets
       - name: Prepare oracle + seed working dirs
         run: python harness/prepare_diff.py --legacy-src "$GITHUB_WORKSPACE/legacy-src"
       - name: Record legacy test corpus
@@ -125,7 +125,7 @@ jobs:
         with:
           python-version: "3.14"
       - name: Build release + bench driver
-        run: cargo build --release --examples
+        run: cargo build --release --all-targets
       - name: Prepare oracle + corpus
         run: python harness/prepare_diff.py --legacy-src "$GITHUB_WORKSPACE/legacy-src"
       - name: Run benchmark harness
