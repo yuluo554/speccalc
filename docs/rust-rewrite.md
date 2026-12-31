@@ -28,7 +28,7 @@
 - **JSON 输出**：复刻 `json.dumps(ensure_ascii=False, indent=2)` 与 Python `repr(float)` 的最短往返格式（organ-core `format_float_python`）；int/float 区分保留。
 - **书哈希**：`sha256(NFC(json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))))`，键排序按码点，NFC 规范化来自 `unicode-normalization`。
 - **浮点**：移植时保持 Python 表达式求值次序；`round(x, n)` / `"%.Nf"` 经 `organ_core::num`（十进制格式化再解析，与 CPython 舍入一致）。
-- **数据包**：6 个器官 JSON 与 `packs.json` 在 `tools/check_data_sha256.py` 中钉死 sha256，并与 legacy 分支 `src/speccalc/data` 逐字节对撞。
+- **数据包**：6 个器官 JSON 与 `packs.json` 在 `tools/check_data_sha256.py` 中钉死 sha256，并与 legacy 分支 `src/speccalc/data` 逐字节对撞（哈希按 LF 规范化字节计算，Windows/Linux 一致）。
 - **文件写出**：`io::write_text_atomic`（`.tmp-<name>` + rename，`\n` 行尾，不随平台翻译）；`book verify` 失败时删除同算例最终 `book.json`/`book.md`，只写失败 `verify.json`。
 
 ## 3. 差分与测试

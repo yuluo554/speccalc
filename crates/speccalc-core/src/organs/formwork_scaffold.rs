@@ -1133,17 +1133,16 @@ fn mu_s(wind: &JsonValue, h: f64, la: f64, warnings: &mut Vec<String>) -> Result
         Some(v) if v.truthy() => v.clone(),
         _ => jstr("全封闭墙"),
     };
-    let shape_phi: f64;
-    if has_key(wind, "shape_phi") {
-        shape_phi = as_float_req(getv(wind, "shape_phi"))?;
+    let shape_phi: f64 = if has_key(wind, "shape_phi") {
+        as_float_req(getv(wind, "shape_phi"))?
     } else if state == "open" {
-        shape_phi = wind_phi_a05(h, la)?;
+        wind_phi_a05(h, la)?
     } else {
         return Err(ve(format!(
             "wind.shape_phi 缺失且无法由表A.0.5 查取（state={}）",
             state
         )));
-    }
+    };
     if state == "open" {
         return Ok(1.3 * shape_phi);
     }
@@ -1648,9 +1647,8 @@ fn calc_m4(card: &JsonValue) -> Result<JsonValue, OrganError> {
 fn calc_m5(card: &JsonValue) -> Result<JsonValue, OrganError> {
     let foundation = getv(card, "foundation");
     let mut warnings: Vec<String> = Vec::new();
-    let nk: f64;
-    if has_key(foundation, "nk_kN") {
-        nk = as_float_req(getv(foundation, "nk_kN"))?;
+    let nk: f64 = if has_key(foundation, "nk_kN") {
+        as_float_req(getv(foundation, "nk_kN"))?
     } else if has_key(foundation, "n_design_kN") {
         return Err(ve(
             "M-5 需要轴力标准值 foundation.nk_kN（5.5.1 用标准组合）；如只有设计值请补标准值或提供架体参数现算"
@@ -1658,8 +1656,8 @@ fn calc_m5(card: &JsonValue) -> Result<JsonValue, OrganError> {
         ));
     } else {
         let (_gk, ng1k, ng2k, nqk) = axial_forces(card, &mut warnings)?;
-        nk = ng1k + ng2k + nqk;
-    }
+        ng1k + ng2k + nqk
+    };
     let pad = getv(foundation, "pad_m").as_array().expect("pad_m array");
     let pad_l = pad[0].as_f64().expect("pad_l");
     let pad_w = pad[1].as_f64().expect("pad_w");

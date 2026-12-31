@@ -19,30 +19,32 @@ fn sample(rel: &str) -> JsonValue {
 
 #[test]
 fn data_packs_are_byte_frozen() {
+    // Hashes are over LF-normalised bytes so the guard is identical on Windows
+    // (core.autocrlf=true working tree) and Linux CI checkouts.
     let expected: [(&str, &str); 6] = [
         (
             "steel-member",
-            "6834f385f82aacac2504a94b809721694cdd3c6619d26f5b21269a4f81eb39c1",
+            "b400dcb0973da5dc4d9caad3c672f246b5d3c015b63a5f8201e03a424472b7f9",
         ),
         (
             "formwork-scaffold",
-            "6b478fd87e53d96f2785ecfad50bc2badd25b477e6585abf291626c60b4f5e2a",
+            "33633b05c0119e66e6c139c496d85398c81ff03f161045581f443a7b87506d22",
         ),
         (
             "member-strengthening",
-            "eed61fa40398174046fc83db04f3988e5493081ce65694134f3c1e35036e123d",
+            "60cc13eeff2557bc5ba123d49fbfba4a7ab02c3b88128caded7df191f2218ab4",
         ),
         (
             "excavation-monitor",
-            "c3f50d94c9239ad82fb1ed4d6f7a43a3ca5a7ad1e9d82b60a84258601d74b690",
+            "480676ac3fffa326a71f997afdc6666f6d0b89550b8f7e3eddcdfd479f130944",
         ),
         (
             "hazard-scheme-check",
-            "7553c4eebe19989236544d6a32143afd739d0e1419d6fd77d09b0c1f76aeed7f",
+            "11f07c4e168c2a189f078b14c8eed6b2b44db80f125c330cfedf36ebbfea26b3",
         ),
         (
             "pavement-mqi",
-            "614fae065d3ac10659b3481fddf30d33b9a2692f1e87d1c171aeb4e40cde64ed",
+            "1851eb83294889f6430cb3719fcef8f7649e21f075ea2ea3cbed90a6f1546edb",
         ),
     ];
     let texts: [&str; 6] = [
@@ -55,7 +57,7 @@ fn data_packs_are_byte_frozen() {
     ];
     for (i, (name, want)) in expected.iter().enumerate() {
         assert_eq!(
-            book::sha256_hex(texts[i]),
+            book::sha256_hex(&texts[i].replace("\r\n", "\n")),
             *want,
             "data pack {name} drifted"
         );
@@ -66,16 +68,17 @@ fn data_packs_are_byte_frozen() {
             name
         ))
         .unwrap();
+        let tree_text = String::from_utf8(tree).unwrap();
         assert_eq!(
-            book::sha256_hex(&String::from_utf8(tree).unwrap()),
+            book::sha256_hex(&tree_text.replace("\r\n", "\n")),
             *want,
             "src/speccalc/data/{name}.json drifted"
         );
     }
     let packs: &str = include_str!("../data/packs.json");
     assert_eq!(
-        book::sha256_hex(packs),
-        "b92b33dd1870e48a111d3aaa950584e7f2a7c4b0ccb481f6f5694c32a58c3e25"
+        book::sha256_hex(&packs.replace("\r\n", "\n")),
+        "e3317ca45f2394165616dd1c2c15d1ab160b052ae94dc4ed11431abf1c0ad6c0"
     );
 }
 
