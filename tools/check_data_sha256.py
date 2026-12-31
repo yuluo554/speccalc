@@ -56,13 +56,6 @@ def main(argv=None) -> int:
             if os.path.exists(legacy) and sha256(legacy) != actual:
                 print("legacy mismatch:", name, file=sys.stderr)
                 bad = 1
-    # keep top-level src/speccalc/data copies in lockstep (data pack freeze in-tree)
-    for slug in SLUGS:
-        a = os.path.join(REPO, "crates", "speccalc-core", "data", slug + ".json")
-        b = os.path.join(REPO, "src", "speccalc", "data", slug + ".json")
-        if os.path.exists(b) and sha256(a) != sha256(b):
-            print("in-tree copy drift:", slug, file=sys.stderr)
-            bad = 1
     if bad:
         return 1
     print("data packs frozen: %d files match" % len(FROZEN_SHA256))

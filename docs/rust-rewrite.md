@@ -8,7 +8,7 @@
 | 内核 | `speccalc.core.{basis,ledger,pack,book,book_verify,impact}` | `organ-core`（vendored：basis/ledger/json/registry/exit/io/cli/num）+ `speccalc-core::{book,book_verify,impact}` |
 | 器官 | `speccalc.engines.{steel_member,pavement_mqi,excavation_monitor,hazard_scheme_check,formwork_scaffold,member_strengthening}` | `speccalc-core::organs::*`（每个模块 1:1 移植，含错误文案与证据键序） |
 | IO / 工作流 | `speccalc.io.{files,case,book,verify,impact}` | `speccalc-core::workflow`（case init / book build|verify|impact，原子写、staging 白名单） |
-| 数据 | `src/speccalc/data/*.json`（6 个） | `crates/speccalc-core/data/*.json`（`include_str!`，逐字节冻结 + sha256 守门）；`src/speccalc/data/*.json` 原样保留以便对撞 |
+| 数据 | `crates/speccalc-core/data/*.json`（6 个，与 legacy 分支 `src/speccalc/data` 逐字节一致） | `crates/speccalc-core/data/*.json`（`include_str!`，逐字节冻结 + sha256 守门）；`src/speccalc/data/*.json` 原样保留以便对撞 |
 
 ### 移植对照（函数级）
 
@@ -28,7 +28,7 @@
 - **JSON 输出**：复刻 `json.dumps(ensure_ascii=False, indent=2)` 与 Python `repr(float)` 的最短往返格式（organ-core `format_float_python`）；int/float 区分保留。
 - **书哈希**：`sha256(NFC(json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))))`，键排序按码点，NFC 规范化来自 `unicode-normalization`。
 - **浮点**：移植时保持 Python 表达式求值次序；`round(x, n)` / `"%.Nf"` 经 `organ_core::num`（十进制格式化再解析，与 CPython 舍入一致）。
-- **数据包**：6 个器官 JSON 与 `packs.json` 在 `tools/check_data_sha256.py` 中钉死 sha256，并与 legacy 分支 `src/speccalc/data` 逐字节对撞（哈希按 LF 规范化字节计算，Windows/Linux 一致）。
+- **数据包**：6 个器官 JSON 与 `packs.json` 在 `tools/check_data_sha256.py` 中钉死 sha256，并与 legacy 分支 `src/speccalc/data` 逐字节对撞（哈希按 LF 规范化字节计算，Windows/Linux 一致）。main 分支不再保留 Python 源码/测试，旧实现全部在 legacy 分支与 v0.1.x tag。
 - **文件写出**：`io::write_text_atomic`（`.tmp-<name>` + rename，`\n` 行尾，不随平台翻译）；`book verify` 失败时删除同算例最终 `book.json`/`book.md`，只写失败 `verify.json`。
 
 ## 3. 差分与测试

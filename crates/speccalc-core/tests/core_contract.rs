@@ -61,19 +61,6 @@ fn data_packs_are_byte_frozen() {
             *want,
             "data pack {name} drifted"
         );
-        // in-tree copy stays byte-identical (package data freeze)
-        let tree = std::fs::read(format!(
-            "{}/../../src/speccalc/data/{}.json",
-            env!("CARGO_MANIFEST_DIR"),
-            name
-        ))
-        .unwrap();
-        let tree_text = String::from_utf8(tree).unwrap();
-        assert_eq!(
-            book::sha256_hex(&tree_text.replace("\r\n", "\n")),
-            *want,
-            "src/speccalc/data/{name}.json drifted"
-        );
     }
     let packs: &str = include_str!("../data/packs.json");
     assert_eq!(
