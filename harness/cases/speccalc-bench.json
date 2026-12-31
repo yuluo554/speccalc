@@ -1,0 +1,246 @@
+{
+  "product": "speccalc",
+  "description": "speccalc benchmark: legacy Python vs Rust single binary (cold / inproc / pure)",
+  "workspace": "../..",
+  "legacy_repos": "../../.work/oracle",
+  "spawn_floor": "../reference/spawn_floors.json",
+  "cold_n": 10,
+  "inproc_n": 40,
+  "impls": {
+    "python": {
+      "cwd": "{workspace}/.work/py",
+      "cmd": [
+        "python",
+        "-m",
+        "speccalc.cli"
+      ],
+      "env": {
+        "PYTHONPATH": "{legacy_repos}/speccalc/src"
+      },
+      "tokens": {
+        "samples": "samples"
+      },
+      "module": "speccalc.cli"
+    },
+    "rust": {
+      "cwd": "{workspace}/.work/rs",
+      "cmd": [
+        "{workspace}/target/release/speccalc"
+      ],
+      "env": {},
+      "tokens": {
+        "samples": "samples"
+      },
+      "inproc_exe": "{workspace}/target/release/examples/inproc_bench"
+    }
+  },
+  "cases": [
+    {
+      "id": "list --json",
+      "args": [
+        "list",
+        "--json"
+      ],
+      "cold_n": 10,
+      "inproc_n": 40
+    },
+    {
+      "id": "check steel-member --json (a2 fillet weld)",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/a2-fillet-weld.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "cold_n": 10,
+      "inproc_n": 40
+    },
+    {
+      "id": "check formwork-scaffold --json (calc-example)",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/calc-example.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ],
+      "cold_n": 10,
+      "inproc_n": 40
+    },
+    {
+      "id": "check member-strengthening --json (cfrp-case-cf-001-p)",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/cfrp-case-cf-001-p.json",
+        "--basis",
+        "{samples}/member-strengthening/basis.json",
+        "--json"
+      ],
+      "cold_n": 10,
+      "inproc_n": 40
+    },
+    {
+      "id": "check excavation-monitor --json (zhdq)",
+      "args": [
+        "check",
+        "excavation-monitor",
+        "--input",
+        "{samples}/excavation-monitor/zhdq.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "cold_n": 10,
+      "inproc_n": 40
+    },
+    {
+      "id": "check hazard-scheme-check --json (formwork-high)",
+      "args": [
+        "check",
+        "hazard-scheme-check",
+        "--input",
+        "{samples}/hazard-scheme-check/formwork-high.json",
+        "--basis",
+        "{samples}/hazard-scheme-check/basis.json",
+        "--json"
+      ],
+      "cold_n": 10,
+      "inproc_n": 40
+    },
+    {
+      "id": "check pavement-mqi --json (s99-2022)",
+      "args": [
+        "check",
+        "pavement-mqi",
+        "--input",
+        "{samples}/pavement-mqi/s99-2022.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "cold_n": 10,
+      "inproc_n": 40
+    },
+    {
+      "id": "book build formwork (r2-book)",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--out",
+        "out/bench-fw",
+        "--json"
+      ],
+      "cold_n": 10,
+      "inproc_n": 40
+    },
+    {
+      "id": "book verify formwork (r2-book)",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--out",
+        "out/bench-fw",
+        "--json"
+      ],
+      "cold_n": 10,
+      "inproc_n": 40
+    },
+    {
+      "id": "book build member (CF-001-P)",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--out",
+        "out/bench-member",
+        "--json"
+      ],
+      "cold_n": 10,
+      "inproc_n": 40
+    },
+    {
+      "id": "book verify member (CF-001-P)",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--out",
+        "out/bench-member",
+        "--json"
+      ],
+      "cold_n": 10,
+      "inproc_n": 40
+    }
+  ],
+  "pure": [
+    {
+      "id": "steel-member evaluate (a2-fillet-weld)",
+      "adapter": "speccalc",
+      "organ": "steel-member",
+      "input": "{samples}/steel-member/a2-fillet-weld.json",
+      "basis": "{samples}/basis.json",
+      "n": 1000
+    },
+    {
+      "id": "steel-member evaluate (column-buckling-ok)",
+      "adapter": "speccalc",
+      "organ": "steel-member",
+      "input": "{samples}/steel-member/column-buckling-ok.json",
+      "basis": "{samples}/basis.json",
+      "n": 1000
+    },
+    {
+      "id": "formwork-scaffold evaluate (calc-example)",
+      "adapter": "speccalc",
+      "organ": "formwork-scaffold",
+      "input": "{samples}/formwork-scaffold/calc-example.json",
+      "basis": "{samples}/formwork-scaffold/basis.json",
+      "n": 500
+    },
+    {
+      "id": "member-strengthening evaluate (cfrp-case-cf-001-p)",
+      "adapter": "speccalc",
+      "organ": "member-strengthening",
+      "input": "{samples}/member-strengthening/cfrp-case-cf-001-p.json",
+      "basis": "{samples}/member-strengthening/basis.json",
+      "n": 500
+    },
+    {
+      "id": "excavation-monitor evaluate (zhdq)",
+      "adapter": "speccalc",
+      "organ": "excavation-monitor",
+      "input": "{samples}/excavation-monitor/zhdq.json",
+      "basis": "{samples}/basis.json",
+      "n": 500
+    },
+    {
+      "id": "hazard-scheme-check evaluate (formwork-high)",
+      "adapter": "speccalc",
+      "organ": "hazard-scheme-check",
+      "input": "{samples}/hazard-scheme-check/formwork-high.json",
+      "basis": "{samples}/hazard-scheme-check/basis.json",
+      "n": 500
+    },
+    {
+      "id": "pavement-mqi evaluate (s99-2022)",
+      "adapter": "speccalc",
+      "organ": "pavement-mqi",
+      "input": "{samples}/pavement-mqi/s99-2022.json",
+      "basis": "{samples}/basis.json",
+      "n": 500
+    }
+  ]
+}

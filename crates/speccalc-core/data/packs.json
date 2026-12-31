@@ -1,0 +1,62 @@
+[
+  {
+    "slug": "excavation-monitor",
+    "version": "0.1.0",
+    "summary": "基坑监测数据判读：双控报警（累计/速率/预警比例）+ 频率时效检核",
+    "input_fields": [
+      "project",
+      "points"
+    ]
+  },
+  {
+    "slug": "formwork-scaffold",
+    "version": "0.1.0",
+    "summary": "脚手架与模板支架：JGJ 130/162 验算 + 危大分级 + 构造限值核查 + 两张皮一致性",
+    "input_fields": [
+      "mode",
+      "case_id"
+    ]
+  },
+  {
+    "slug": "hazard-scheme-check",
+    "version": "0.1.0",
+    "summary": "危大工程专项施工方案合规校核：参数卡 × 29 条规则（深基坑 19 + 高支模 10）",
+    "input_fields": [
+      "case_id",
+      "category",
+      "cards"
+    ]
+  },
+  {
+    "slug": "member-strengthening",
+    "version": "0.1.0",
+    "summary": "既有混凝土构件加固：CFRP/粘钢/增大截面/植筋验算 + 方案规则核查 + GB55021 检查单",
+    "input_fields": [
+      "mode",
+      "case_id"
+    ]
+  },
+  {
+    "slug": "pavement-mqi",
+    "version": "0.1.0",
+    "summary": "公路技术状况评定：PCI / 路况等级 / 养护对策 / 路线 MQI（JTG 5210-2018 口径）",
+    "input_fields": [
+      "project",
+      "minimum_grade",
+      "segments",
+      "coefficients"
+    ]
+  },
+  {
+    "slug": "steel-member",
+    "version": "0.1.0",
+    "summary": "钢结构验算：对接/角焊缝、普通/高强螺栓、轴压稳定与长细比（GB 50017-2017）",
+    "input_fields": [
+      "module",
+      "case_id",
+      "params",
+      "forces",
+      "design_values"
+    ]
+  }
+]

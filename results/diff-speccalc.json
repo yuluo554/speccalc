@@ -1,0 +1,4012 @@
+{
+  "product": "speccalc",
+  "config": "C:\\Users\\ASUS\\.minimax\\bunny\\spaces\\GitHub-公开项目-Rust-重写-3006807f-044e-4042-ad93-8e1c1ffef181\\artifacts\\rewrite\\speccalc\\harness\\cases\\speccalc.json",
+  "summary": {
+    "total": 158,
+    "passed": 158,
+    "failed": 0,
+    "errors": 0
+  },
+  "cases": [
+    {
+      "id": "list",
+      "args": [
+        "list"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 857,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 857,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "list-json",
+      "args": [
+        "list",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 1651,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 1651,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "version",
+      "args": [
+        "--version"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 21,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 21,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "noargs",
+      "args": [],
+      "python": {
+        "rc": 0,
+        "stdout_len": 559,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 559,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "help-main",
+      "args": [
+        "--help"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 559,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 559,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "help-list",
+      "args": [
+        "list",
+        "--help"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 129,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 129,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "help-check",
+      "args": [
+        "check",
+        "--help"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 345,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 345,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "help-case",
+      "args": [
+        "case",
+        "--help"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 195,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 195,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "help-case-init",
+      "args": [
+        "case",
+        "init",
+        "--help"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 698,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 698,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "help-book",
+      "args": [
+        "book",
+        "--help"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 418,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 418,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "help-book-build",
+      "args": [
+        "book",
+        "build",
+        "--help"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 339,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 339,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "help-book-verify",
+      "args": [
+        "book",
+        "verify",
+        "--help"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 329,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 329,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "help-book-impact",
+      "args": [
+        "book",
+        "impact",
+        "--help"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 336,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 336,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "usage-invalid-choice",
+      "args": [
+        "nosuch"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 168,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 168,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "usage-check-missing-slug",
+      "args": [
+        "check",
+        "--input",
+        "x.json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 139,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 139,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "usage-check-unknown-opt",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/a2-fillet-weld.json",
+        "--rag"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 109,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 109,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "usage-case-none",
+      "args": [
+        "case"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 58,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 58,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "usage-book-none",
+      "args": [
+        "book"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 212,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 212,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "usage-book-build-missing",
+      "args": [
+        "book",
+        "build"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 161,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 161,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "usage-book-verify-missing",
+      "args": [
+        "book",
+        "verify"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 161,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 161,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "usage-book-impact-missing",
+      "args": [
+        "book",
+        "impact"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 202,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 202,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "usage-case-init-missing-out",
+      "args": [
+        "case",
+        "init"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 256,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 256,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "usage-book-invalid-choice",
+      "args": [
+        "book",
+        "nope"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 164,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 164,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "usage-case-invalid-choice",
+      "args": [
+        "case",
+        "nope"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 128,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 128,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "usage-check-extra-positional",
+      "args": [
+        "check",
+        "steel-member",
+        "extra",
+        "--input",
+        "{samples}/steel-member/a2-fillet-weld.json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 109,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 109,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "usage-list-extra-positional",
+      "args": [
+        "list",
+        "bogus"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 109,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 109,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "usage-book-build-unknown-opt",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "x",
+        "--out",
+        "y",
+        "--bogus"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 111,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 111,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "usage-case-init-unknown-opt",
+      "args": [
+        "case",
+        "init",
+        "--out",
+        "out/x.json",
+        "--bogus"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 111,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 111,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-a2-fillet-weld-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/a2-fillet-weld.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 1,
+        "stdout_len": 1419,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 1,
+        "stdout_len": 1419,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-fillet-front-ok-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/fillet-front-ok.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 1475,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 1475,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-fillet-front-rejected-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/fillet-front-rejected.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 1,
+        "stdout_len": 1487,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 1,
+        "stdout_len": 1487,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-butt-weld-ok-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/butt-weld-ok.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 2484,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 2484,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-butt-weld-rejected-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/butt-weld-rejected.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 1,
+        "stdout_len": 2497,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 1,
+        "stdout_len": 2497,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-butt-weld-tension-only-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/butt-weld-tension-only.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 1384,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 1384,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-bolt-normal-ok-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/bolt-normal-ok.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 2531,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 2531,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-bolt-normal-rejected-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/bolt-normal-rejected.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 1,
+        "stdout_len": 2543,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 1,
+        "stdout_len": 2543,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-hsb-friction-ok-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/hsb-friction-ok.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 1489,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 1489,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-hsb-friction-rejected-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/hsb-friction-rejected.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 1,
+        "stdout_len": 1502,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 1,
+        "stdout_len": 1502,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-column-buckling-ok-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/column-buckling-ok.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 2388,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 2388,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-column-stability-rejected-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/column-stability-rejected.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 1,
+        "stdout_len": 2404,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 1,
+        "stdout_len": 2404,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-column-slenderness-rejected-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/column-slenderness-rejected.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 1,
+        "stdout_len": 2406,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 1,
+        "stdout_len": 2406,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-unicode-escapes-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/unicode-escapes.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 1423,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 1423,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-float-edges-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/float-edges.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 2547,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 2547,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-float-large-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/float-large.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 1,
+        "stdout_len": 2419,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 1,
+        "stdout_len": 2419,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-minimal-design-values-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/minimal-design-values.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 1431,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 1431,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-a2-fillet-weld-text",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/a2-fillet-weld.json",
+        "--basis",
+        "{samples}/basis.json"
+      ],
+      "python": {
+        "rc": 1,
+        "stdout_len": 224,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 1,
+        "stdout_len": 224,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-butt-weld-ok-text",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/butt-weld-ok.json",
+        "--basis",
+        "{samples}/basis.json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 329,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 329,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-column-slenderness-rejected-text",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/column-slenderness-rejected.json",
+        "--basis",
+        "{samples}/basis.json"
+      ],
+      "python": {
+        "rc": 1,
+        "stdout_len": 367,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 1,
+        "stdout_len": 367,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-unicode-escapes-text",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/unicode-escapes.json",
+        "--basis",
+        "{samples}/basis.json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 219,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 219,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-minimal-design-values-text",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/minimal-design-values.json",
+        "--basis",
+        "{samples}/basis.json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 225,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 225,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-invalid-not-verified-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/invalid-not-verified.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 96,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 96,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-invalid-module-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/invalid-module.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 161,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 161,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-invalid-no-force-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/invalid-no-force.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 49,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 49,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-invalid-missing-field-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/invalid-missing-field.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 53,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 53,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-invalid-negative-param-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/invalid-negative-param.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 50,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 50,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-invalid-bool-param-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/invalid-bool-param.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 53,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 53,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-invalid-direction-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/invalid-direction.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 86,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 86,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-invalid-design-value-missing-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/invalid-design-value-missing.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 69,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 69,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-invalid-design-value-no-evidence-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/invalid-design-value-no-evidence.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 73,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 73,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-not-object",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/not-an-object.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 47,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 47,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-broken-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/broken.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 63,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 63,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-stdin",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "-",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 1,
+        "stdout_len": 1407,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 1,
+        "stdout_len": 1407,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-no-basis-rc3",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/a2-fillet-weld.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 3,
+        "stdout_len": 0,
+        "stderr_len": 64,
+        "error": null
+      },
+      "rust": {
+        "rc": 3,
+        "stdout_len": 0,
+        "stderr_len": 64,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-steel-thin-basis-rc3",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/a2-fillet-weld.json",
+        "--basis",
+        "{samples}/basis-thin.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 3,
+        "stdout_len": 0,
+        "stderr_len": 82,
+        "error": null
+      },
+      "rust": {
+        "rc": 3,
+        "stdout_len": 0,
+        "stderr_len": 82,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-unknown-slug-rc3",
+      "args": [
+        "check",
+        "steel-member-x",
+        "--input",
+        "{samples}/steel-member/a2-fillet-weld.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 3,
+        "stdout_len": 0,
+        "stderr_len": 50,
+        "error": null
+      },
+      "rust": {
+        "rc": 3,
+        "stdout_len": 0,
+        "stderr_len": 50,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-missing-input-file",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/nope.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 76,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 76,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-pavement-json",
+      "args": [
+        "check",
+        "pavement-mqi",
+        "--input",
+        "{samples}/pavement-mqi/s99-2022.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 1,
+        "stdout_len": 9764,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 1,
+        "stdout_len": 9764,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-pavement-text",
+      "args": [
+        "check",
+        "pavement-mqi",
+        "--input",
+        "{samples}/pavement-mqi/s99-2022.json",
+        "--basis",
+        "{samples}/basis.json"
+      ],
+      "python": {
+        "rc": 1,
+        "stdout_len": 1094,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 1,
+        "stdout_len": 1094,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-hazard-formwork-high-json",
+      "args": [
+        "check",
+        "hazard-scheme-check",
+        "--input",
+        "{samples}/hazard-scheme-check/formwork-high.json",
+        "--basis",
+        "{samples}/hazard-scheme-check/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 1,
+        "stdout_len": 17148,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 1,
+        "stdout_len": 17148,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-hazard-gen-0001-deep-pit-json",
+      "args": [
+        "check",
+        "hazard-scheme-check",
+        "--input",
+        "{samples}/hazard-scheme-check/gen-0001-deep-pit.json",
+        "--basis",
+        "{samples}/hazard-scheme-check/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 1,
+        "stdout_len": 30122,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 1,
+        "stdout_len": 30122,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-hazard-formwork-high-text",
+      "args": [
+        "check",
+        "hazard-scheme-check",
+        "--input",
+        "{samples}/hazard-scheme-check/formwork-high.json",
+        "--basis",
+        "{samples}/hazard-scheme-check/basis.json"
+      ],
+      "python": {
+        "rc": 1,
+        "stdout_len": 1629,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 1,
+        "stdout_len": 1629,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-excavation-json",
+      "args": [
+        "check",
+        "excavation-monitor",
+        "--input",
+        "{samples}/excavation-monitor/zhdq.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 1,
+        "stdout_len": 1096888,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 1,
+        "stdout_len": 1096888,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-excavation-text",
+      "args": [
+        "check",
+        "excavation-monitor",
+        "--input",
+        "{samples}/excavation-monitor/zhdq.json",
+        "--basis",
+        "{samples}/basis.json"
+      ],
+      "python": {
+        "rc": 1,
+        "stdout_len": 96577,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 1,
+        "stdout_len": 96577,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-formwork-calc-example-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/calc-example.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 1617,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 1617,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-formwork-calc-fail-example-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/calc-fail-example.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 1,
+        "stdout_len": 1649,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 1,
+        "stdout_len": 1649,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-formwork-grade-example-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/grade-example.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 2025,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 2025,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-formwork-review-example-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/review-example.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 13197,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 13197,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-formwork-calc-example-text",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/calc-example.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 251,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 251,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-formwork-calc-fail-example-text",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/calc-fail-example.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json"
+      ],
+      "python": {
+        "rc": 1,
+        "stdout_len": 265,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 1,
+        "stdout_len": 265,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-formwork-grade-example-text",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/grade-example.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 340,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 340,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-formwork-review-example-text",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/review-example.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 2113,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 2113,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-formwork-EX-diji-162-001-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-diji-162-001.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-formwork-EX-diji-001-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-diji-001.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-formwork-EX-lianqiangjian-001-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-lianqiangjian-001.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-formwork-EX-lianqiangjian-002-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-lianqiangjian-002.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-formwork-EX-lizhigan-nw-001-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-lizhigan-nw-001.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-formwork-EX-lizhigan-nw-002-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-lizhigan-nw-002.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-formwork-EX-lizhigan-nw-003-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-lizhigan-nw-003.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-formwork-EX-lizhigan-w-001-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-lizhigan-w-001.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-formwork-EX-lizhigan-w-002-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-lizhigan-w-002.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-formwork-EX-mubanzhijia-nw-001-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-mubanzhijia-nw-001.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-formwork-EX-mubanzhijia-w-001-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-mubanzhijia-w-001.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-formwork-EX-shuipinggan-hx-001-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-shuipinggan-hx-001.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-formwork-EX-shuipinggan-zx-001-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-shuipinggan-zx-001.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 60,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-formwork-no-basis-rc3",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/calc-example.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 3,
+        "stdout_len": 0,
+        "stderr_len": 62,
+        "error": null
+      },
+      "rust": {
+        "rc": 3,
+        "stdout_len": 0,
+        "stderr_len": 62,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-member-cfrp-case-cf-001-p-json",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/cfrp-case-cf-001-p.json",
+        "--basis",
+        "{samples}/member-strengthening/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 3604,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 3604,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-member-cfrp-case-cf-001-p-2s-json",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/cfrp-case-cf-001-p-2s.json",
+        "--basis",
+        "{samples}/member-strengthening/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 3607,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 3607,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-member-post-rebar-case-pr-001-json",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/post-rebar-case-pr-001.json",
+        "--basis",
+        "{samples}/member-strengthening/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 3287,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 3287,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-member-checklist-example-json",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/checklist-example.json",
+        "--basis",
+        "{samples}/member-strengthening/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 13780,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 13780,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-member-scheme-example-json",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/scheme-example.json",
+        "--basis",
+        "{samples}/member-strengthening/basis.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 4803,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 4803,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-member-cfrp-case-cf-001-p-text",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/cfrp-case-cf-001-p.json",
+        "--basis",
+        "{samples}/member-strengthening/basis.json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 589,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 589,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-member-cfrp-case-cf-001-p-2s-text",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/cfrp-case-cf-001-p-2s.json",
+        "--basis",
+        "{samples}/member-strengthening/basis.json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 592,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 592,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-member-post-rebar-case-pr-001-text",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/post-rebar-case-pr-001.json",
+        "--basis",
+        "{samples}/member-strengthening/basis.json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 529,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 529,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-member-checklist-example-text",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/checklist-example.json",
+        "--basis",
+        "{samples}/member-strengthening/basis.json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 2642,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 2642,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-member-scheme-example-text",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/scheme-example.json",
+        "--basis",
+        "{samples}/member-strengthening/basis.json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 685,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 685,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "check-member-no-basis-rc3",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/cfrp-case-cf-001-p.json",
+        "--json"
+      ],
+      "python": {
+        "rc": 3,
+        "stdout_len": 0,
+        "stderr_len": 64,
+        "error": null
+      },
+      "rust": {
+        "rc": 3,
+        "stdout_len": 0,
+        "stderr_len": 64,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "case-init-default",
+      "args": [
+        "case",
+        "init",
+        "--out",
+        "out/case-default.json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 66,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 66,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "case-init-formwork",
+      "args": [
+        "case",
+        "init",
+        "--from",
+        "samples/formwork-scaffold/calc-example.json",
+        "--out",
+        "out/case-fw.json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 61,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 61,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "case-init-formwork-fail",
+      "args": [
+        "case",
+        "init",
+        "--from",
+        "samples/formwork-scaffold/calc-fail-example.json",
+        "--out",
+        "out/case-fw-fail.json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 66,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 66,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "case-init-formwork-case-id",
+      "args": [
+        "case",
+        "init",
+        "--from",
+        "samples/formwork-scaffold/calc-example.json",
+        "--case-id",
+        "MY-CASE-001",
+        "--out",
+        "out/case-id.json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 54,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 54,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "case-init-member",
+      "args": [
+        "case",
+        "init",
+        "--from",
+        "samples/member-strengthening/cfrp-case-cf-001-p.json",
+        "--module",
+        "member-strengthening",
+        "--out",
+        "out/case-member.json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 55,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 55,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "case-init-member-2s",
+      "args": [
+        "case",
+        "init",
+        "--from",
+        "samples/member-strengthening/cfrp-case-cf-001-p-2s.json",
+        "--module",
+        "member-strengthening",
+        "--out",
+        "out/case-member-2s.json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 61,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 61,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "case-init-bad-module-rc3",
+      "args": [
+        "case",
+        "init",
+        "--module",
+        "nope",
+        "--from",
+        "samples/formwork-scaffold/calc-example.json",
+        "--out",
+        "out/case-bad.json"
+      ],
+      "python": {
+        "rc": 3,
+        "stdout_len": 0,
+        "stderr_len": 40,
+        "error": null
+      },
+      "rust": {
+        "rc": 3,
+        "stdout_len": 0,
+        "stderr_len": 40,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "case-init-missing-source",
+      "args": [
+        "case",
+        "init",
+        "--from",
+        "samples/nope.json",
+        "--out",
+        "out/case-none.json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 76,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 76,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "case-init-bad-module-version",
+      "args": [
+        "case",
+        "init",
+        "--module-version",
+        "1.0",
+        "--from",
+        "samples/formwork-scaffold/calc-example.json",
+        "--out",
+        "out/case-mv.json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 59,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 59,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "case-init-out-is-dir",
+      "args": [
+        "case",
+        "init",
+        "--from",
+        "samples/formwork-scaffold/calc-example.json",
+        "--out",
+        "samples"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 56,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 56,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-build-fw-json",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--out",
+        "out/fw",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 379,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 379,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-build-fw-text",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--out",
+        "out/fw-text"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 151,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 151,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-build-fw-with-basis",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--basis",
+        "samples/formwork-scaffold/basis.json",
+        "--out",
+        "out/fw-basis",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 379,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 379,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-build-member-json",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--out",
+        "out/member",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 384,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 384,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-build-member-text",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--out",
+        "out/member-text"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 156,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 156,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-build-member-2s-json",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "samples/r2-member-strengthening-2s/CF-001-P-2S.case.json",
+        "--out",
+        "out/member2s",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 390,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 390,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-build-from-card-fw",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "out/case-fw.json",
+        "--out",
+        "out/fw-from-card",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 379,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 379,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-build-from-card-member",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "out/case-member.json",
+        "--out",
+        "out/member-from-card",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 384,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 384,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-build-missing-case",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "samples/nope.json",
+        "--out",
+        "out/nope",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 76,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 76,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-verify-fw-json",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--out",
+        "out/fw",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 690,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 690,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-verify-fw-text",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--out",
+        "out/fw-text"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 401,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 401,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-verify-fw-from-basis-build",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--out",
+        "out/fw-basis",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 690,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 690,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-verify-fw-explicit-book",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/r2-book/EX-lizhigan-nw-001.book.json",
+        "--out",
+        "out/r2verify-json",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 690,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 690,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-verify-fw-explicit-book-text",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/r2-book/EX-lizhigan-nw-001.book.json",
+        "--out",
+        "out/r2verify-text"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 401,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 401,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-verify-member-json",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--out",
+        "out/member",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 610,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 610,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-verify-member-text",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--out",
+        "out/member-text"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 321,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 321,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-verify-member-2s-json",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-member-strengthening-2s/CF-001-P-2S.case.json",
+        "--out",
+        "out/member2s",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 634,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 634,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-verify-member-explicit-book",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--book",
+        "samples/r2-member-strengthening/CF-001-P.book.json",
+        "--out",
+        "out/member-r2verify",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 610,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 610,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-verify-member-2s-explicit-book",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-member-strengthening-2s/CF-001-P-2S.case.json",
+        "--book",
+        "samples/r2-member-strengthening-2s/CF-001-P-2S.book.json",
+        "--out",
+        "out/member2s-r2verify-json",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 634,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 634,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-verify-missing-book",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--out",
+        "out/none",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 110,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 110,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-verify-explicit-missing-book",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/nope.book.json",
+        "--out",
+        "out/none2",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 63,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 63,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-impact-fw-build_height-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/r2-book/EX-lizhigan-nw-001.book.json",
+        "--param",
+        "build_height",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 868,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 868,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-impact-fw-step-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/r2-book/EX-lizhigan-nw-001.book.json",
+        "--param",
+        "step",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 754,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 754,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-impact-fw-rows-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/r2-book/EX-lizhigan-nw-001.book.json",
+        "--param",
+        "rows",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 754,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 754,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-impact-fw-live_load-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/r2-book/EX-lizhigan-nw-001.book.json",
+        "--param",
+        "live_load",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 865,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 865,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-impact-fw-gk_struct-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/r2-book/EX-lizhigan-nw-001.book.json",
+        "--param",
+        "gk_struct",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 865,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 865,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-impact-fw-board_layers-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/r2-book/EX-lizhigan-nw-001.book.json",
+        "--param",
+        "board_layers",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 868,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 868,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-impact-fw-build_height-text",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/r2-book/EX-lizhigan-nw-001.book.json",
+        "--param",
+        "build_height"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 337,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 337,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-impact-fw-unknown-param",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/r2-book/EX-lizhigan-nw-001.book.json",
+        "--param",
+        "nope",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 49,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 49,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-impact-member-m_design-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--book",
+        "samples/r2-member-strengthening/CF-001-P.book.json",
+        "--param",
+        "m_design",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 838,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 838,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-impact-member-m0_preload-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--book",
+        "samples/r2-member-strengthening/CF-001-P.book.json",
+        "--param",
+        "m0_preload",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 799,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 799,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-impact-member-afe_cfrp-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--book",
+        "samples/r2-member-strengthening/CF-001-P.book.json",
+        "--param",
+        "afe_cfrp",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 1053,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 1053,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-impact-member-ef_cfrp-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--book",
+        "samples/r2-member-strengthening/CF-001-P.book.json",
+        "--param",
+        "ef_cfrp",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 1052,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 1052,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-impact-member-b_width-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--book",
+        "samples/r2-member-strengthening/CF-001-P.book.json",
+        "--param",
+        "b_width",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 1049,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 1049,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-impact-member-h_depth-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--book",
+        "samples/r2-member-strengthening/CF-001-P.book.json",
+        "--param",
+        "h_depth",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 1108,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 1108,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-impact-member-as_cover-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--book",
+        "samples/r2-member-strengthening/CF-001-P.book.json",
+        "--param",
+        "as_cover",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 1050,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 1050,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-impact-member-m_design-text",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--book",
+        "samples/r2-member-strengthening/CF-001-P.book.json",
+        "--param",
+        "m_design"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 317,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 317,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-impact-member2s-m_design-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-member-strengthening-2s/CF-001-P-2S.case.json",
+        "--book",
+        "samples/r2-member-strengthening-2s/CF-001-P-2S.book.json",
+        "--param",
+        "m_design",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 935,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 935,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-impact-member2s-m0_preload-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-member-strengthening-2s/CF-001-P-2S.case.json",
+        "--book",
+        "samples/r2-member-strengthening-2s/CF-001-P-2S.book.json",
+        "--param",
+        "m0_preload",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 876,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 876,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-impact-member2s-as_cover-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-member-strengthening-2s/CF-001-P-2S.case.json",
+        "--book",
+        "samples/r2-member-strengthening-2s/CF-001-P-2S.book.json",
+        "--param",
+        "as_cover",
+        "--json"
+      ],
+      "python": {
+        "rc": 0,
+        "stdout_len": 1397,
+        "stderr_len": 0,
+        "error": null
+      },
+      "rust": {
+        "rc": 0,
+        "stdout_len": 1397,
+        "stderr_len": 0,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-impact-case-book-mismatch",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/r2-member-strengthening/CF-001-P.book.json",
+        "--param",
+        "build_height",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 88,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 88,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    },
+    {
+      "id": "book-impact-missing-book",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/nope.json",
+        "--param",
+        "build_height",
+        "--json"
+      ],
+      "python": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 76,
+        "error": null
+      },
+      "rust": {
+        "rc": 2,
+        "stdout_len": 0,
+        "stderr_len": 76,
+        "error": null
+      },
+      "diffs": [],
+      "status": "pass"
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests src\lib.rs (C:\Users\ASUS\.minimax\bunny\spaces\GitHub-公开项目-Rust-重写-3006807f-044e-4042-ad93-8e1c1ffef181\artifacts\rewrite\speccalc\target\debug\deps\organ_core-46890a0133f45052.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (C:\Users\ASUS\.minimax\bunny\spaces\GitHub-公开项目-Rust-重写-3006807f-044e-4042-ad93-8e1c1ffef181\artifacts\rewrite\speccalc\target\debug\deps\speccalc-5d1f1620087d1453.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (C:\Users\ASUS\.minimax\bunny\spaces\GitHub-公开项目-Rust-重写-3006807f-044e-4042-ad93-8e1c1ffef181\artifacts\rewrite\speccalc\target\debug\deps\speccalc_core-c3a99661d59e56ca.exe)
+
+running 35 tests
+test organs::formwork_scaffold::tests::calc_m5_foundation_and_recompute ... ok
+test organs::formwork_scaffold::tests::eval_cond_bad_atom_rejected ... ok
+test organs::formwork_scaffold::tests::eval_cond_and_or_not_three_valued ... ok
+test organs::formwork_scaffold::tests::eval_cond_chained_comparison ... ok
+test organs::formwork_scaffold::tests::eval_cond_literals ... ok
+test organs::formwork_scaffold::tests::exports_match_legacy ... ok
+test organs::formwork_scaffold::tests::consistency_rules_direct ... ok
+test organs::formwork_scaffold::tests::calc_m2_wind_path_and_warning ... ok
+test organs::formwork_scaffold::tests::calc_m1_gk_lookup_warning_and_gk ... ok
+test organs::formwork_scaffold::tests::calc_m1_base_and_fail ... ok
+test organs::formwork_scaffold::tests::gk_interpolation_and_errors ... ok
+test organs::formwork_scaffold::tests::calc_m6_step_warning_foundation_and_wind ... ok
+test organs::formwork_scaffold::tests::calc_m3_cross_and_long_records ... ok
+test organs::formwork_scaffold::tests::default_basis_matches_data_clauses ... ok
+test organs::formwork_scaffold::tests::calc_m4_coverage_branches_and_warnings ... ok
+test organs::formwork_scaffold::tests::judge_luodi_boundaries ... ok
+test organs::formwork_scaffold::tests::judge_verdict_and_basis_fields ... ok
+test organs::formwork_scaffold::tests::judge_other_thresholds ... ok
+test organs::formwork_scaffold::tests::mu_discrete_and_errors ... ok
+test organs::formwork_scaffold::tests::phi_table_anchors_and_over_250 ... ok
+test organs::formwork_scaffold::tests::judge_muban_or_semantics_and_pending ... ok
+test organs::formwork_scaffold::tests::py_pow_matches_cpython_pow_not_x_times_x ... ok
+test organs::formwork_scaffold::tests::calc_samples_pass_and_fail ... ok
+test organs::formwork_scaffold::tests::recognize_each_item_and_unknown ... ok
+test organs::formwork_scaffold::tests::calc_record_shape_and_errors ... ok
+test organs::formwork_scaffold::tests::m1_book_line_evidence_shape ... ok
+test organs::formwork_scaffold::tests::review_unknown_category_rejected ... ok
+test organs::formwork_scaffold::tests::review_sample_passes_twelve_records ... ok
+test organs::formwork_scaffold::tests::m1_book_line_errors ... ok
+test organs::formwork_scaffold::tests::grade_mode_records_and_errors ... ok
+test organs::formwork_scaffold::tests::review_pending_grading_and_unknown_type ... ok
+test organs::formwork_scaffold::tests::review_violation_counts_eight_rejected ... ok
+test organs::formwork_scaffold::tests::wind_phi_a05_exact_cells ... ok
+test organs::formwork_scaffold::tests::review_walltie_limits_and_confirmations ... ok
+test organs::formwork_scaffold::tests::examples_cover_all_modules_and_match_expectations ... ok
+
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\book_verify.rs (C:\Users\ASUS\.minimax\bunny\spaces\GitHub-公开项目-Rust-重写-3006807f-044e-4042-ad93-8e1c1ffef181\artifacts\rewrite\speccalc\target\debug\deps\book_verify-49e62dbd7caffe50.exe)
+
+running 44 tests
+test probe_dump ... ignored
+test verify_missing_module_data_refuses_with_load_error ... ok
+test verify_stale_case_is_exit_one_without_publish ... ok
+test verify_contract_module_version_mismatch_is_exit_three ... ok
+test verify_clause_missing_fails ... ok
+test verify_clause_version_mismatch_fails ... ok
+test verify_non_finite_result_value_is_contract_violation ... ok
+test verify_positive_publishes_verified_book ... ok
+test verify_case_ref_hashes_are_equal_for_current_case ... ok
+test verify_integrity_and_recompute_mismatches_are_reported_separately ... ok
+test verify_review_ref_gate_fails ... ok
+test verify_scenario_missing_fails ... ok
+test verify_positive_hashes_are_self_consistent ... ok
+test verify_markdown_contains_required_sections ... ok
+test verify_scenario_governing_mismatch_fails ... ok
+test verify_tampered_const_is_caught_after_resealing ... ok
+test verify_positive_documents_match_samples ... ok
+test verify_status_refused_reports_line_blocked ... ok
+test verify_markdown_has_no_timestamp_or_absolute_path ... ok
+test verify_coverage_missing_section_fails ... ok
+test verify_line_hash_omission_is_integrity_mismatch ... ok
+test verify_recomputes_from_case_not_book_numbers ... ok
+test verify_coverage_orphan_line_fails ... ok
+test verify_contract_summary_inconsistency_is_exit_three ... ok
+test verify_declared_book_hash_tamper_is_integrity_only ... ok
+test verify_failed_book_is_not_published ... ok
+test verify_invalid_book_id_falls_back ... ok
+test verify_contract_duplicate_line_key_is_exit_three ... ok
+test verify_tampered_result_is_caught_after_resealing ... ok
+test verify_tampered_verdict_is_caught_after_resealing ... ok
+test verify_tampered_intermediate_is_caught_after_resealing ... ok
+test verify_tampered_formula_is_caught_after_resealing ... ok
+test verify_tampered_input_is_caught_after_resealing ... ok
+test verify_units_cross_dimension_add_fails ... ok
+test verify_tampered_limit_is_caught_after_resealing ... ok
+test verify_units_convert_factor_fails ... ok
+test verify_units_input_unit_mismatch_fails ... ok
+test verify_unverified_basis_status_fails ... ok
+test verify_two_runs_are_byte_identical ... ok
+test verify_evaluator_table_lookup_modes ... ok
+test verify_member_scenario_flip_is_governing_mismatch ... ok
+test verify_member_line_ref_resolution_contract_error ... ok
+test verify_member_strengthening_samples_are_reproduced ... ok
+test verify_member_two_scenarios_governing_gate ... ok
+
+test result: ok. 43 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests\core_contract.rs (C:\Users\ASUS\.minimax\bunny\spaces\GitHub-公开项目-Rust-重写-3006807f-044e-4042-ad93-8e1c1ffef181\artifacts\rewrite\speccalc\target\debug\deps\core_contract-16f5472a9675e115.exe)
+
+running 10 tests
+test canonical_json_sorts_keys_and_normalises_nfc ... ok
+test organ_modules_are_wired_to_the_registry ... ok
+test registry_lists_six_organs_in_slug_order ... ok
+test formwork_subject_and_member_scenarios_match_contract ... ok
+test case_from_card_roundtrip_is_stable ... ok
+test validate_case_accepts_samples_and_rejects_mutations ... ok
+test sample_case_hashes_match_legacy ... ok
+test data_packs_are_byte_frozen ... ok
+test impact_report_matches_legacy_expectations ... ok
+test sample_book_hashes_match_integrity_field ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\member_strengthening.rs (C:\Users\ASUS\.minimax\bunny\spaces\GitHub-公开项目-Rust-重写-3006807f-044e-4042-ad93-8e1c1ffef181\artifacts\rewrite\speccalc\target\debug\deps\member_strengthening-d8a803eb86cc096c.exe)
+
+running 63 tests
+test calc_requires_module_and_params ... ok
+test asc_without_ap_refused ... ok
+test bool_param_refused ... ok
+test anchor_fast_cure_reduces_fbd ... ok
+test cfrp_infeasible_when_moment_too_large ... ok
+test anchor_short_depth_is_rejected ... ok
+test anchor_sample_four_records_ok ... ok
+test cfrp_alpha_f_adjust_when_low_stress ... ok
+test cfrp_optional_xi_b_can_be_absent ... ok
+test cfrp_need_adjust_when_capacity_short ... ok
+test cfrp_capacity_increase_is_ok ... ok
+test cfrp_sample_matches_old_truth ... ok
+test cfrp_sample_four_records_ok ... ok
+test anchor_direct_and_table_paths_are_exclusive ... ok
+test cfrp_secondary_strain_activates_with_m0 ... ok
+test cfrp_km_multi_layer_record ... ok
+test anchor_table_path_verdict ... ok
+test anchor_invalid_grades_refused ... ok
+test cfrp_sample_message_is_exact ... ok
+test anchor_missing_alpha_spt_and_fbd_refused ... ok
+test cfrp_x_below_two_ap_clamped ... ok
+test cfrp_x_limit_record_uses_85_percent_xi_b ... ok
+test checklist_invalid_option_refused ... ok
+test cfrp_x_limit_rejected_when_over_reinforced ... ok
+test clause_missing_is_exit_three ... ok
+test default_basis_covers_every_clause ... ok
+test checklist_unknown_item_refused ... ok
+test checklist_missing_items_default_to_pending ... ok
+test checklist_not_compliant_is_rejected ... ok
+test checklist_sample_eleven_ok_records ... ok
+test enlarge_asc_without_ap_refused ... ok
+test enlarge_bad_geometry_refused ... ok
+test enlarge_secondary_strain_records_eps ... ok
+test enlarge_short_reinforcement_is_rejected ... ok
+test enlarge_sample_three_records_ok ... ok
+test enlarge_sigma_s0_path_activates ... ok
+test organ_metadata_constants ... ok
+test h_le_as_refused ... ok
+test missing_required_param_refused ... ok
+test negative_non_exclusive_param_refused ... ok
+test negative_param_refused_with_value ... ok
+test params_must_be_mapping ... ok
+test plate_asc_without_ap_refused ... ok
+test plate_capacity_increase_record ... ok
+test plate_secondary_strain_activates_with_m0 ... ok
+test plate_sample_four_records_ok ... ok
+test plate_missing_xi_skips_limit_check ... ok
+test plate_short_plate_is_rejected ... ok
+test plate_xi_limit_rejected_when_over_reinforced ... ok
+test scheme_adhesive_unlabeled_is_needs_confirm ... ok
+test scheme_adhesive_suspicious_between_limits ... ok
+test scheme_anchor_lower_bound ... ok
+test scheme_degraded_downgrades_every_active_rule ... ok
+test scheme_evidence_issue_downgrades_rules ... ok
+test scheme_missing_clause_is_contract_error ... ok
+test scheme_gate_scopes_rules ... ok
+test scheme_sample_has_four_rule_records_all_ok ... ok
+test string_param_refused_with_repr ... ok
+test scheme_source_text_must_be_string ... ok
+test subject_must_be_object ... ok
+test zero_exclusive_param_refused ... ok
+test unknown_mode_refused ... ok
+test unknown_module_refused ... ok
+
+test result: ok. 63 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\organs_small.rs (C:\Users\ASUS\.minimax\bunny\spaces\GitHub-公开项目-Rust-重写-3006807f-044e-4042-ad93-8e1c1ffef181\artifacts\rewrite\speccalc\target\debug\deps\organs_small-aaae68af0d7f40c1.exe)
+
+running 32 tests
+test excavation_bad_observed_on_is_refused ... ok
+test excavation_missing_basis_clause_is_clause_missing ... ok
+test excavation_control_unit_mismatch_is_refused ... ok
+test excavation_item_dict_unknown_is_refused ... ok
+test excavation_cumulative_at_limit_alarms ... ok
+test excavation_alarm_is_sticky_and_reports_fall_back ... ok
+test excavation_disposition_on_normal_row_is_contract_error ... ok
+test excavation_duplicate_point_is_refused ... ok
+test excavation_handle_disposition_closes_alarm ... ok
+test excavation_frequency_missed_round_not_imported ... ok
+test excavation_frequency_intensify_after_unclosed_alarm ... ok
+test excavation_prewarning_ratio_marks_state_without_blocking ... ok
+test excavation_frequency_missed_and_interval_records ... ok
+test excavation_rate_without_window_is_refused ... ok
+test excavation_rate_and_cumulative_hit_together_trigger_both ... ok
+test pavement_declared_code_must_match_basis ... ok
+test pavement_missing_basis_clause_is_clause_missing ... ok
+test pavement_grade_boundary_lower_exclusive ... ok
+test pavement_pci_90_kit_messages ... ok
+test pavement_unknown_minimum_grade_is_refused ... ok
+test pavement_unknown_surface_has_no_weight_block ... ok
+test hazard_bad_category_is_refused ... ok
+test hazard_missing_clause_is_clause_missing ... ok
+test pavement_sample_matches_legacy ... ok
+test pavement_missing_coefficients_grid_is_refused ... ok
+test pavement_rejects_negative_quantity ... ok
+test pavement_unknown_weight_component_is_refused ... ok
+test hazard_multi_value_conflict_needs_confirm ... ok
+test hazard_formwork_sample_matches_legacy ... ok
+test hazard_sanity_failure_stays_ok_with_needs_confirm ... ok
+test hazard_deep_pit_sample_matches_legacy ... ok
+test excavation_sample_matches_legacy ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests organ_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests speccalc_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

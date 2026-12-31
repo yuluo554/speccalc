@@ -1,0 +1,85 @@
+{
+  "case_id": "SMOKE-HSB-REJ",
+  "module": "bolt_hsb_friction",
+  "params": {
+    "n_f": 2.0,
+    "bolt_count": 4.0
+  },
+  "forces": {
+    "V": 520000.0
+  },
+  "design_values": {
+    "f_t_w": {
+      "kind": "standard_value",
+      "status": "verified",
+      "value": 175.0,
+      "evidence": "FIXTURE:smoke-kit（合成 verified 夹具，非规范表值）"
+    },
+    "f_v_w": {
+      "kind": "standard_value",
+      "status": "verified",
+      "value": 100.0,
+      "evidence": "FIXTURE:smoke-kit（合成 verified 夹具，非规范表值）"
+    },
+    "f_f_w": {
+      "kind": "standard_value",
+      "status": "verified",
+      "value": 160.0,
+      "evidence": "FIXTURE:smoke-kit（合成 verified 夹具，非规范表值）"
+    },
+    "beta_f": {
+      "kind": "standard_value",
+      "status": "verified",
+      "value": 1.22,
+      "evidence": "FIXTURE:smoke-kit（合成 verified 夹具，非规范表值）"
+    },
+    "f_v_b": {
+      "kind": "standard_value",
+      "status": "verified",
+      "value": 140.0,
+      "evidence": "FIXTURE:smoke-kit（合成 verified 夹具，非规范表值）"
+    },
+    "f_c_b": {
+      "kind": "standard_value",
+      "status": "verified",
+      "value": 305.0,
+      "evidence": "FIXTURE:smoke-kit（合成 verified 夹具，非规范表值）"
+    },
+    "k_hsb": {
+      "kind": "standard_value",
+      "status": "verified",
+      "value": 0.9,
+      "evidence": "FIXTURE:smoke-kit（合成 verified 夹具，非规范表值）"
+    },
+    "mu_hsb": {
+      "kind": "standard_value",
+      "status": "verified",
+      "value": 0.45,
+      "evidence": "FIXTURE:smoke-kit（合成 verified 夹具，非规范表值）"
+    },
+    "P_hsb": {
+      "kind": "standard_value",
+      "status": "verified",
+      "value": 155000.0,
+      "evidence": "FIXTURE:smoke-kit（合成 verified 夹具，非规范表值）"
+    },
+    "f_y": {
+      "kind": "standard_value",
+      "status": "verified",
+      "value": 305.0,
+      "evidence": "FIXTURE:smoke-kit（合成 verified 夹具，非规范表值）"
+    },
+    "phi": {
+      "kind": "standard_value",
+      "status": "verified",
+      "value": 0.75,
+      "evidence": "FIXTURE:smoke-kit（合成 verified 夹具，非规范表值）"
+    },
+    "lambda_max": {
+      "kind": "standard_value",
+      "status": "verified",
+      "value": 150.0,
+      "evidence": "FIXTURE:smoke-kit（合成 verified 夹具，非规范表值）"
+    }
+  }
+}

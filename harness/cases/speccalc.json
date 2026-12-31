@@ -1,0 +1,1830 @@
+{
+  "product": "speccalc",
+  "description": "Wave 2 full Rust rewrite differential cases: legacy Python CLI (legacy branch oracle) vs Rust single binary",
+  "workspace": "../..",
+  "legacy_repos": "../../.work/oracle",
+  "timeout_s": 60,
+  "env": {
+    "PYTHONIOENCODING": "utf-8",
+    "PYTHONUTF8": "1"
+  },
+  "impls": {
+    "python": {
+      "cwd": "{workspace}/.work/py",
+      "cmd": [
+        "python",
+        "-m",
+        "speccalc.cli"
+      ],
+      "env": {
+        "PYTHONPATH": "{legacy_repos}/speccalc/src"
+      },
+      "tokens": {
+        "samples": "samples",
+        "corpus": "corpus"
+      }
+    },
+    "rust": {
+      "cwd": "{workspace}/.work/rs",
+      "cmd": [
+        "{workspace}/target/release/speccalc"
+      ],
+      "env": {},
+      "tokens": {
+        "samples": "samples",
+        "corpus": "corpus"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "list",
+      "args": [
+        "list"
+      ]
+    },
+    {
+      "id": "list-json",
+      "args": [
+        "list",
+        "--json"
+      ]
+    },
+    {
+      "id": "version",
+      "args": [
+        "--version"
+      ]
+    },
+    {
+      "id": "noargs",
+      "args": []
+    },
+    {
+      "id": "help-main",
+      "args": [
+        "--help"
+      ]
+    },
+    {
+      "id": "help-list",
+      "args": [
+        "list",
+        "--help"
+      ]
+    },
+    {
+      "id": "help-check",
+      "args": [
+        "check",
+        "--help"
+      ]
+    },
+    {
+      "id": "help-case",
+      "args": [
+        "case",
+        "--help"
+      ]
+    },
+    {
+      "id": "help-case-init",
+      "args": [
+        "case",
+        "init",
+        "--help"
+      ]
+    },
+    {
+      "id": "help-book",
+      "args": [
+        "book",
+        "--help"
+      ]
+    },
+    {
+      "id": "help-book-build",
+      "args": [
+        "book",
+        "build",
+        "--help"
+      ]
+    },
+    {
+      "id": "help-book-verify",
+      "args": [
+        "book",
+        "verify",
+        "--help"
+      ]
+    },
+    {
+      "id": "help-book-impact",
+      "args": [
+        "book",
+        "impact",
+        "--help"
+      ]
+    },
+    {
+      "id": "usage-invalid-choice",
+      "args": [
+        "nosuch"
+      ]
+    },
+    {
+      "id": "usage-check-missing-slug",
+      "args": [
+        "check",
+        "--input",
+        "x.json"
+      ]
+    },
+    {
+      "id": "usage-check-unknown-opt",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/a2-fillet-weld.json",
+        "--rag"
+      ]
+    },
+    {
+      "id": "usage-case-none",
+      "args": [
+        "case"
+      ]
+    },
+    {
+      "id": "usage-book-none",
+      "args": [
+        "book"
+      ]
+    },
+    {
+      "id": "usage-book-build-missing",
+      "args": [
+        "book",
+        "build"
+      ]
+    },
+    {
+      "id": "usage-book-verify-missing",
+      "args": [
+        "book",
+        "verify"
+      ]
+    },
+    {
+      "id": "usage-book-impact-missing",
+      "args": [
+        "book",
+        "impact"
+      ]
+    },
+    {
+      "id": "usage-case-init-missing-out",
+      "args": [
+        "case",
+        "init"
+      ]
+    },
+    {
+      "id": "usage-book-invalid-choice",
+      "args": [
+        "book",
+        "nope"
+      ]
+    },
+    {
+      "id": "usage-case-invalid-choice",
+      "args": [
+        "case",
+        "nope"
+      ]
+    },
+    {
+      "id": "usage-check-extra-positional",
+      "args": [
+        "check",
+        "steel-member",
+        "extra",
+        "--input",
+        "{samples}/steel-member/a2-fillet-weld.json"
+      ]
+    },
+    {
+      "id": "usage-list-extra-positional",
+      "args": [
+        "list",
+        "bogus"
+      ]
+    },
+    {
+      "id": "usage-book-build-unknown-opt",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "x",
+        "--out",
+        "y",
+        "--bogus"
+      ]
+    },
+    {
+      "id": "usage-case-init-unknown-opt",
+      "args": [
+        "case",
+        "init",
+        "--out",
+        "out/x.json",
+        "--bogus"
+      ]
+    },
+    {
+      "id": "check-steel-a2-fillet-weld-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/a2-fillet-weld.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-fillet-front-ok-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/fillet-front-ok.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-fillet-front-rejected-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/fillet-front-rejected.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-butt-weld-ok-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/butt-weld-ok.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-butt-weld-rejected-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/butt-weld-rejected.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-butt-weld-tension-only-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/butt-weld-tension-only.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-bolt-normal-ok-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/bolt-normal-ok.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-bolt-normal-rejected-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/bolt-normal-rejected.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-hsb-friction-ok-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/hsb-friction-ok.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-hsb-friction-rejected-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/hsb-friction-rejected.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-column-buckling-ok-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/column-buckling-ok.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-column-stability-rejected-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/column-stability-rejected.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-column-slenderness-rejected-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/column-slenderness-rejected.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-unicode-escapes-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/unicode-escapes.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-float-edges-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/float-edges.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-float-large-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/float-large.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-minimal-design-values-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/minimal-design-values.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-a2-fillet-weld-text",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/a2-fillet-weld.json",
+        "--basis",
+        "{samples}/basis.json"
+      ]
+    },
+    {
+      "id": "check-steel-butt-weld-ok-text",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/butt-weld-ok.json",
+        "--basis",
+        "{samples}/basis.json"
+      ]
+    },
+    {
+      "id": "check-steel-column-slenderness-rejected-text",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/column-slenderness-rejected.json",
+        "--basis",
+        "{samples}/basis.json"
+      ]
+    },
+    {
+      "id": "check-steel-unicode-escapes-text",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/unicode-escapes.json",
+        "--basis",
+        "{samples}/basis.json"
+      ]
+    },
+    {
+      "id": "check-steel-minimal-design-values-text",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/minimal-design-values.json",
+        "--basis",
+        "{samples}/basis.json"
+      ]
+    },
+    {
+      "id": "check-steel-invalid-not-verified-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/invalid-not-verified.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-invalid-module-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/invalid-module.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-invalid-no-force-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/invalid-no-force.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-invalid-missing-field-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/invalid-missing-field.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-invalid-negative-param-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/invalid-negative-param.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-invalid-bool-param-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/invalid-bool-param.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-invalid-direction-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/invalid-direction.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-invalid-design-value-missing-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/invalid-design-value-missing.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-invalid-design-value-no-evidence-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/invalid-design-value-no-evidence.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-not-object",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/not-an-object.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-broken-json",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/broken.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-stdin",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "-",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "stdin_file": "{samples}/steel-member/a2-fillet-weld.json"
+    },
+    {
+      "id": "check-steel-no-basis-rc3",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/a2-fillet-weld.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-steel-thin-basis-rc3",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/a2-fillet-weld.json",
+        "--basis",
+        "{samples}/basis-thin.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-unknown-slug-rc3",
+      "args": [
+        "check",
+        "steel-member-x",
+        "--input",
+        "{samples}/steel-member/a2-fillet-weld.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-missing-input-file",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/nope.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-pavement-json",
+      "args": [
+        "check",
+        "pavement-mqi",
+        "--input",
+        "{samples}/pavement-mqi/s99-2022.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-pavement-text",
+      "args": [
+        "check",
+        "pavement-mqi",
+        "--input",
+        "{samples}/pavement-mqi/s99-2022.json",
+        "--basis",
+        "{samples}/basis.json"
+      ]
+    },
+    {
+      "id": "check-hazard-formwork-high-json",
+      "args": [
+        "check",
+        "hazard-scheme-check",
+        "--input",
+        "{samples}/hazard-scheme-check/formwork-high.json",
+        "--basis",
+        "{samples}/hazard-scheme-check/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-hazard-gen-0001-deep-pit-json",
+      "args": [
+        "check",
+        "hazard-scheme-check",
+        "--input",
+        "{samples}/hazard-scheme-check/gen-0001-deep-pit.json",
+        "--basis",
+        "{samples}/hazard-scheme-check/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-hazard-formwork-high-text",
+      "args": [
+        "check",
+        "hazard-scheme-check",
+        "--input",
+        "{samples}/hazard-scheme-check/formwork-high.json",
+        "--basis",
+        "{samples}/hazard-scheme-check/basis.json"
+      ]
+    },
+    {
+      "id": "check-excavation-json",
+      "args": [
+        "check",
+        "excavation-monitor",
+        "--input",
+        "{samples}/excavation-monitor/zhdq.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-excavation-text",
+      "args": [
+        "check",
+        "excavation-monitor",
+        "--input",
+        "{samples}/excavation-monitor/zhdq.json",
+        "--basis",
+        "{samples}/basis.json"
+      ]
+    },
+    {
+      "id": "check-formwork-calc-example-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/calc-example.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-formwork-calc-fail-example-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/calc-fail-example.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-formwork-grade-example-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/grade-example.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-formwork-review-example-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/review-example.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-formwork-calc-example-text",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/calc-example.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json"
+      ]
+    },
+    {
+      "id": "check-formwork-calc-fail-example-text",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/calc-fail-example.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json"
+      ]
+    },
+    {
+      "id": "check-formwork-grade-example-text",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/grade-example.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json"
+      ]
+    },
+    {
+      "id": "check-formwork-review-example-text",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/review-example.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json"
+      ]
+    },
+    {
+      "id": "check-formwork-EX-diji-162-001-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-diji-162-001.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-formwork-EX-diji-001-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-diji-001.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-formwork-EX-lianqiangjian-001-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-lianqiangjian-001.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-formwork-EX-lianqiangjian-002-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-lianqiangjian-002.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-formwork-EX-lizhigan-nw-001-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-lizhigan-nw-001.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-formwork-EX-lizhigan-nw-002-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-lizhigan-nw-002.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-formwork-EX-lizhigan-nw-003-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-lizhigan-nw-003.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-formwork-EX-lizhigan-w-001-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-lizhigan-w-001.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-formwork-EX-lizhigan-w-002-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-lizhigan-w-002.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-formwork-EX-mubanzhijia-nw-001-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-mubanzhijia-nw-001.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-formwork-EX-mubanzhijia-w-001-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-mubanzhijia-w-001.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-formwork-EX-shuipinggan-hx-001-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-shuipinggan-hx-001.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-formwork-EX-shuipinggan-zx-001-json",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/examples/EX-shuipinggan-zx-001.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-formwork-no-basis-rc3",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/calc-example.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-member-cfrp-case-cf-001-p-json",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/cfrp-case-cf-001-p.json",
+        "--basis",
+        "{samples}/member-strengthening/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-member-cfrp-case-cf-001-p-2s-json",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/cfrp-case-cf-001-p-2s.json",
+        "--basis",
+        "{samples}/member-strengthening/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-member-post-rebar-case-pr-001-json",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/post-rebar-case-pr-001.json",
+        "--basis",
+        "{samples}/member-strengthening/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-member-checklist-example-json",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/checklist-example.json",
+        "--basis",
+        "{samples}/member-strengthening/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-member-scheme-example-json",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/scheme-example.json",
+        "--basis",
+        "{samples}/member-strengthening/basis.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "check-member-cfrp-case-cf-001-p-text",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/cfrp-case-cf-001-p.json",
+        "--basis",
+        "{samples}/member-strengthening/basis.json"
+      ]
+    },
+    {
+      "id": "check-member-cfrp-case-cf-001-p-2s-text",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/cfrp-case-cf-001-p-2s.json",
+        "--basis",
+        "{samples}/member-strengthening/basis.json"
+      ]
+    },
+    {
+      "id": "check-member-post-rebar-case-pr-001-text",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/post-rebar-case-pr-001.json",
+        "--basis",
+        "{samples}/member-strengthening/basis.json"
+      ]
+    },
+    {
+      "id": "check-member-checklist-example-text",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/checklist-example.json",
+        "--basis",
+        "{samples}/member-strengthening/basis.json"
+      ]
+    },
+    {
+      "id": "check-member-scheme-example-text",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/scheme-example.json",
+        "--basis",
+        "{samples}/member-strengthening/basis.json"
+      ]
+    },
+    {
+      "id": "check-member-no-basis-rc3",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/cfrp-case-cf-001-p.json",
+        "--json"
+      ]
+    },
+    {
+      "id": "case-init-default",
+      "args": [
+        "case",
+        "init",
+        "--out",
+        "out/case-default.json"
+      ]
+    },
+    {
+      "id": "case-init-formwork",
+      "args": [
+        "case",
+        "init",
+        "--from",
+        "samples/formwork-scaffold/calc-example.json",
+        "--out",
+        "out/case-fw.json"
+      ]
+    },
+    {
+      "id": "case-init-formwork-fail",
+      "args": [
+        "case",
+        "init",
+        "--from",
+        "samples/formwork-scaffold/calc-fail-example.json",
+        "--out",
+        "out/case-fw-fail.json"
+      ]
+    },
+    {
+      "id": "case-init-formwork-case-id",
+      "args": [
+        "case",
+        "init",
+        "--from",
+        "samples/formwork-scaffold/calc-example.json",
+        "--case-id",
+        "MY-CASE-001",
+        "--out",
+        "out/case-id.json"
+      ]
+    },
+    {
+      "id": "case-init-member",
+      "args": [
+        "case",
+        "init",
+        "--from",
+        "samples/member-strengthening/cfrp-case-cf-001-p.json",
+        "--module",
+        "member-strengthening",
+        "--out",
+        "out/case-member.json"
+      ]
+    },
+    {
+      "id": "case-init-member-2s",
+      "args": [
+        "case",
+        "init",
+        "--from",
+        "samples/member-strengthening/cfrp-case-cf-001-p-2s.json",
+        "--module",
+        "member-strengthening",
+        "--out",
+        "out/case-member-2s.json"
+      ]
+    },
+    {
+      "id": "case-init-bad-module-rc3",
+      "args": [
+        "case",
+        "init",
+        "--module",
+        "nope",
+        "--from",
+        "samples/formwork-scaffold/calc-example.json",
+        "--out",
+        "out/case-bad.json"
+      ]
+    },
+    {
+      "id": "case-init-missing-source",
+      "args": [
+        "case",
+        "init",
+        "--from",
+        "samples/nope.json",
+        "--out",
+        "out/case-none.json"
+      ]
+    },
+    {
+      "id": "case-init-bad-module-version",
+      "args": [
+        "case",
+        "init",
+        "--module-version",
+        "1.0",
+        "--from",
+        "samples/formwork-scaffold/calc-example.json",
+        "--out",
+        "out/case-mv.json"
+      ]
+    },
+    {
+      "id": "case-init-out-is-dir",
+      "args": [
+        "case",
+        "init",
+        "--from",
+        "samples/formwork-scaffold/calc-example.json",
+        "--out",
+        "samples"
+      ]
+    },
+    {
+      "id": "book-build-fw-json",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--out",
+        "out/fw",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-build-fw-text",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--out",
+        "out/fw-text"
+      ]
+    },
+    {
+      "id": "book-build-fw-with-basis",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--basis",
+        "samples/formwork-scaffold/basis.json",
+        "--out",
+        "out/fw-basis",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-build-member-json",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--out",
+        "out/member",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-build-member-text",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--out",
+        "out/member-text"
+      ]
+    },
+    {
+      "id": "book-build-member-2s-json",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "samples/r2-member-strengthening-2s/CF-001-P-2S.case.json",
+        "--out",
+        "out/member2s",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-build-from-card-fw",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "out/case-fw.json",
+        "--out",
+        "out/fw-from-card",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-build-from-card-member",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "out/case-member.json",
+        "--out",
+        "out/member-from-card",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-build-missing-case",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "samples/nope.json",
+        "--out",
+        "out/nope",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-verify-fw-json",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--out",
+        "out/fw",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-verify-fw-text",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--out",
+        "out/fw-text"
+      ]
+    },
+    {
+      "id": "book-verify-fw-from-basis-build",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--out",
+        "out/fw-basis",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-verify-fw-explicit-book",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/r2-book/EX-lizhigan-nw-001.book.json",
+        "--out",
+        "out/r2verify-json",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-verify-fw-explicit-book-text",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/r2-book/EX-lizhigan-nw-001.book.json",
+        "--out",
+        "out/r2verify-text"
+      ]
+    },
+    {
+      "id": "book-verify-member-json",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--out",
+        "out/member",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-verify-member-text",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--out",
+        "out/member-text"
+      ]
+    },
+    {
+      "id": "book-verify-member-2s-json",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-member-strengthening-2s/CF-001-P-2S.case.json",
+        "--out",
+        "out/member2s",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-verify-member-explicit-book",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--book",
+        "samples/r2-member-strengthening/CF-001-P.book.json",
+        "--out",
+        "out/member-r2verify",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-verify-member-2s-explicit-book",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-member-strengthening-2s/CF-001-P-2S.case.json",
+        "--book",
+        "samples/r2-member-strengthening-2s/CF-001-P-2S.book.json",
+        "--out",
+        "out/member2s-r2verify-json",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-verify-missing-book",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--out",
+        "out/none",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-verify-explicit-missing-book",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/nope.book.json",
+        "--out",
+        "out/none2",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-impact-fw-build_height-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/r2-book/EX-lizhigan-nw-001.book.json",
+        "--param",
+        "build_height",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-impact-fw-step-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/r2-book/EX-lizhigan-nw-001.book.json",
+        "--param",
+        "step",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-impact-fw-rows-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/r2-book/EX-lizhigan-nw-001.book.json",
+        "--param",
+        "rows",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-impact-fw-live_load-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/r2-book/EX-lizhigan-nw-001.book.json",
+        "--param",
+        "live_load",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-impact-fw-gk_struct-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/r2-book/EX-lizhigan-nw-001.book.json",
+        "--param",
+        "gk_struct",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-impact-fw-board_layers-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/r2-book/EX-lizhigan-nw-001.book.json",
+        "--param",
+        "board_layers",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-impact-fw-build_height-text",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/r2-book/EX-lizhigan-nw-001.book.json",
+        "--param",
+        "build_height"
+      ]
+    },
+    {
+      "id": "book-impact-fw-unknown-param",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/r2-book/EX-lizhigan-nw-001.book.json",
+        "--param",
+        "nope",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-impact-member-m_design-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--book",
+        "samples/r2-member-strengthening/CF-001-P.book.json",
+        "--param",
+        "m_design",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-impact-member-m0_preload-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--book",
+        "samples/r2-member-strengthening/CF-001-P.book.json",
+        "--param",
+        "m0_preload",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-impact-member-afe_cfrp-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--book",
+        "samples/r2-member-strengthening/CF-001-P.book.json",
+        "--param",
+        "afe_cfrp",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-impact-member-ef_cfrp-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--book",
+        "samples/r2-member-strengthening/CF-001-P.book.json",
+        "--param",
+        "ef_cfrp",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-impact-member-b_width-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--book",
+        "samples/r2-member-strengthening/CF-001-P.book.json",
+        "--param",
+        "b_width",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-impact-member-h_depth-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--book",
+        "samples/r2-member-strengthening/CF-001-P.book.json",
+        "--param",
+        "h_depth",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-impact-member-as_cover-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--book",
+        "samples/r2-member-strengthening/CF-001-P.book.json",
+        "--param",
+        "as_cover",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-impact-member-m_design-text",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--book",
+        "samples/r2-member-strengthening/CF-001-P.book.json",
+        "--param",
+        "m_design"
+      ]
+    },
+    {
+      "id": "book-impact-member2s-m_design-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-member-strengthening-2s/CF-001-P-2S.case.json",
+        "--book",
+        "samples/r2-member-strengthening-2s/CF-001-P-2S.book.json",
+        "--param",
+        "m_design",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-impact-member2s-m0_preload-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-member-strengthening-2s/CF-001-P-2S.case.json",
+        "--book",
+        "samples/r2-member-strengthening-2s/CF-001-P-2S.book.json",
+        "--param",
+        "m0_preload",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-impact-member2s-as_cover-json",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-member-strengthening-2s/CF-001-P-2S.case.json",
+        "--book",
+        "samples/r2-member-strengthening-2s/CF-001-P-2S.book.json",
+        "--param",
+        "as_cover",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-impact-case-book-mismatch",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/r2-member-strengthening/CF-001-P.book.json",
+        "--param",
+        "build_height",
+        "--json"
+      ]
+    },
+    {
+      "id": "book-impact-missing-book",
+      "args": [
+        "book",
+        "impact",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--book",
+        "samples/nope.json",
+        "--param",
+        "build_height",
+        "--json"
+      ]
+    }
+  ]
+}

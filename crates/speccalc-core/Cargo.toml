@@ -1,0 +1,16 @@
+[package]
+name = "speccalc-core"
+description = "speccalc Rust core: 6 organs + calculation-case/book/verify/impact workflow on top of organ-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "speccalc_core"
+path = "src/lib.rs"
+
+[dependencies]
+organ-core = { path = "../organ-core" }
+sha2 = "0.10"
+unicode-normalization = "0.1"

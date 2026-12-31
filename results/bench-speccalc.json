@@ -1,0 +1,792 @@
+{
+  "product": "speccalc",
+  "config": "C:\\Users\\ASUS\\.minimax\\bunny\\spaces\\GitHub-公开项目-Rust-重写-3006807f-044e-4042-ad93-8e1c1ffef181\\artifacts\\rewrite\\speccalc\\harness\\cases\\speccalc-bench.json",
+  "methodology": {
+    "cold": "fresh process per sample (warmup 1 + n), min/median/mean/max, PeakWorkingSet via psapi",
+    "inproc": "process-internal single call (Python main(argv) with stdout=devnull; Rust run() into Vec sink)",
+    "pure": "pack.evaluate(subject, basis) with inputs pre-loaded"
+  },
+  "cases": [
+    {
+      "id": "list --json",
+      "args": [
+        "list",
+        "--json"
+      ],
+      "cold": {
+        "python": {
+          "n": 10,
+          "min_ms": 199.72,
+          "median_ms": 233.812,
+          "mean_ms": 230.282,
+          "max_ms": 256.083,
+          "peak_ws_max_mb": 34.8,
+          "returncode": 0,
+          "stdout_bytes": 1651,
+          "stderr_head": ""
+        },
+        "rust": {
+          "n": 10,
+          "min_ms": 16.494,
+          "median_ms": 18.896,
+          "mean_ms": 20.824,
+          "max_ms": 32.638,
+          "peak_ws_max_mb": 4.74,
+          "returncode": 0,
+          "stdout_bytes": 1651,
+          "stderr_head": ""
+        },
+        "speedup": 12.37
+      },
+      "inproc": {
+        "python": {
+          "median_ms": 0.8572,
+          "min_ms": 0.6787,
+          "p90_ms": 1.2061,
+          "mode": "cli",
+          "n": 40,
+          "driver": "python"
+        },
+        "rust": {
+          "mode": "inproc",
+          "n": 40,
+          "median_ms": 0.0069,
+          "min_ms": 0.0063,
+          "p90_ms": 0.0112
+        },
+        "speedup": 124.23
+      }
+    },
+    {
+      "id": "check steel-member --json (a2 fillet weld)",
+      "args": [
+        "check",
+        "steel-member",
+        "--input",
+        "{samples}/steel-member/a2-fillet-weld.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "cold": {
+        "python": {
+          "n": 10,
+          "min_ms": 202.014,
+          "median_ms": 224.77,
+          "mean_ms": 223.463,
+          "max_ms": 235.838,
+          "peak_ws_max_mb": 35.66,
+          "returncode": 1,
+          "stdout_bytes": 1419,
+          "stderr_head": ""
+        },
+        "rust": {
+          "n": 10,
+          "min_ms": 15.419,
+          "median_ms": 17.244,
+          "mean_ms": 19.216,
+          "max_ms": 28.399,
+          "peak_ws_max_mb": 5.05,
+          "returncode": 1,
+          "stdout_bytes": 1419,
+          "stderr_head": ""
+        },
+        "speedup": 13.03
+      },
+      "inproc": {
+        "python": {
+          "median_ms": 1.1318,
+          "min_ms": 0.978,
+          "p90_ms": 1.651,
+          "mode": "cli",
+          "n": 40,
+          "driver": "python"
+        },
+        "rust": {
+          "mode": "inproc",
+          "n": 40,
+          "median_ms": 0.1215,
+          "min_ms": 0.1056,
+          "p90_ms": 0.2385
+        },
+        "speedup": 9.32
+      }
+    },
+    {
+      "id": "check formwork-scaffold --json (calc-example)",
+      "args": [
+        "check",
+        "formwork-scaffold",
+        "--input",
+        "{samples}/formwork-scaffold/calc-example.json",
+        "--basis",
+        "{samples}/formwork-scaffold/basis.json",
+        "--json"
+      ],
+      "cold": {
+        "python": {
+          "n": 10,
+          "min_ms": 195.564,
+          "median_ms": 203.091,
+          "mean_ms": 205.242,
+          "max_ms": 218.214,
+          "peak_ws_max_mb": 35.68,
+          "returncode": 0,
+          "stdout_bytes": 1617,
+          "stderr_head": ""
+        },
+        "rust": {
+          "n": 10,
+          "min_ms": 16.446,
+          "median_ms": 19.051,
+          "mean_ms": 20.109,
+          "max_ms": 28.65,
+          "peak_ws_max_mb": 5.5,
+          "returncode": 0,
+          "stdout_bytes": 1617,
+          "stderr_head": ""
+        },
+        "speedup": 10.66
+      },
+      "inproc": {
+        "python": {
+          "median_ms": 1.168,
+          "min_ms": 1.0101,
+          "p90_ms": 1.7283,
+          "mode": "cli",
+          "n": 40,
+          "driver": "python"
+        },
+        "rust": {
+          "mode": "inproc",
+          "n": 40,
+          "median_ms": 0.1486,
+          "min_ms": 0.1254,
+          "p90_ms": 0.1659
+        },
+        "speedup": 7.86
+      }
+    },
+    {
+      "id": "check member-strengthening --json (cfrp-case-cf-001-p)",
+      "args": [
+        "check",
+        "member-strengthening",
+        "--input",
+        "{samples}/member-strengthening/cfrp-case-cf-001-p.json",
+        "--basis",
+        "{samples}/member-strengthening/basis.json",
+        "--json"
+      ],
+      "cold": {
+        "python": {
+          "n": 10,
+          "min_ms": 199.734,
+          "median_ms": 212.601,
+          "mean_ms": 216.54,
+          "max_ms": 259.436,
+          "peak_ws_max_mb": 35.74,
+          "returncode": 0,
+          "stdout_bytes": 3604,
+          "stderr_head": ""
+        },
+        "rust": {
+          "n": 10,
+          "min_ms": 17.523,
+          "median_ms": 18.685,
+          "mean_ms": 20.934,
+          "max_ms": 31.932,
+          "peak_ws_max_mb": 5.31,
+          "returncode": 0,
+          "stdout_bytes": 3604,
+          "stderr_head": ""
+        },
+        "speedup": 11.38
+      },
+      "inproc": {
+        "python": {
+          "median_ms": 1.2459,
+          "min_ms": 1.0729,
+          "p90_ms": 2.0427,
+          "mode": "cli",
+          "n": 40,
+          "driver": "python"
+        },
+        "rust": {
+          "mode": "inproc",
+          "n": 40,
+          "median_ms": 0.2021,
+          "min_ms": 0.1768,
+          "p90_ms": 0.3068
+        },
+        "speedup": 6.16
+      }
+    },
+    {
+      "id": "check excavation-monitor --json (zhdq)",
+      "args": [
+        "check",
+        "excavation-monitor",
+        "--input",
+        "{samples}/excavation-monitor/zhdq.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "cold": {
+        "python": {
+          "n": 10,
+          "min_ms": 219.408,
+          "median_ms": 231.391,
+          "mean_ms": 234.066,
+          "max_ms": 264.033,
+          "peak_ws_max_mb": 35.65,
+          "returncode": 1,
+          "stdout_bytes": 1096888,
+          "stderr_head": ""
+        },
+        "rust": {
+          "n": 10,
+          "min_ms": 30.466,
+          "median_ms": 33.804,
+          "mean_ms": 33.962,
+          "max_ms": 37.94,
+          "peak_ws_max_mb": 13.86,
+          "returncode": 1,
+          "stdout_bytes": 1096888,
+          "stderr_head": ""
+        },
+        "speedup": 6.85
+      },
+      "inproc": {
+        "python": {
+          "median_ms": 20.2366,
+          "min_ms": 18.5995,
+          "p90_ms": 22.804,
+          "mode": "cli",
+          "n": 40,
+          "driver": "python"
+        },
+        "rust": {
+          "mode": "inproc",
+          "n": 40,
+          "median_ms": 11.3026,
+          "min_ms": 10.0301,
+          "p90_ms": 12.5739
+        },
+        "speedup": 1.79
+      }
+    },
+    {
+      "id": "check hazard-scheme-check --json (formwork-high)",
+      "args": [
+        "check",
+        "hazard-scheme-check",
+        "--input",
+        "{samples}/hazard-scheme-check/formwork-high.json",
+        "--basis",
+        "{samples}/hazard-scheme-check/basis.json",
+        "--json"
+      ],
+      "cold": {
+        "python": {
+          "n": 10,
+          "min_ms": 220.644,
+          "median_ms": 235.082,
+          "mean_ms": 237.63,
+          "max_ms": 263.404,
+          "peak_ws_max_mb": 35.75,
+          "returncode": 1,
+          "stdout_bytes": 17148,
+          "stderr_head": ""
+        },
+        "rust": {
+          "n": 10,
+          "min_ms": 25.676,
+          "median_ms": 33.441,
+          "mean_ms": 32.775,
+          "max_ms": 40.831,
+          "peak_ws_max_mb": 5.41,
+          "returncode": 1,
+          "stdout_bytes": 17148,
+          "stderr_head": ""
+        },
+        "speedup": 7.03
+      },
+      "inproc": {
+        "python": {
+          "median_ms": 1.3849,
+          "min_ms": 1.2067,
+          "p90_ms": 2.0229,
+          "mode": "cli",
+          "n": 40,
+          "driver": "python"
+        },
+        "rust": {
+          "mode": "inproc",
+          "n": 40,
+          "median_ms": 0.2788,
+          "min_ms": 0.2485,
+          "p90_ms": 0.314
+        },
+        "speedup": 4.97
+      }
+    },
+    {
+      "id": "check pavement-mqi --json (s99-2022)",
+      "args": [
+        "check",
+        "pavement-mqi",
+        "--input",
+        "{samples}/pavement-mqi/s99-2022.json",
+        "--basis",
+        "{samples}/basis.json",
+        "--json"
+      ],
+      "cold": {
+        "python": {
+          "n": 10,
+          "min_ms": 207.069,
+          "median_ms": 221.016,
+          "mean_ms": 228.598,
+          "max_ms": 290.933,
+          "peak_ws_max_mb": 35.21,
+          "returncode": 1,
+          "stdout_bytes": 9764,
+          "stderr_head": ""
+        },
+        "rust": {
+          "n": 10,
+          "min_ms": 18.236,
+          "median_ms": 29.64,
+          "mean_ms": 29.516,
+          "max_ms": 36.565,
+          "peak_ws_max_mb": 5.21,
+          "returncode": 1,
+          "stdout_bytes": 9764,
+          "stderr_head": ""
+        },
+        "speedup": 7.46
+      },
+      "inproc": {
+        "python": {
+          "median_ms": 1.4615,
+          "min_ms": 1.19,
+          "p90_ms": 2.233,
+          "mode": "cli",
+          "n": 40,
+          "driver": "python"
+        },
+        "rust": {
+          "mode": "inproc",
+          "n": 40,
+          "median_ms": 0.2603,
+          "min_ms": 0.2203,
+          "p90_ms": 0.3285
+        },
+        "speedup": 5.61
+      }
+    },
+    {
+      "id": "book build formwork (r2-book)",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--out",
+        "out/bench-fw",
+        "--json"
+      ],
+      "cold": {
+        "python": {
+          "n": 10,
+          "min_ms": 195.775,
+          "median_ms": 210.87,
+          "mean_ms": 211.765,
+          "max_ms": 233.315,
+          "peak_ws_max_mb": 35.43,
+          "returncode": 0,
+          "stdout_bytes": 379,
+          "stderr_head": ""
+        },
+        "rust": {
+          "n": 10,
+          "min_ms": 22.494,
+          "median_ms": 31.426,
+          "mean_ms": 31.426,
+          "max_ms": 40.466,
+          "peak_ws_max_mb": 6.09,
+          "returncode": 0,
+          "stdout_bytes": 379,
+          "stderr_head": ""
+        },
+        "speedup": 6.71
+      },
+      "inproc": {
+        "python": {
+          "median_ms": 4.267,
+          "min_ms": 3.4217,
+          "p90_ms": 5.8123,
+          "mode": "cli",
+          "n": 40,
+          "driver": "python"
+        },
+        "rust": {
+          "mode": "inproc",
+          "n": 40,
+          "median_ms": 2.9097,
+          "min_ms": 2.3323,
+          "p90_ms": 5.6287
+        },
+        "speedup": 1.47
+      }
+    },
+    {
+      "id": "book verify formwork (r2-book)",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-book/EX-lizhigan-nw-001.case.json",
+        "--out",
+        "out/bench-fw",
+        "--json"
+      ],
+      "cold": {
+        "python": {
+          "n": 10,
+          "min_ms": 240.126,
+          "median_ms": 256.368,
+          "mean_ms": 255.014,
+          "max_ms": 271.662,
+          "peak_ws_max_mb": 35.47,
+          "returncode": 0,
+          "stdout_bytes": 690,
+          "stderr_head": ""
+        },
+        "rust": {
+          "n": 10,
+          "min_ms": 32.796,
+          "median_ms": 44.026,
+          "mean_ms": 43.497,
+          "max_ms": 48.208,
+          "peak_ws_max_mb": 6.07,
+          "returncode": 0,
+          "stdout_bytes": 690,
+          "stderr_head": ""
+        },
+        "speedup": 5.82
+      },
+      "inproc": {
+        "python": {
+          "median_ms": 11.0422,
+          "min_ms": 9.18,
+          "p90_ms": 12.796,
+          "mode": "cli",
+          "n": 40,
+          "driver": "python"
+        },
+        "rust": {
+          "mode": "inproc",
+          "n": 40,
+          "median_ms": 8.0969,
+          "min_ms": 6.1921,
+          "p90_ms": 8.9943
+        },
+        "speedup": 1.36
+      }
+    },
+    {
+      "id": "book build member (CF-001-P)",
+      "args": [
+        "book",
+        "build",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--out",
+        "out/bench-member",
+        "--json"
+      ],
+      "cold": {
+        "python": {
+          "n": 10,
+          "min_ms": 228.856,
+          "median_ms": 238.37,
+          "mean_ms": 241.348,
+          "max_ms": 266.121,
+          "peak_ws_max_mb": 35.38,
+          "returncode": 0,
+          "stdout_bytes": 384,
+          "stderr_head": ""
+        },
+        "rust": {
+          "n": 10,
+          "min_ms": 29.266,
+          "median_ms": 36.103,
+          "mean_ms": 39.038,
+          "max_ms": 54.011,
+          "peak_ws_max_mb": 6.27,
+          "returncode": 0,
+          "stdout_bytes": 384,
+          "stderr_head": ""
+        },
+        "speedup": 6.6
+      },
+      "inproc": {
+        "python": {
+          "median_ms": 5.6337,
+          "min_ms": 4.3979,
+          "p90_ms": 6.7734,
+          "mode": "cli",
+          "n": 40,
+          "driver": "python"
+        },
+        "rust": {
+          "mode": "inproc",
+          "n": 40,
+          "median_ms": 3.6241,
+          "min_ms": 3.1749,
+          "p90_ms": 4.5677
+        },
+        "speedup": 1.55
+      }
+    },
+    {
+      "id": "book verify member (CF-001-P)",
+      "args": [
+        "book",
+        "verify",
+        "--case",
+        "samples/r2-member-strengthening/CF-001-P.case.json",
+        "--out",
+        "out/bench-member",
+        "--json"
+      ],
+      "cold": {
+        "python": {
+          "n": 10,
+          "min_ms": 225.726,
+          "median_ms": 250.62,
+          "mean_ms": 249.989,
+          "max_ms": 272.432,
+          "peak_ws_max_mb": 35.46,
+          "returncode": 0,
+          "stdout_bytes": 610,
+          "stderr_head": ""
+        },
+        "rust": {
+          "n": 10,
+          "min_ms": 26.088,
+          "median_ms": 31.818,
+          "mean_ms": 32.617,
+          "max_ms": 43.293,
+          "peak_ws_max_mb": 6.07,
+          "returncode": 0,
+          "stdout_bytes": 610,
+          "stderr_head": ""
+        },
+        "speedup": 7.88
+      },
+      "inproc": {
+        "python": {
+          "median_ms": 11.8709,
+          "min_ms": 11.013,
+          "p90_ms": 13.4757,
+          "mode": "cli",
+          "n": 40,
+          "driver": "python"
+        },
+        "rust": {
+          "mode": "inproc",
+          "n": 40,
+          "median_ms": 7.7271,
+          "min_ms": 6.7819,
+          "p90_ms": 9.1317
+        },
+        "speedup": 1.54
+      }
+    }
+  ],
+  "pure": [
+    {
+      "id": "steel-member evaluate (a2-fillet-weld)",
+      "n": 1000,
+      "python": {
+        "median_ms": 0.0248,
+        "min_ms": 0.0208,
+        "p90_ms": 0.0305,
+        "mode": "pure",
+        "n": 1000,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 1000,
+        "median_ms": 0.0053,
+        "min_ms": 0.0047,
+        "p90_ms": 0.0055
+      },
+      "speedup": 4.68
+    },
+    {
+      "id": "steel-member evaluate (column-buckling-ok)",
+      "n": 1000,
+      "python": {
+        "median_ms": 0.0294,
+        "min_ms": 0.0276,
+        "p90_ms": 0.0329,
+        "mode": "pure",
+        "n": 1000,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 1000,
+        "median_ms": 0.0071,
+        "min_ms": 0.0062,
+        "p90_ms": 0.0076
+      },
+      "speedup": 4.14
+    },
+    {
+      "id": "formwork-scaffold evaluate (calc-example)",
+      "n": 500,
+      "python": {
+        "median_ms": 0.0343,
+        "min_ms": 0.0304,
+        "p90_ms": 0.0491,
+        "mode": "pure",
+        "n": 500,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 500,
+        "median_ms": 0.0074,
+        "min_ms": 0.0071,
+        "p90_ms": 0.0079
+      },
+      "speedup": 4.64
+    },
+    {
+      "id": "member-strengthening evaluate (cfrp-case-cf-001-p)",
+      "n": 500,
+      "python": {
+        "median_ms": 0.0251,
+        "min_ms": 0.0238,
+        "p90_ms": 0.0267,
+        "mode": "pure",
+        "n": 500,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 500,
+        "median_ms": 0.0095,
+        "min_ms": 0.0083,
+        "p90_ms": 0.0107
+      },
+      "speedup": 2.64
+    },
+    {
+      "id": "excavation-monitor evaluate (zhdq)",
+      "n": 500,
+      "python": {
+        "median_ms": 8.9887,
+        "min_ms": 7.5572,
+        "p90_ms": 10.5338,
+        "mode": "pure",
+        "n": 500,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 500,
+        "median_ms": 3.4758,
+        "min_ms": 2.5629,
+        "p90_ms": 4.5417
+      },
+      "speedup": 2.59
+    },
+    {
+      "id": "hazard-scheme-check evaluate (formwork-high)",
+      "n": 500,
+      "python": {
+        "median_ms": 0.1209,
+        "min_ms": 0.105,
+        "p90_ms": 0.1469,
+        "mode": "pure",
+        "n": 500,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 500,
+        "median_ms": 0.054,
+        "min_ms": 0.0489,
+        "p90_ms": 0.0612
+      },
+      "speedup": 2.24
+    },
+    {
+      "id": "pavement-mqi evaluate (s99-2022)",
+      "n": 500,
+      "python": {
+        "median_ms": 0.1775,
+        "min_ms": 0.1556,
+        "p90_ms": 0.2771,
+        "mode": "pure",
+        "n": 500,
+        "driver": "python"
+      },
+      "rust": {
+        "mode": "pure",
+        "n": 500,
+        "median_ms": 0.0426,
+        "min_ms": 0.0351,
+        "p90_ms": 0.0455
+      },
+      "speedup": 4.17
+    }
+  ],
+  "spawn_floor": {
+    "python_noop": {
+      "n": 20,
+      "min_ms": 27.47,
+      "median_ms": 33.45,
+      "peak_ws_max_mb": 12.05
+    },
+    "python_import_json": {
+      "n": 20,
+      "min_ms": 46.58,
+      "median_ms": 62.26,
+      "peak_ws_max_mb": 16.55
+    },
+    "node_noop": {
+      "n": 20,
+      "min_ms": 71.6,
+      "median_ms": 81.68,
+      "peak_ws_max_mb": 33.9
+    },
+    "rust_list": {
+      "n": 30,
+      "min_ms": 9.6,
+      "median_ms": 18.09,
+      "peak_ws_max_mb": 4.86
+    },
+    "cmd_noop": {
+      "n": 20,
+      "min_ms": 16.34,
+      "median_ms": 19.03,
+      "peak_ws_max_mb": 5.41
+    }
+  },
+  "notes": [
+    "冷启动口径：每次新进程（subprocess.Popen），1 次预热 + n 次，取 min/median/max，PeakWorkingSet 由 psapi.GetProcessMemoryInfo 取得（沿用 baselines/measure.py）。",
+    "进程内口径：Python 导入 CLI 模块后循环调用 main(argv)、stdout 重定向到 devnull；Rust 循环调用进程内入口写入内存 sink（不含进程创建）；n 次取中位（沿用 baselines/inproc_rules.py）。",
+    "纯计算口径：只调用 pack.evaluate(subject, basis)，输入 JSON 预先读入；Python/Rust 各自 n 次取中位（沿用 baselines/inproc_pure.py）。",
+    "倍数列 = python 中位耗时 / rust 中位耗时（>1 表示 Rust 更快）。",
+    "Windows 进程创建地板（harness/reference/spawn_floors.json，Phase-1 实测）：Rust 极小二进制冷启动 min 9.60 / 中位 18.09 ms（峰值 WS 4.86 MB）；python -c pass min 27.47 / 中位 33.45 ms；python -c 'import json,argparse,hashlib,re,unicodedata' min 46.58 / 中位 62.26 ms；cmd /c echo min 16.34 / 中位 19.03 ms。因此 CLI 冷启动端到端最多约 8–15×（Python→Rust），不能把解释器启动包装成算法 100×。"
+  ]
+}
